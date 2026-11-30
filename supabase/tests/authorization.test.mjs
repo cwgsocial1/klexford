@@ -76,8 +76,16 @@ test('workspace database authorization', async t => {
   await t.test('backfills verified, explicitly named legacy experts without exposing private profile fields', async () => {
     await as('anon');
     assert.deepEqual(await rows('select * from list_team_experts()'), [
-      { display_name: 'Legacy Specialist', specialty: '', bio: '', portfolio_url: '' },
+      { display_name: 'Legacy Specialist', specialty: '', bio: '', portfolio_url: '', portrait: null },
     ]);
+    await denied("select save_expert_portrait('/9j/AA==')");
+    await as('authenticated', legacyExpert);
+    await rows("select save_expert_portrait('/9j/AA==')");
+    await rows("select save_expert_portrait('/9j/AQ==')");
+    await as('authenticated', admin);
+    await denied("select save_expert_portrait('/9j/AA==')");
+    await as('anon');
+    assert.equal(await value('select portrait from list_team_experts()'), '/9j/AQ==');
     await denied('select * from profiles');
     await db.exec('reset role');
     await rows('delete from auth.users where id=$1', [legacyExpert]);
@@ -321,7 +329,7 @@ test('workspace database authorization', async t => {
     };
     const listing = {
       display_name: signUp.display_name, specialty: signUp.specialty, bio: signUp.bio,
-      portfolio_url: signUp.portfolio_url,
+      portfolio_url: signUp.portfolio_url, portrait: null,
     };
     const directory = () => rows('select * from list_team_experts()');
     const visible = async name => (await directory()).some(row => row.display_name === name);

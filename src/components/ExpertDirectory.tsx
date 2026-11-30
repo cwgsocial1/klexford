@@ -5,6 +5,7 @@ import { Section } from "./ui";
 
 type PublicExpert = {
   display_name: string;
+  portrait?: string | null;
   specialty: string;
   bio: string;
   portfolio_url: string;
@@ -43,6 +44,7 @@ export default function ExpertDirectory() {
           <ul aria-label="Expert profiles" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{profiles.map((expert, index) => {
             const portfolio = portfolioLink(expert.portfolio_url);
             return <li key={page * pageSize + index} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-6 [overflow-wrap:anywhere]">
+              {expert.portrait && <img src={"data:image/jpeg;base64," + expert.portrait} alt="" width={112} height={112} loading="lazy" className="mb-4 h-28 w-28 rounded-full object-cover"/>}
               <h3 className="text-2xl font-semibold">{expert.display_name}</h3>
               {expert.specialty && <p className="mt-1 text-sm font-semibold text-brand-700">{expert.specialty}</p>}
               {expert.bio && <p className="mt-4 whitespace-pre-line text-slate-600">{expert.bio}</p>}
