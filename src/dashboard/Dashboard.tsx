@@ -1,3 +1,4 @@
+import ExpertBio from "./ExpertBio";
 import ExpertPortrait from "./ExpertPortrait";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -49,6 +50,7 @@ export function Overview() {
   return <div className="space-y-6">
     <h1>Workspace overview</h1>
     {profile.role === "expert" && <ExpertPortrait key={profile.id} id={profile.id}/>}
+    {profile.role === "expert" && <ExpertBio key={"bio:" + profile.id} id={profile.id}/>}
     {sections.length === 0 ? <p className="access-panel">Your account is active. Your administrator can assign workspace permissions.</p> :
     !read.data ? <FetchState error={read.error} retry={read.reload}/> :
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{sections.map((s, index) => <Link to={base + "/" + s.path} key={s.path} className="access-panel group">

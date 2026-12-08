@@ -80,6 +80,14 @@ test('workspace database authorization', async t => {
     ]);
     await denied("select save_expert_portrait('/9j/AA==')");
     await as('authenticated', legacyExpert);
+    await rows("select save_expert_bio('', 'Updated public bio')");
+    await denied("select save_expert_bio('', 'Stale edit')", [], 'P0001');
+    await denied("select save_expert_bio('Updated public bio', repeat('a',601))", [], '23514');
+    await as('anon');
+    assert.equal(await value('select bio from list_team_experts()'), 'Updated public bio');
+    await denied("select save_expert_bio('Updated public bio','')");
+    await as('authenticated', legacyExpert);
+    await rows("select save_expert_bio('Updated public bio','')");
     await rows("select save_expert_portrait('/9j/AA==')");
     await rows("select save_expert_portrait('/9j/AQ==')");
     await as('authenticated', admin);
