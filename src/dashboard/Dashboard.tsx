@@ -1,3 +1,4 @@
+import ExpertName from "./ExpertName";
 import ExpertBio from "./ExpertBio";
 import ExpertPortrait from "./ExpertPortrait";
 import { useState, type FormEvent } from "react";
@@ -50,6 +51,7 @@ export function Overview() {
   return <div className="space-y-6">
     <h1>Workspace overview</h1>
     {profile.role === "expert" && <ExpertPortrait key={profile.id} id={profile.id}/>}
+    {profile.role === "expert" && <ExpertName key={"name:" + profile.id} name={profile.display_name}/>}
     {profile.role === "expert" && <ExpertBio key={"bio:" + profile.id} id={profile.id}/>}
     {sections.length === 0 ? <p className="access-panel">Your account is active. Your administrator can assign workspace permissions.</p> :
     !read.data ? <FetchState error={read.error} retry={read.reload}/> :

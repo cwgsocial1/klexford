@@ -80,6 +80,15 @@ test('workspace database authorization', async t => {
     ]);
     await denied("select save_expert_portrait('/9j/AA==')");
     await as('authenticated', legacyExpert);
+    await rows("select save_expert_name('Legacy Specialist', '  Ada Okafor  ')");
+    await denied("select save_expert_name('Legacy Specialist', 'Stale')", [], 'P0001');
+    for (const name of ['   ', 'a@example.test', 'a'.repeat(161)]) {
+      await denied("select save_expert_name('Ada Okafor', $1)", [name], '22023');
+    }
+    await as('anon');
+    assert.equal(await value('select display_name from list_team_experts()'), 'Ada Okafor');
+    await denied("select save_expert_name('Ada Okafor', 'Changed')");
+    await as('authenticated', legacyExpert);
     await rows("select save_expert_bio('', 'Updated public bio')");
     await denied("select save_expert_bio('', 'Stale edit')", [], 'P0001');
     await denied("select save_expert_bio('Updated public bio', repeat('a',601))", [], '23514');
@@ -108,6 +117,8 @@ test('workspace database authorization', async t => {
     await rows("update auth.users set email='other@example.test' where id=$1", [alice]);
     assert.equal(await value('select email from profiles where id=$1', [alice]), 'other@example.test');
 
+    await as('authenticated', alice);
+    await denied("select save_expert_name('Alice', 'Changed')", [], 'P0001');
     await as('authenticated', admin);
     assert.equal(await count('update profiles set active=true,permissions=$1 where id<>$2 returning id', [grants, admin]), 2);
     assert.equal(await count('update profiles set active=false where id=$1 returning id', [admin]), 0);
@@ -116,6 +127,7 @@ test('workspace database authorization', async t => {
 
     await as('authenticated', alice);
     assert.equal(await count('select id from profiles'), 1);
+    await denied("select save_expert_name('Bob', 'Changed')", [], 'P0001');
     assert.equal(await count("update profiles set permissions=array['work.publish'] returning id"), 0);
     await denied('truncate table public.portfolio_work');
     await denied('truncate table public.testimonials');
