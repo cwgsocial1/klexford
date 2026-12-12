@@ -379,6 +379,14 @@ test('workspace database authorization', async t => {
     assert.deepEqual((await directory()).find(row => row.display_name===signUp.display_name),listing);
     assert.equal(await visible('private-label'), false);
     assert.equal(await visible('Invited Specialist'), false);
+    await as('authenticated',noName);
+    assert.equal(await count('update profiles set has_directory_name=true where id=$1 returning id',[noName]),0);
+    await as('authenticated',admin);
+    await denied('update profiles set email_verified=true where id=$1',[invited]);
+    await rows('update profiles set has_directory_name=true where id=$1',[noName]);
+    await as('anon');
+    assert.equal(await visible('private-label'),true);
+    assert.equal(await visible('Invited Specialist'),false);
     await db.exec('reset role');
     await rows("update auth.users set raw_user_meta_data=raw_user_meta_data || $1::jsonb where id=$2",
       [{ specialty:'Unreviewed update',role:'admin' },applicant]);
