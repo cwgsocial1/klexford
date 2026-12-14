@@ -1,4 +1,4 @@
-import {graph, pages} from "../seo";
+import {graph, pages as brandPages} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -57,7 +57,7 @@ export default function Layout() {
   useEffect(() => {
     const title = document.querySelector("main h1")?.textContent;
     const path = pathname.replace(/\/$/, "") || "/";
-    const info = Object.prototype.hasOwnProperty.call(pages,path) ? pages[path] : undefined;
+    const info = Object.prototype.hasOwnProperty.call(brandPages,path) ? brandPages[path] : undefined;
     document.title = info?.[0] || (title || "Studio") + " | " + agency_name;
     const description = info?.[1] || document.querySelector("main p")?.textContent?.slice(0,160) || agency_name;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
