@@ -1,6 +1,21 @@
 {
   "routes": [
     {
+      "src": "^/resources/how-klexford-connected-its-founder-profile-to-google-and-bing$",
+      "dest": "/brand-resources-how-klexford-connected-its-founder-profile-to-google-and-bing.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/how-to-measure-a-book-launch-campaign$",
+      "dest": "/brand-resources-how-to-measure-a-book-launch-campaign.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/how-to-script-a-30-second-book-trailer$",
+      "dest": "/brand-resources-how-to-script-a-30-second-book-trailer.html",
+      "check": true
+    },
+    {
       "src": "^/$",
       "dest": "/brand-home.html",
       "check": true

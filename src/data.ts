@@ -1,3 +1,4 @@
+import { insights } from "./insights";
 import {
   BookOpen, Code2, Workflow, TrendingUp, Palette,
   PenTool, Users, Building2, Home, CalendarCheck, Store,
@@ -103,6 +104,7 @@ export const faqs = [
 ];
 
 export const resources = [
+  ...insights.map(a => ({title:a.title, type:a.type, image:IMG[a.image], notes:a.sections.map(s=>s[0] as string)})),
   { type: "Guide", title: "Planning a book launch: the first 90 days", image: IMG.bookLaunch, notes: ["Days 1–30: identify the reader, choose a release date and write a one-paragraph pitch.", "Days 31–60: prepare the book page, sample chapter and a short email sequence.", "Days 61–90: schedule announcements, check retail links and review reader responses."] },
   { type: "Checklist", title: "Manuscript-to-upload publishing checklist", image: IMG.writing, notes: ["Read the final proof in print and on a small screen.", "Check chapter navigation, page breaks and the cover at thumbnail size.", "Match the title, author name and description across the file and listing."] },
   { type: "Assessment", title: "Is your website ready to take inquiries?", image: IMG.website_development, notes: ["Open the homepage on a phone. Can you identify the offer in one sentence?", "Follow the main call to action and submit a test inquiry.", "Check who receives the message, who replies and what the visitor sees next."] },

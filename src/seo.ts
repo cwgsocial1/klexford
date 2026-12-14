@@ -1,8 +1,12 @@
+import { insights } from "./insights";
 export const founderPath = "/ayodele-ezekiel";
 export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford. He helps authors promote their books and works with entrepreneurs and businesses on AI video production, digital advertising and social media marketing.";
 export const expertise = "His work also covers project management, website design, mobile app consulting and CRM automation. For an author launching a book, that can mean planning a trailer, building a landing page and setting up email follow-ups for interested readers.";
 export const pages: Record<string, [string,string]> = {
 
+  "/resources/how-to-script-a-30-second-book-trailer": ["How to script a 30-second book trailer | Klexford","Give readers one reason to open the book. Here’s a timed script for a fictional mystery, with a test you can run before producing any video."],
+  "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Follow readers from a trailer to a sample chapter and use the numbers to decide what to change next."],
+  "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing": ["How Klexford connected its founder profile to Google and Bing | Klexford","A technical case study of Klexford’s December 2026 search setup, from a founder biography to a verified sitemap with 41 discovered pages."],
   "/book-author-services": [
     "Book & Author Services | Klexford",
     "Book marketing first, plus everything an author needs to prepare, design and publish."
@@ -130,10 +134,12 @@ export const pages: Record<string, [string,string]> = {
   "/book-author-services/book-marketing": ["Book Marketing for Authors | Klexford", "Explore Klexford’s book marketing services for authors, from launch planning to reader outreach and book promotion."]
 };
 export function graph(origin:string, path:string) {
+  const article = insights.find(a=>a.path===path);
   const org = origin + "/#organization", person = origin + founderPath + "#person";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",founder:{"@id":person}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation"]},
+    ...(article ? [{"@type":"Article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
     {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
   ]};
 }
@@ -142,7 +148,8 @@ export function renderPage(html:string, origin:string, path:string) {
   const escape = (s:string) => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const [title, description] = pages[path].map(escape);
   const url = origin + path;
-  const body = path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
+  const article = insights.find(a=>a.path===path);
+  const body = article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
   return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
     .replace("</head>", `<link rel="canonical" href="${url}">

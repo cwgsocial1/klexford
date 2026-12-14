@@ -1,3 +1,4 @@
+import { insights } from "../insights";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
@@ -76,6 +77,7 @@ export function ProjectStudy() {
 }
 
 const readings: Record<string, { group: string; intro: string; details: string[]; to: string; action: string }> = {
+  ...Object.fromEntries(insights.map(a=>[a.title, {...a, details:a.sections.map(s=>s[1])}])),
   "Planning a book launch: the first 90 days": {
     group: "Books & Authors", intro: "Work back from release day with a plan for the reader, the materials and the announcement.",
     details: ["Read the pitch aloud. A reader should be able to tell who the book follows, what is at stake, or what question it answers. Keep the release date provisional until the production files are ready.", "Build a single folder for approved copy, cover artwork, retailer links and the author biography. Give each item an owner so a late edit reaches every channel.", "Check the live book page before sending the first message. At the end of the launch, write down which messages drew engaged readers and what you would repeat."],
@@ -129,6 +131,7 @@ export function Article() {
   return <>
     <PageHero eyebrow={guide.group + " · " + article.type} title={article.title} text={guide.intro} image={article.image}/>
     <Detail back="/resources" label="All resources">
+      {insights.some(a=>a.title===article.title) && <p>By <Link to="/about" className="underline">Klexford</Link></p>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
     </Detail>

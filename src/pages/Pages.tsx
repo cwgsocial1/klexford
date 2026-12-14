@@ -382,6 +382,7 @@ export function Founder() {
           <h2 className="text-2xl font-semibold">From book launch to reader outreach</h2>
           <p>{expertise}</p>
           <Link className="underline" to="/book-author-services/book-marketing">Explore book marketing services</Link>
+          <p><Link className="underline" to="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing">Read Klexford’s search visibility case study</Link></p>
           <p><Link className="underline" to="/about">About Klexford</Link></p>
         </div>
       </div>
