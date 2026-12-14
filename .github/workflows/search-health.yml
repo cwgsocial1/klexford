@@ -1,0 +1,41 @@
+name: Check public search pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/search-health.yml']
+  schedule:
+    - cron: '23 8 * * 1'
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live pages and notify IndexNow on initial rollout
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          const host = 'klexford.vercel.app', origin = 'https://' + host
+          const key = '1b475b3cb618e202d4a63563430c2ccd'
+          async function read(path) {
+            const res = await fetch(origin + path, {signal:AbortSignal.timeout(15000)})
+            assert(res.ok, path + ' returned ' + res.status)
+            return res.text()
+          }
+          assert.equal((await read('/'+key+'.txt')).trim(),key)
+          const sitemap = await read('/sitemap.xml')
+          const paths = ["/","/about","/ayodele-ezekiel","/book-author-services/book-marketing","/book-author-services","/website-development","/crm-automation","/growth-studio","/branding-creative","/who-we-help/authors-publishers","/who-we-help/creators","/who-we-help/agencies","/who-we-help/home-services","/who-we-help/appointments","/who-we-help/local-businesses","/resources/planning-a-book-launch-the-first-90-days","/resources/manuscript-to-upload-publishing-checklist","/resources/is-your-website-ready-to-take-inquiries","/resources/setting-up-follow-up-workflows-that-feel-personal","/resources/brand-identity-essentials-for-small-businesses","/resources/email-vs-sms-choosing-your-customer-channel","/services","/who-we-help","/work","/experts","/become-an-expert","/resources","/tools","/tools/visibility-check","/tools/book-launch-checklist","/tools/website-inquiry-checklist","/start-a-project","/terms","/privacy"]
+          for (const path of paths) {
+            assert(sitemap.includes('<loc>'+origin+path+'</loc>'),path+' missing in sitemap')
+            const page = await read(path)
+            assert(page.includes('rel="canonical" href="'+origin+path+'"'),path+' canonical')
+            assert(page.includes('Ayodele Ezekiel') && page.includes('application/ld+json'),path+' schema')
+            console.log('Verified',path)
+          }
+          if (process.env.GITHUB_EVENT_NAME === 'push') {
+            const res = await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,urlList:paths.map(path=>origin+path)})})
+            console.log('IndexNow HTTP',res.status)
+            assert([200,202].includes(res.status))
+          }
+          NODE
