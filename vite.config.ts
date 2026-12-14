@@ -1,3 +1,4 @@
+import {pages as brandPages, renderPage, founderPath} from "./src/seo";
 import { defineConfig, loadEnv, type Plugin, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
 import { createClient } from "@supabase/supabase-js";
@@ -77,7 +78,8 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
   return {
     name: "klexford-public-sitemap",
     apply: "build",
-    async generateBundle() {
+    enforce: "post",
+    async generateBundle(_options, bundle) {
       const rules = ["User-agent: *"];
       if (previewDeployment) {
         rules.push("Disallow: /");
@@ -89,8 +91,15 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
         if (!["http:", "https:"].includes(site.protocol) || site.pathname !== "/" || site.username || site.password || site.search || site.hash) {
           throw new Error("Set PUBLIC_SITE_ORIGIN to the public HTTP(S) origin, such as https://your-domain.com.");
         }
+        const entry = bundle["index.html"];
+        if (entry?.type === "asset") {
+          for (const path of Object.keys(brandPages)) {
+            const fileName = "brand-" + (path.slice(1).split("/").join("-") || "home") + ".html";
+            this.emitFile({type:"asset", fileName, source:renderPage(String(entry.source),site.origin,path)});
+          }
+        }
         const paths = [
-          "/", "/about", "/services", "/who-we-help", "/work", "/experts", "/become-an-expert",
+          "/", founderPath, "/about", "/services", "/who-we-help", "/work", "/experts", "/become-an-expert",
           "/resources", "/tools", "/tools/visibility-check", "/book-author-services/book-marketing",
           "/start-a-project", "/privacy", "/terms",
           ...services.map(s => s.route), ...audiences.map(a => a.route),

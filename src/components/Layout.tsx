@@ -1,3 +1,4 @@
+import {graph, pages} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -55,7 +56,29 @@ export default function Layout() {
   }, [pathname, hash]);
   useEffect(() => {
     const title = document.querySelector("main h1")?.textContent;
-    document.title = pathname === "/" ? agency_name + " — Publishing, Digital & Growth Services" : (title || "Studio") + " | " + agency_name;
+    const path = pathname.replace(/\/$/, "") || "/";
+    const info = Object.prototype.hasOwnProperty.call(pages,path) ? pages[path] : undefined;
+    document.title = info?.[0] || (title || "Studio") + " | " + agency_name;
+    const description = info?.[1] || document.querySelector("main p")?.textContent?.slice(0,160) || agency_name;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"], #brand-schema').forEach(node=>node.remove());
+    if (!info) return;
+    const url = window.location.origin + path;
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = url;
+    document.head.append(canonical);
+    for (const [key,value] of Object.entries({title:document.title, description, url, type:path==="/ayodele-ezekiel"?"profile":"website"})) {
+      const tag = document.createElement("meta");
+      tag.setAttribute("property","og:"+key);
+      tag.content = value;
+      document.head.append(tag);
+    }
+    const schema = document.createElement("script");
+    schema.id = "brand-schema";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify(graph(window.location.origin,path));
+    document.head.append(schema);
   }, [pathname, agency_name]);
   useEffect(() => {
     const outside = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) close(); };
@@ -97,7 +120,7 @@ export default function Layout() {
           <img src="/images/cyberworldgroups.webp" alt="" width="48" height="48" loading="lazy" className="h-12 w-12 shrink-0 rounded-full"/>
           <span>In partnership with <strong className="block">CyberworldGroups</strong></span>
         </a>
-        <p>Publishing, digital and growth services for authors and businesses.</p>
+        <p>Publishing, digital and growth services for authors and businesses.</p><Link to="/ayodele-ezekiel">Founder &amp; CEO · Ayodele Ezekiel</Link>
       </div>
         {footerGroups.map(g => <div key={g.title}><h2>{g.title}</h2>{g.links.map(([name,url]) => <Link key={url} to={url}>{name}</Link>)}</div>)}
       </div><div className="footer-meta">© {new Date().getFullYear()} {agency_name} · <a href={`mailto:${contact_email}`}>{contact_email}</a> · <a href="tel:+17408604870">Call +1 740 860 4870</a></div>

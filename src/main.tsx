@@ -10,7 +10,7 @@ import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import {
   Services, ServiceDetail, BookMarketing, WhoWeHelp, AudienceDetail, Experts, BecomeExpert,
-  VisibilityCheck, About, StartProject, Legal, NotFound,
+  VisibilityCheck, Founder, About, StartProject, Legal, NotFound,
 } from "./pages/Pages";
 import {
   Overview, Invoices, InvoiceEditor, InvoiceView, InquiriesAdmin, SettingsAdmin,
@@ -50,6 +50,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/tools" element={<ToolDirectory />} />
           <Route path="/tools/:slug" element={<Checklist />} />
           <Route path="/tools/visibility-check" element={<VisibilityCheck />} />
+          <Route path="/ayodele-ezekiel" element={<Founder />} />
           <Route path="/about" element={<About />} />
           <Route path="/start-a-project" element={<StartProject />} />
           <Route path="/privacy" element={<Legal kind="privacy" />} />

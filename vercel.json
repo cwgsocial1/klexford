@@ -1,7 +1,35 @@
 {
   "routes": [
-    { "handle": "filesystem" },
-    { "src": "/api/.*", "status": 404 },
-    { "src": "/.*", "dest": "/index.html" }
+    {
+      "src": "^/$",
+      "dest": "/brand-home.html",
+      "check": true
+    },
+    {
+      "src": "^/about$",
+      "dest": "/brand-about.html",
+      "check": true
+    },
+    {
+      "src": "^/ayodele-ezekiel$",
+      "dest": "/brand-ayodele-ezekiel.html",
+      "check": true
+    },
+    {
+      "src": "^/book-author-services/book-marketing$",
+      "dest": "/brand-book-author-services-book-marketing.html",
+      "check": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/api/.*",
+      "status": 404
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
+    }
   ]
 }

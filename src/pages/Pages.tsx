@@ -1,3 +1,4 @@
+import {bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -326,9 +327,10 @@ export function About() {
         <img src="/images/ayodele-ezekiel.webp" alt="Ayodele Ezekiel" width="500" height="500"
           loading="lazy" className="w-full max-w-72 rounded-2xl"/>
         <div className="min-w-0 text-center sm:text-left">
-          <p className="eyebrow">CEO of Klexford</p>
+          <p className="eyebrow">Founder &amp; CEO of Klexford</p>
           <h2 className="mt-2 text-4xl font-semibold">Ayodele Ezekiel</h2>
-          {bio.data && <p className="mt-4 whitespace-pre-line break-words leading-7 text-slate-600">{bio.data}</p>}
+          {<p className="mt-4 whitespace-pre-line break-words leading-7 text-slate-600">{bio.data || bioText}</p>}
+          <Link className="mt-4 inline-block underline" to={founderPath}>Meet Ayodele Ezekiel</Link>
         </div>
       </div>
     </Section>
@@ -367,4 +369,23 @@ export function Legal({ kind }: { kind: "privacy" | "terms" }) {
 
 export function NotFound() {
   return <Section><div className="py-20 text-center"><p className="text-7xl font-bold text-brand-500">404</p><h1 className="mt-4 text-2xl font-semibold">Page not found</h1><Link to="/" className="btn-primary mt-8">Back Home</Link></div></Section>;
+}
+
+export function Founder() {
+  return <>
+    <PageHero eyebrow="Founder & CEO of Klexford" title="Ayodele" accent=" Ezekiel" text="Book marketing consultant and creative strategist"/>
+    <Section>
+      <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-[16rem_1fr]">
+        <img src="/images/ayodele-ezekiel.webp" width="500" height="500" className="w-full max-w-72 rounded-2xl" alt="Ayodele Ezekiel, founder and CEO of Klexford"/>
+        <div className="space-y-5 leading-8">
+          <p>{bioText}</p>
+          <h2 className="text-2xl font-semibold">From book launch to reader outreach</h2>
+          <p>{expertise}</p>
+          <Link className="underline" to="/book-author-services/book-marketing">Explore book marketing services</Link>
+          <p><Link className="underline" to="/about">About Klexford</Link></p>
+        </div>
+      </div>
+    </Section>
+    <CTA />
+  </>;
 }
