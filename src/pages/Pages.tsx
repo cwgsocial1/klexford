@@ -326,8 +326,8 @@ export function About() {
         <img src="/images/ayodele-ezekiel.webp" alt="Ayodele Ezekiel" width="500" height="500"
           loading="lazy" className="w-full max-w-72 rounded-2xl"/>
         <div className="min-w-0 text-center sm:text-left">
-          <p className="eyebrow">CEO of Klexford</p>
-          <h2 className="mt-2 text-4xl font-semibold">Ayodele Ezekiel</h2>
+          <p className="eyebrow">Founder and CEO of Klexford</p>
+          <h2 className="mt-2 text-4xl font-semibold"><a href="/ayodele-ezekiel.html">Ayodele Ezekiel</a></h2>
           {bio.data && <p className="mt-4 whitespace-pre-line break-words leading-7 text-slate-600">{bio.data}</p>}
         </div>
       </div>
