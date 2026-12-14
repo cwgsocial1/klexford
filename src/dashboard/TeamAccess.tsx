@@ -15,6 +15,7 @@ const publishing: Partial<Record<Permission, Permission>> = {
 };
 
 interface ReviewProfile extends Profile {
+  removed?: boolean;
   specialty: string;
   bio: string;
   portfolio_url: string;
@@ -56,16 +57,16 @@ function ExpertAccess({ expert, onSaved }: { expert: ReviewProfile; onSaved: () 
     }
     setBusy(true);
     try {
-      const { data, error } = await supabase
+      let update = supabase
         .from("profiles")
         .update({ display_name: name.trim(), active, permissions: grants, ...(confirmName ? { has_directory_name: true } : {}) })
         .eq("id", expert.id)
         .eq("role", "expert")
         .eq("display_name", expert.display_name)
         .eq("active", expert.active)
-        .eq("permissions", "{" + expert.permissions.join(",") + "}")
-        .select("id")
-        .maybeSingle();
+        .eq("permissions", "{" + expert.permissions.join(",") + "}");
+      if (expert.removed !== undefined) update = update.eq("removed", false);
+      const { data, error } = await update.select("id").maybeSingle();
       if (error && confirmName && error.code === "42501") {
         setMessage("Could not confirm the name. Check admin access and apply the admin directory name migration.");
         return;
@@ -139,6 +140,20 @@ function ExpertAccess({ expert, onSaved }: { expert: ReviewProfile; onSaved: () 
 }
 
 export function TeamAccess() {
+  const support = useWorkspaceData("member-removal", async () => {
+    const { error } = await database().from("profiles").select("removed").limit(1);
+    if (error?.code === "42703") return false;
+    if (error) throw error;
+    return true;
+  });
+  if (support.error) return <p role="alert">{support.error} <button onClick={support.reload}>Retry</button></p>;
+  if (support.data === undefined) return <p role="status">Loading team access…</p>;
+  return <TeamDirectory canRemove={support.data}/>;
+}
+
+function TeamDirectory({ canRemove }: { canRemove: boolean }) {
+  const [changing, setChanging] = useState(false);
+  const [notice, setNotice] = useState("");
   const [chosen, setChosen] = useState("");
   const [filter, setFilter] = useState("all");
   const [reviewId, setReviewId] = useState("");
@@ -149,10 +164,11 @@ export function TeamAccess() {
   const [message, setMessage] = useState("");
   const [privateInvite, setPrivateInvite] = useState<{ email: string; url: string } | null>(null);
   const directory = useWorkspaceData("expert-review:" + JSON.stringify([filter, page, reviewEmail, reviewId]), async () => {
-    let query = database().from("profiles").select(reviewFields).eq("role", "expert");
+    let query = database().from("profiles").select(canRemove ? reviewFields + ",removed" : reviewFields).eq("role", "expert");
+    if (canRemove) query = query.eq("removed", filter === "removed");
     if (reviewId) query = query.eq("id", reviewId);
     if (reviewEmail) query = query.eq("email", reviewEmail);
-    if (filter !== "all") query = query.eq("active", filter === "approved");
+    if (filter === "pending" || filter === "approved") query = query.eq("active", filter === "approved");
     const start = page * pageSize;
     const { data, error } = await query.order("active").order("expert_registration", { ascending: false })
       .order("display_name").order("id").range(start, start + pageSize);
@@ -166,6 +182,38 @@ export function TeamAccess() {
     window.addEventListener("pagehide", clearPrivateInvite);
     return () => window.removeEventListener("pagehide", clearPrivateInvite);
   }, []);
+  async function changeMembership(expert: ReviewProfile) {
+    if (changing || expert.removed === undefined) return;
+    const restore = expert.removed;
+    const who = expert.display_name + " (" + expert.email + ")";
+    const prompt = restore
+      ? "Restore " + who + " to Pending approval? Review permissions and approve separately to grant access."
+      : "Remove " + who + "? Dashboard access and the public listing will be disabled. Work and invoices will be kept.";
+    if (!window.confirm(prompt)) return;
+    setChanging(true);
+    setNotice("");
+    try {
+      const { data, error } = await database().from("profiles")
+        .update({ removed: !restore, active: false })
+        .eq("id", expert.id).eq("role", "expert").eq("removed", restore)
+        .eq("active", expert.active).eq("email", expert.email).eq("display_name", expert.display_name)
+        .select("id").maybeSingle();
+      if (error || !data) throw error;
+      setNotice(expert.display_name + (restore ? " restored to Pending approval." : " moved to Removed members."));
+      setPrivateInvite(null);
+      setMessage("");
+      setReviewEmail("");
+      setReviewId("");
+      setChosen("");
+      setPage(0);
+      setApplicationRevision(n => n + 1);
+      directory.reload();
+    } catch {
+      setNotice("Could not change membership. Refresh and check the account before retrying.");
+    } finally {
+      setChanging(false);
+    }
+  }
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || sending) return;
@@ -220,7 +268,8 @@ export function TeamAccess() {
     <>
       <h1>Team access</h1>
       <p className="mt-2 text-slate-600">Review expert registrations, approve dashboard access and choose each person’s permissions.</p>
-      <VisibilitySummary revision={applicationRevision} review={id => {
+      {!canRemove && <p role="status">Apply the removed members database migration to enable removal and restoration.</p>}
+      <VisibilitySummary canRemove={canRemove} revision={applicationRevision} review={id => {
         setFilter("all"); setPage(0); setReviewEmail(""); setReviewId(id); setChosen(id);
         document.getElementById("review-panel")?.focus();
       }}/>
@@ -269,14 +318,16 @@ export function TeamAccess() {
         </section>
         <section id="review-panel" tabIndex={-1} className="access-panel">
           <div className="flex justify-between items-center gap-4">
-            <h2>Review experts</h2>
+            <h2>{filter === "removed" ? "Removed members" : "Review experts"}</h2>
             <button type="button" className="line-link" disabled={!directory.data && !directory.error} onClick={() => { directory.reload(); setApplicationRevision(n => n + 1); }}>
               Refresh
             </button>
           </div>
-          <div className="mt-4"><label htmlFor="expert-approval-filter"><Label>Approval status</Label></label>
+          {notice && <p className="mt-3 text-sm" role="status">{notice}</p>}
+          <div className="mt-4"><label htmlFor="expert-approval-filter"><Label>Member status</Label></label>
             <select id="expert-approval-filter" className={field} value={filter} onChange={e => { setFilter(e.target.value); setReviewEmail(""); setReviewId(""); setPage(0); setChosen(""); }}>
               <option value="all">All experts</option><option value="pending">Pending approval</option><option value="approved">Approved</option>
+              {canRemove && <option value="removed">Removed members</option>}
             </select>
           </div>
           {(reviewEmail || reviewId) && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -301,12 +352,12 @@ export function TeamAccess() {
                 >
                   {experts.map((expert) => (
                     <option key={expert.id} value={expert.id}>
-                      {expert.active ? "Approved" : "Pending"} · {blockers(expert).length ? "Hidden" : "Visible"} · {expert.display_name} · {expert.email}
+                      {expert.removed ? "Removed" : expert.active ? "Approved" : "Pending"} · {blockers(expert).length ? "Hidden" : "Visible"} · {expert.display_name} · {expert.email}
                     </option>
                   ))}
                 </select>
               </div>
-              <ExpertAccess
+              {!selected.removed && !changing && <ExpertAccess
                 key={selected.id}
                 expert={selected}
                 onSaved={() => {
@@ -314,10 +365,19 @@ export function TeamAccess() {
                   setMessage("Expert access saved.");
                   directory.reload();
                 }}
-              />
+              />}
+              {canRemove && <div className="mt-6 border-t border-slate-200 pt-4">
+                <p className="mb-3 text-sm text-slate-600">{selected.removed
+                  ? "Restored members need approval before they can access the dashboard again."
+                  : "Removal hides the profile and revokes access. Work and invoices are preserved."}</p>
+                <button type="button" disabled={changing} className={selected.removed ? "btn-primary" : "font-semibold text-red-700 underline"}
+                  onClick={() => changeMembership(selected)}>
+                  {changing ? "Updating…" : selected.removed ? "Restore member" : "Remove team member"}
+                </button>
+              </div>}
             </>
           ) : (
-            <p className="mt-4">No experts match this approval status.</p>
+            <p className="mt-4">No members match this status.</p>
           )}
           {(page > 0 || (directory.data?.length || 0) > pageSize) && <div className="flex gap-4 mt-4">
             <button type="button" className="line-link" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>

@@ -342,7 +342,11 @@ test('workspace database authorization', async t => {
     await as('authenticated', alice);
     assert.equal(await count("update inquiries set status='contacted' where id=$1 returning id", [uuid(401)]), 1);
     await as('authenticated', admin);
-    await rows('update profiles set active=false where id=$1', [alice]);
+    assert.equal(await count('update profiles set active=false,removed=true where id=$1 returning id', [alice]), 1);
+    assert.ok(await count('select id from invoices where owner_id=$1', [alice]));
+    assert.equal(await count('select id from testimonials where id=$1', [quote]), 1);
+    await denied('update profiles set active=true where id=$1', [alice], '23514');
+    assert.equal(await count('update profiles set active=false,removed=true where id=$1 returning id', [admin]), 0);
     await as('authenticated', alice);
     assert.equal(await count('select id from inquiries'), 0);
     assert.equal(await count('select id from invoices'), 0);
@@ -413,11 +417,27 @@ test('workspace database authorization', async t => {
     assert.equal(await visible('private-label@example.test'),false);
     await as('authenticated',admin);
     await rows("update profiles set display_name='@Editorial' where id=$1",[noName]);
-    await rows('update profiles set active=false where id=$1',[applicant]);
+    await rows('update profiles set active=false,removed=true where id=$1',[applicant]);
     await as('anon');
     assert.equal(await visible('@Editorial'),true);
     assert.equal(await visible(signUp.display_name),false);
     await as('authenticated',applicant);
     await denied("insert into testimonials(quote,client_name) values ('Blocked','Disabled')");
+  });
+
+  await t.test('only admins can restore removed members and approval stays separate', async () => {
+    const id = uuid(5);
+    await as('authenticated', id);
+    assert.equal(await count('update profiles set removed=false where id=$1 returning id',[id]), 0);
+    await denied("select save_expert_bio('I edit fiction.', 'Blocked')", [], 'P0001');
+    await as('authenticated', admin);
+    for (let pass = 0; pass < 2; pass++) {
+      assert.equal(await count('update profiles set removed=false where id=$1 and removed returning id',[id]), 1);
+      assert.equal(await value('select active from profiles where id=$1',[id]), false);
+      if (!pass) assert.equal(await count('update profiles set removed=true where id=$1 and not active returning id',[id]), 1);
+    }
+    await rows('update profiles set active=true where id=$1',[id]);
+    await as('anon');
+    assert.equal(await count("select * from list_team_experts() where display_name='Indigo Writer'"), 1);
   });
 });

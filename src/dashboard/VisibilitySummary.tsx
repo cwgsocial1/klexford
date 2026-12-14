@@ -1,15 +1,17 @@
 import { database, useWorkspaceData } from "../lib/operations";
 import { blockers, type DirectoryProfile } from "./visibility";
 
-export function VisibilitySummary({ revision, review }: { revision: number; review: (id: string) => void }) {
+export function VisibilitySummary({ canRemove, revision, review }: { canRemove: boolean; revision: number; review: (id: string) => void }) {
   const summary = useWorkspaceData("visibility:" + revision, async () => {
     const approved: DirectoryProfile[] = [];
     let pending = 0;
     let offset = 0;
     while (true) {
-      const { data, error, count } = await database().from("profiles")
+      let query = database().from("profiles")
         .select("id,display_name,active,email_verified,has_directory_name", { count: "exact" })
-        .eq("role", "expert").order("id").range(offset, offset + 499);
+        .eq("role", "expert");
+      if (canRemove) query = query.eq("removed", false);
+      const { data, error, count } = await query.order("id").range(offset, offset + 499);
       if (error || !data || count === null) throw error;
       for (const profile of data) {
         if (profile.active) approved.push(profile);

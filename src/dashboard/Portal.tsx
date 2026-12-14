@@ -52,9 +52,9 @@ function AccessIssue() {
   const pendingExpert = !auth.error && auth.profile?.role === "expert" && !auth.profile.active;
   return (
     <AccessPage>
-      <h1>{pendingExpert ? "Admin approval required" : "Workspace access"}</h1>
+      <h1>{pendingExpert ? "Expert access inactive" : "Workspace access"}</h1>
       <p>{auth.error || (pendingExpert
-        ? "Your expert dashboard opens once a Klexford administrator approves your account. You can check your status here."
+        ? "Your dashboard is unavailable. Contact a Klexford administrator about approval or restoration."
         : "Contact a Klexford administrator about access to this workspace.")}</p>
       <button className="btn-primary" onClick={auth.reload}>
         Check access
