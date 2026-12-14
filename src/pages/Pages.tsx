@@ -175,7 +175,7 @@ export function BookMarketing() {
       </div>
     </Section>
     <ProjectExamples tags={["Book Marketing", "Website"]}/>
-    <Section><Heading eyebrow="Campaign review" pre="Know what" accent="to measure."/><p className="mt-6 max-w-2xl text-lg text-slate-600">Agree on the reporting period, media budget and approval owner ahead of launch. Review completed assets, qualified visits and email engagement. Include sales only when the author provides reliable figures and an agreed measurement basis.</p></Section>
+    <Section><Heading eyebrow="Campaign review" pre="Know what" accent="to measure."/><p className="mt-6 max-w-2xl text-lg text-slate-600">Agree on the reporting period, media budget and approval owner ahead of launch. Review completed assets, qualified visits and email engagement. Include sales only when the author provides reliable figures and an agreed measurement basis.</p><Link className="mt-4 inline-block font-semibold underline" to="/resources/how-to-measure-a-book-launch-campaign">Compare channels with the free book launch calculator</Link></Section>
     <CTA title="Let's plan your book launch." to="/start-a-project?service=Book%20%26%20Author%20Services&source=%2Fbook-author-services%2Fbook-marketing" />
   </>);
 }
@@ -390,7 +390,7 @@ export function Founder() {
           <h2 className="text-2xl font-semibold">From book launch to reader outreach</h2>
           <p>{expertise}</p>
           <Link className="underline" to="/book-author-services/book-marketing">Explore book marketing services</Link>
-          <p><Link className="underline" to="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing">Read Klexford’s search visibility case study</Link></p>
+          <p><Link className="underline" to="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing">Read Klexford’s search visibility case study</Link></p><p><Link className="underline" to="/resources/how-to-measure-a-book-launch-campaign">Try the book launch calculator</Link></p>
           <p><Link className="underline" to="/about">About Klexford</Link></p>
         </div>
       </div>

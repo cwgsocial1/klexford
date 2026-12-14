@@ -30,7 +30,7 @@ export const insights = [
   {
     "title": "How to measure a book launch campaign",
     "image": "authors_publishers",
-    "intro": "Follow readers from a trailer to a sample chapter and use the numbers to decide what to change next.",
+    "intro": "Compare two channels with the free book launch calculator. Measure sample open rates and cost per open, then decide what to test next.",
     "sections": [
       [
         "Choose one action and one destination",

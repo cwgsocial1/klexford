@@ -7,7 +7,7 @@ export const expertise = "His work also covers project management, website desig
 export const pages: Record<string, [string,string]> = {
 
   "/resources/how-to-script-a-30-second-book-trailer": ["How to script a 30-second book trailer | Klexford","Give readers one reason to open the book. Here’s a timed script for a fictional mystery, with a test you can run before producing any video."],
-  "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Follow readers from a trailer to a sample chapter and use the numbers to decide what to change next."],
+  "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Compare two channels with the free book launch calculator. Measure sample open rates and cost per open, then decide what to test next."],
   "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing": ["How Klexford connected its founder profile to Google and Bing | Klexford","A technical case study of Klexford’s December 2026 search setup, from a founder biography to a verified sitemap with 41 discovered pages."],
   "/book-author-services": [
     "Book & Author Services | Klexford",
