@@ -21,6 +21,156 @@
       "check": true
     },
     {
+      "src": "^/book-author-services$",
+      "dest": "/brand-book-author-services.html",
+      "check": true
+    },
+    {
+      "src": "^/website-development$",
+      "dest": "/brand-website-development.html",
+      "check": true
+    },
+    {
+      "src": "^/crm-automation$",
+      "dest": "/brand-crm-automation.html",
+      "check": true
+    },
+    {
+      "src": "^/growth-studio$",
+      "dest": "/brand-growth-studio.html",
+      "check": true
+    },
+    {
+      "src": "^/branding-creative$",
+      "dest": "/brand-branding-creative.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/authors-publishers$",
+      "dest": "/brand-who-we-help-authors-publishers.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/creators$",
+      "dest": "/brand-who-we-help-creators.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/agencies$",
+      "dest": "/brand-who-we-help-agencies.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/home-services$",
+      "dest": "/brand-who-we-help-home-services.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/appointments$",
+      "dest": "/brand-who-we-help-appointments.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help/local-businesses$",
+      "dest": "/brand-who-we-help-local-businesses.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/planning-a-book-launch-the-first-90-days$",
+      "dest": "/brand-resources-planning-a-book-launch-the-first-90-days.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/manuscript-to-upload-publishing-checklist$",
+      "dest": "/brand-resources-manuscript-to-upload-publishing-checklist.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/is-your-website-ready-to-take-inquiries$",
+      "dest": "/brand-resources-is-your-website-ready-to-take-inquiries.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/setting-up-follow-up-workflows-that-feel-personal$",
+      "dest": "/brand-resources-setting-up-follow-up-workflows-that-feel-personal.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/brand-identity-essentials-for-small-businesses$",
+      "dest": "/brand-resources-brand-identity-essentials-for-small-businesses.html",
+      "check": true
+    },
+    {
+      "src": "^/resources/email-vs-sms-choosing-your-customer-channel$",
+      "dest": "/brand-resources-email-vs-sms-choosing-your-customer-channel.html",
+      "check": true
+    },
+    {
+      "src": "^/services$",
+      "dest": "/brand-services.html",
+      "check": true
+    },
+    {
+      "src": "^/who-we-help$",
+      "dest": "/brand-who-we-help.html",
+      "check": true
+    },
+    {
+      "src": "^/work$",
+      "dest": "/brand-work.html",
+      "check": true
+    },
+    {
+      "src": "^/experts$",
+      "dest": "/brand-experts.html",
+      "check": true
+    },
+    {
+      "src": "^/become-an-expert$",
+      "dest": "/brand-become-an-expert.html",
+      "check": true
+    },
+    {
+      "src": "^/resources$",
+      "dest": "/brand-resources.html",
+      "check": true
+    },
+    {
+      "src": "^/tools$",
+      "dest": "/brand-tools.html",
+      "check": true
+    },
+    {
+      "src": "^/tools/visibility-check$",
+      "dest": "/brand-tools-visibility-check.html",
+      "check": true
+    },
+    {
+      "src": "^/tools/book-launch-checklist$",
+      "dest": "/brand-tools-book-launch-checklist.html",
+      "check": true
+    },
+    {
+      "src": "^/tools/website-inquiry-checklist$",
+      "dest": "/brand-tools-website-inquiry-checklist.html",
+      "check": true
+    },
+    {
+      "src": "^/start-a-project$",
+      "dest": "/brand-start-a-project.html",
+      "check": true
+    },
+    {
+      "src": "^/terms$",
+      "dest": "/brand-terms.html",
+      "check": true
+    },
+    {
+      "src": "^/privacy$",
+      "dest": "/brand-privacy.html",
+      "check": true
+    },
+    {
       "handle": "filesystem"
     },
     {

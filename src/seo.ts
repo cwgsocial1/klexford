@@ -2,6 +2,128 @@ export const founderPath = "/ayodele-ezekiel";
 export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford. He helps authors promote their books and works with entrepreneurs and businesses on AI video production, digital advertising and social media marketing.";
 export const expertise = "His work also covers project management, website design, mobile app consulting and CRM automation. For an author launching a book, that can mean planning a trailer, building a landing page and setting up email follow-ups for interested readers.";
 export const pages: Record<string, [string,string]> = {
+
+  "/book-author-services": [
+    "Book & Author Services | Klexford",
+    "Book marketing first, plus everything an author needs to prepare, design and publish."
+  ],
+  "/website-development": [
+    "Website Design & Development | Klexford",
+    "Author and business websites built to explain clearly and convert visitors."
+  ],
+  "/crm-automation": [
+    "CRM & Business Automation | Klexford",
+    "Inquiries, bookings and follow-ups moved into one managed workflow."
+  ],
+  "/growth-studio": [
+    "The Growth Studio | Klexford",
+    "Reach the right people and measure what works across every channel."
+  ],
+  "/branding-creative": [
+    "Branding & Creative Content | Klexford",
+    "Identity and content that make your work recognisable and memorable."
+  ],
+  "/who-we-help/authors-publishers": [
+    "Authors & Publishers | Klexford",
+    "Book marketing, preparation, publishing support and author websites."
+  ],
+  "/who-we-help/creators": [
+    "Creators & Personal Brands | Klexford",
+    "Portfolio websites, brand identity, content and inquiry management."
+  ],
+  "/who-we-help/agencies": [
+    "Agencies | Klexford",
+    "Scoped delivery support for websites, creative work and automation."
+  ],
+  "/who-we-help/home-services": [
+    "Home-Service Businesses | Klexford",
+    "Websites, estimate inquiries, follow-up and campaigns — cleaning businesses included."
+  ],
+  "/who-we-help/appointments": [
+    "Appointment-Based Businesses | Klexford",
+    "Booking, CRM, reminders, websites and customer communication."
+  ],
+  "/who-we-help/local-businesses": [
+    "Local Businesses | Klexford",
+    "Business websites, visibility, branding and organised customer inquiries."
+  ],
+  "/resources/planning-a-book-launch-the-first-90-days": [
+    "Planning a book launch: the first 90 days | Klexford",
+    "Days 1–30: identify the reader, choose a release date and write a one-paragraph pitch."
+  ],
+  "/resources/manuscript-to-upload-publishing-checklist": [
+    "Manuscript-to-upload publishing checklist | Klexford",
+    "Read the final proof in print and on a small screen."
+  ],
+  "/resources/is-your-website-ready-to-take-inquiries": [
+    "Is your website ready to take inquiries? | Klexford",
+    "Open the homepage on a phone. Can you identify the offer in one sentence?"
+  ],
+  "/resources/setting-up-follow-up-workflows-that-feel-personal": [
+    "Setting up follow-up workflows that feel personal | Klexford",
+    "Map the steps between an inquiry and the first conversation."
+  ],
+  "/resources/brand-identity-essentials-for-small-businesses": [
+    "Brand identity essentials for small businesses | Klexford",
+    "Check the logo on light and dark backgrounds and at small sizes."
+  ],
+  "/resources/email-vs-sms-choosing-your-customer-channel": [
+    "Email vs SMS: choosing your customer channel | Klexford",
+    "Ask which channel the customer prefers and record their choice."
+  ],
+  "/services": [
+    "Services | Klexford",
+    "Explore publishing, website design, CRM automation, marketing and branding services for authors and businesses."
+  ],
+  "/who-we-help": [
+    "Who We Help | Klexford",
+    "Find services for authors, publishers, creators, agencies and local businesses."
+  ],
+  "/work": [
+    "Project Portfolio | Klexford",
+    "Explore examples of publishing, marketing, design and website projects from Klexford."
+  ],
+  "/experts": [
+    "Team and Experts | Klexford",
+    "Meet the specialists behind Klexford’s publishing, technology and marketing services."
+  ],
+  "/become-an-expert": [
+    "Become a Klexford Expert | Klexford",
+    "Apply to join the Klexford team and share your experience and portfolio."
+  ],
+  "/resources": [
+    "Publishing and Marketing Guides | Klexford",
+    "Read practical guides on book launches, website inquiries, brand identity and customer follow-up."
+  ],
+  "/tools": [
+    "Free Tools and Checklists | Klexford",
+    "Check your book launch readiness, website inquiry process and online visibility."
+  ],
+  "/tools/visibility-check": [
+    "Free Visibility Check | Klexford",
+    "Request a review of how easily potential readers and customers can find you online."
+  ],
+  "/tools/book-launch-checklist": [
+    "Book Launch Checklist | Klexford",
+    "Review your manuscript, launch assets and publishing platform before release."
+  ],
+  "/tools/website-inquiry-checklist": [
+    "Website Inquiry Checklist | Klexford",
+    "Check the steps visitors take to contact you through your website."
+  ],
+  "/start-a-project": [
+    "Start a Project | Klexford",
+    "Tell Klexford about your goals, timeline and project needs."
+  ],
+  "/terms": [
+    "Terms of Service | Klexford",
+    "Read the terms for using Klexford and its services."
+  ],
+  "/privacy": [
+    "Privacy Policy | Klexford",
+    "Learn how Klexford handles personal information."
+  ]
+,
   "/": ["Klexford | Book Marketing, AI Video & Digital Growth", "Klexford helps authors and businesses with publishing, book marketing, AI video production, websites and CRM automation. Founded by Ayodele Ezekiel."],
   "/about": ["About Klexford | Agency and Founder Ayodele Ezekiel", "Meet Ayodele Ezekiel, founder and CEO of Klexford, and explore how the agency supports authors and businesses from publishing to digital marketing."],
   [founderPath]: ["Ayodele Ezekiel | Founder & CEO of Klexford", "Meet Ayodele Ezekiel, founder and CEO of Klexford, a book marketing consultant and creative strategist specializing in AI video and digital growth."],
@@ -12,12 +134,13 @@ export function graph(origin:string, path:string) {
   return {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",founder:{"@id":person}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation"]},
-    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,name:pages[path][0],mainEntity:{"@id":path===founderPath?person:org}}
+    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
   ]};
 }
 
 export function renderPage(html:string, origin:string, path:string) {
-  const [title, description] = pages[path];
+  const escape = (s:string) => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const [title, description] = pages[path].map(escape);
   const url = origin + path;
   const body = path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
   return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
