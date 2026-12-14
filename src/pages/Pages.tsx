@@ -1,4 +1,4 @@
-import {bioText, expertise, founderPath} from "../seo";
+import {companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -312,7 +312,15 @@ export function About() {
     return data.ceo_bio as string;
   });
   return (<>
-    <PageHero eyebrow="About Klexford" title="Publishing, Digital" accent="& Growth Services." text="Klexford helps authors and businesses develop their work, strengthen their presence and connect with the people they want to reach." image={IMG.about1} />
+    <PageHero eyebrow="About Klexford" title="Publishing, Digital" accent="& Growth Services." text={companyStory} image={IMG.about1} />
+    <Section>
+      <div className="mx-auto max-w-3xl space-y-4 leading-7">
+        <h2 className="text-3xl font-semibold">Our roots</h2>
+        <p>{parentStory} <a className="underline" href="https://cyberworldgroups.com/">Visit CyberworldGroups</a></p>
+        <p>Albuquerque, New Mexico, USA · Lagos, Nigeria</p>
+        <a className="inline-block underline" href="mailto:adminklexford@gmail.com">adminklexford@gmail.com</a>
+      </div>
+    </Section>
     <Section>
       <div className="grid gap-6 md:grid-cols-3">
         {[["Our mission", "Give every author and business a clear, connected path from idea to audience."], ["Our approach", "One agency brand, five departments, and an identified owner for every offer."], ["Our promise", "Agreed scope, honest reporting and quality review before every handover."]].map(([t, d]) => (

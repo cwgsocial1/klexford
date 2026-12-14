@@ -1,4 +1,6 @@
 import { insights } from "./insights";
+export const companyStory = "Ayodele Ezekiel founded Klexford in 2025. Our team of 20 helps authors publish and promote books and helps businesses build websites, produce AI videos and automate customer follow-up.";
+export const parentStory = "Our parent company and partner, CyberworldGroups, began operations in 2020 and registered in 2024.";
 export const founderPath = "/ayodele-ezekiel";
 export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford. He helps authors promote their books and works with entrepreneurs and businesses on AI video production, digital advertising and social media marketing.";
 export const expertise = "His work also covers project management, website design, mobile app consulting and CRM automation. For an author launching a book, that can mean planning a trailer, building a landing page and setting up email follow-ups for interested readers.";
@@ -137,7 +139,11 @@ export function graph(origin:string, path:string) {
   const article = insights.find(a=>a.path===path);
   const org = origin + "/#organization", person = origin + founderPath + "#person";
   return {"@context":"https://schema.org","@graph":[
-    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",founder:{"@id":person}},
+    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
+      email:"adminklexford@gmail.com",address:[
+        {"@type":"PostalAddress",addressLocality:"Albuquerque",addressRegion:"NM",addressCountry:"US"},
+        {"@type":"PostalAddress",addressLocality:"Lagos",addressCountry:"NG"}],
+      parentOrganization:{"@type":"Organization",name:"CyberworldGroups",url:"https://cyberworldgroups.com/"}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation"]},
     ...(article ? [{"@type":"Article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
     {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
@@ -149,7 +155,7 @@ export function renderPage(html:string, origin:string, path:string) {
   const [title, description] = pages[path].map(escape);
   const url = origin + path;
   const article = insights.find(a=>a.path===path);
-  const body = article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
+  const body = article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
   return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
     .replace("</head>", `<link rel="canonical" href="${url}">
