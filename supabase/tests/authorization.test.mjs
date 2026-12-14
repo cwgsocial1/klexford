@@ -250,6 +250,18 @@ test('workspace database authorization', async t => {
     const paymentValues = [paymentMethods.bank_currency, paymentMethods.bank_instructions, paymentMethods.crypto_coin,
       paymentMethods.crypto_network, paymentMethods.crypto_address, paymentMethods.crypto_instructions];
     assert.equal(await count(paymentEdit, paymentValues), 1);
+    assert.equal(await value("select ceo_bio from site_settings"), '');
+    await rows("update site_settings set ceo_bio='First bio'");
+    await rows("update site_settings set ceo_bio='Revised bio'");
+    await denied("update site_settings set ceo_bio=repeat('x',1201)", [], '23514');
+    await as('anon');
+    assert.equal(await value("select ceo_bio from site_settings"), 'Revised bio');
+    await denied("update site_settings set ceo_bio='Anonymous'");
+    await as('authenticated', alice);
+    assert.equal(await count("update site_settings set ceo_bio='Expert' returning id"), 0);
+    await as('authenticated', admin);
+    await rows("update site_settings set ceo_bio=''");
+    assert.equal(await value("select ceo_bio from site_settings"), '');
     await rows("update site_settings set agency_name='Team' where id=true");
     await as('authenticated', alice);
     assert.equal(await count('select * from payment_settings'), 0);

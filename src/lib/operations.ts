@@ -27,7 +27,7 @@ export interface PaymentSettings {
   crypto_instructions: string;
   payment_url: string;
 }
-export interface SiteSettings { agency_name: string; contact_email: string }
+export interface SiteSettings { agency_name: string; contact_email: string; ceo_bio?: string }
 export const currencies = ["USD", "NGN", "GBP", "EUR", "CAD"];
 export function totals(i: InvoiceFields) {
   const subtotal = i.items.reduce((sum, item) => sum + item.qty * item.rate, 0);

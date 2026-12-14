@@ -50,6 +50,7 @@ export function Overview() {
   });
   return <div className="space-y-6">
     <h1>Workspace overview</h1>
+    {profile.role === "admin" && <Link className="line-link" to="/admin/settings">Edit professional bio · About page</Link>}
     {profile.role === "expert" && <ExpertPortrait key={profile.id} id={profile.id}/>}
     {profile.role === "expert" && <ExpertName key={"name:" + profile.id} name={profile.display_name}/>}
     {profile.role === "expert" && <ExpertBio key={"bio:" + profile.id} id={profile.id}/>}
@@ -222,7 +223,12 @@ export function SettingsAdmin() {
       <SettingsForm title="Website details" table="site_settings" initial={read.data.site} groups={[{ fields: [
         { key: "agency_name", title: "Agency name", required: true, maxLength: 100 },
         { key: "contact_email", title: "Public contact email", type: "email", required: true, maxLength: 254 },
-      ] }]}/>
+      ] }, ...(typeof read.data.site.ceo_bio === "string" ? [{
+        title: "Professional bio · Ayodele Ezekiel",
+        fields: [{ key: "ceo_bio" as const, title: "Public CEO bio on the About page (up to 1,200 characters)",
+          type: "textarea" as const, maxLength: 1200, placeholder: "Write your professional bio here…" }],
+      }] : [])]}/>
+      {typeof read.data.site.ceo_bio !== "string" && <p role="status">Apply the CEO bio database migration to enable bio editing.</p>}
       <SettingsForm title="Invoice payment methods" table="payment_settings" initial={read.data.payment} groups={[
         { title: "Bank transfer", fields: [
           { key: "bank_name", title: "Bank name" },
@@ -314,8 +320,9 @@ function SettingsForm({ title, table, initial, groups }: SettingsFormProps) {
           const props = { id: table + "-" + f.key, name: f.key, required: f.required, maxLength: f.maxLength, placeholder: f.placeholder, defaultValue: initial[f.key] || "", className: field };
           return <div key={f.key} className={f.type === "textarea" || f.fullWidth ? "min-w-0 sm:col-span-2" : "min-w-0"}>
             <label htmlFor={props.id}><Label>{f.title}</Label></label>
-            {f.type === "textarea" ? <textarea {...props} rows={3}/> : <input {...props} type={f.type || "text"}
+            {f.type === "textarea" ? <textarea {...props} rows={f.key === "ceo_bio" ? 6 : 3}/> : <input {...props} type={f.type || "text"}
               onChange={f.key === "bank_currency" ? e => { e.currentTarget.value = e.currentTarget.value.toUpperCase(); } : undefined}/>}
+            {f.key === "ceo_bio" && <p className="mt-2 text-sm text-slate-600">Save changes to publish. Clear the field and save to remove the bio. <a className="line-link" href="/about" target="_blank" rel="noopener noreferrer">View About page ↗</a></p>}
           </div>;
         })}
       </div>

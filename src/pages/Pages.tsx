@@ -1,3 +1,4 @@
+import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
 import { useState } from "react";
@@ -304,6 +305,11 @@ export function VisibilityCheck() {
 
 /* ---------- About ---------- */
 export function About() {
+  const bio = useWorkspaceData("ceo-bio", async () => {
+    const { data, error } = await database().from("site_settings").select("ceo_bio").eq("id", true).single();
+    if (error) throw error;
+    return data.ceo_bio as string;
+  });
   return (<>
     <PageHero eyebrow="About Klexford" title="Publishing, Digital" accent="& Growth Services." text="Klexford helps authors and businesses develop their work, strengthen their presence and connect with the people they want to reach." image={IMG.about1} />
     <Section>
@@ -319,9 +325,10 @@ export function About() {
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 sm:flex-row sm:gap-12">
         <img src="/images/ayodele-ezekiel.webp" alt="Ayodele Ezekiel" width="500" height="500"
           loading="lazy" className="w-full max-w-72 rounded-2xl"/>
-        <div className="text-center sm:text-left">
+        <div className="min-w-0 text-center sm:text-left">
           <p className="eyebrow">CEO of Klexford</p>
           <h2 className="mt-2 text-4xl font-semibold">Ayodele Ezekiel</h2>
+          {bio.data && <p className="mt-4 whitespace-pre-line break-words leading-7 text-slate-600">{bio.data}</p>}
         </div>
       </div>
     </Section>
