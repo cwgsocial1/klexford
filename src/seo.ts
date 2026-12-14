@@ -156,6 +156,13 @@ export function renderPage(html:string, origin:string, path:string) {
   const url = origin + path;
   const article = insights.find(a=>a.path===path);
   const body = article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
+  const guides = path === "/resources"
+    ? Object.keys(pages).filter(key => key.startsWith("/resources/"))
+    : path === "/" || path === founderPath || path === "/book-author-services/book-marketing" || article
+      ? insights.map(item => item.path).filter(key => key !== path)
+      : [];
+  const reading = guides.length ? '<nav aria-label="Further reading"><h2>Further reading</h2><ul>' +
+    guides.map(key => '<li><a href="'+escape(key)+'">'+escape(pages[key][0].replace(/ \| Klexford$/, ""))+'</a></li>').join("") + '</ul></nav>' : "";
   return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
     .replace("</head>", `<link rel="canonical" href="${url}">
@@ -163,5 +170,5 @@ export function renderPage(html:string, origin:string, path:string) {
 <meta property="og:url" content="${url}"><meta property="og:type" content="${path===founderPath?'profile':'website'}">
 <meta name="twitter:card" content="summary">
 <script id="brand-schema" type="application/ld+json">${JSON.stringify(graph(origin,path))}</script></head>`)
-    .replace('<div id="root"></div>', '<div id="root">'+body+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a></div>');
+    .replace('<div id="root"></div>', '<div id="root">'+body+reading+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">Resources</a></div>');
 }

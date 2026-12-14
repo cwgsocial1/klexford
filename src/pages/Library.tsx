@@ -167,6 +167,11 @@ export function Article() {
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <LaunchCalculator/>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
+      <nav aria-label="Further reading" className="mt-10 border-t pt-5">
+        <h2>Further reading</h2>
+        <ul className="space-y-3">{insights.filter(item=>item.path!==resourcePath(article.title)).map(item=>
+          <li key={item.path}><Link className="underline" to={item.path}>{item.title}</Link></li>)}</ul>
+      </nav>
     </Detail>
   </>;
 }
