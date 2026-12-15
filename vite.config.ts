@@ -91,14 +91,28 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
         if (!["http:", "https:"].includes(site.protocol) || site.pathname !== "/" || site.username || site.password || site.search || site.hash) {
           throw new Error("Set PUBLIC_SITE_ORIGIN to the public HTTP(S) origin, such as https://your-domain.com.");
         }
+        const projectPaths = await publishedProjectPaths(env, site);
+        const groups: Record<string, string[]> = {
+          "/": ["/about", "/who-we-help", "/work", "/experts", "/tools", "/privacy", "/terms"],
+          "/experts": ["/become-an-expert"],
+          "/tools": ["/tools/visibility-check", ...checklistIds.map(id => "/tools/" + id)],
+          "/who-we-help": audiences.map(a => a.route),
+          "/work": projectPaths.filter(p => /^\/work\/[a-z0-9-]+$/.test(p))
+        };
         const entry = bundle["index.html"];
         if (entry?.type === "asset") {
           for (const path of Object.keys(brandPages)) {
             const fileName = "brand-" + (path.slice(1).split("/").join("-") || "home") + ".html";
-            this.emitFile({type:"asset", fileName, source:renderPage(String(entry.source),site.origin,path)});
+            const links = (groups[path] || []).map((route, index) => {
+              const label = brandPages[route]?.[0].split(" | ")[0] ||
+                (/^\/work\/p-[a-f0-9-]{36}$/.test(route) ? "Portfolio project " + (index + 1) : route.slice(6).replace(/-/g, " "));
+              return '<li><a href="' + route + '">' + label.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</a></li>';
+            });
+            const page = renderPage(String(entry.source),site.origin,path);
+            const source = links.length ? page.replace("</div></body>", '<nav aria-label="Explore Klexford"><ul>' + links.join("") + '</ul></nav></div></body>') : page;
+            this.emitFile({type:"asset", fileName, source});
           }
         }
-        const projectPaths = await publishedProjectPaths(env, site);
         if (entry?.type === "asset") {
           // Use only the public URL here. Current project content is read at runtime.
           for (const path of projectPaths) {
@@ -123,6 +137,12 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           ...projectPaths, ...resources.map(r => resourcePath(r.title)),
           ...checklistIds.map(id => "/tools/" + id)
         ];
+        const guide = ["# Klexford", "", "> Klexford is a publishing and digital services agency founded by Ayodele Ezekiel in 2025.", "", "## Company, services and resources", ""];
+        for (const path of paths) {
+          if (brandPages[path]) guide.push("- [" + brandPages[path][0].split(" | ")[0] + "](" + new URL(path, site).href + "): " + brandPages[path][1]);
+        }
+        guide.push("", "## External profile", "", "- [Klexford on Clutch](https://clutch.co/profile/klexford)");
+        this.emitFile({type:"asset", fileName:"llms.txt", source:guide.join("\n") + "\n"});
         const locations = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);
         const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...locations, '</urlset>'];
         this.emitFile({ type: "asset", fileName: "sitemap.xml", source: xml.join("\n") + "\n" });
