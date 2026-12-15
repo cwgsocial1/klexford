@@ -134,6 +134,39 @@ test('workspace database authorization', async t => {
     await denied('delete from auth.users where id=$1', [alice]);
   });
 
+  await t.test('portfolio video drafts, publishing, replacement and removal respect ownership', async () => {
+    const id = uuid(990), clip = alice + '/demo.mp4', next = alice + '/next.webm';
+    const upload = "insert into storage.objects(bucket_id,name) values ('portfolio-videos',$1)";
+    const attach = "insert into portfolio_work(id,title,summary,video_path) values ($1,'Video','Project description',$2)";
+    const read = "select name from storage.objects where bucket_id='portfolio-videos' and name=$1";
+    const remove = "delete from storage.objects where bucket_id='portfolio-videos' and name=$1 returning name";
+    await as('authenticated', alice);
+    await denied(attach, [id,clip], '23514');
+    await denied(upload, [bob + '/demo.mp4']);
+    await denied(upload, [alice + '/demo.exe']);
+    await rows(upload, [clip]);
+    await rows(attach, [id,clip]);
+    await denied("update portfolio_work set status='published' where id=$1", [id]);
+    assert.equal(await count(remove,[clip]),0);
+    await as('authenticated', bob);
+    assert.equal(await count(read,[clip]),0);
+    await as('anon');
+    assert.equal(await count(read,[clip]),0);
+    await as('authenticated', admin);
+    assert.equal(await count(read,[clip]),1);
+    await rows("update portfolio_work set status='published' where id=$1",[id]);
+    await as('anon');
+    assert.equal(await count(read,[clip]),1);
+    await as('authenticated', admin);
+    await rows(upload,[next]);
+    await rows('update portfolio_work set video_path=$1 where id=$2',[next,id]);
+    assert.equal(await count(remove,[clip]),1);
+    await rows('update portfolio_work set video_path=null where id=$1',[id]);
+    assert.equal(await count(remove,[next]),1);
+    assert.equal(await value('select title from portfolio_work where id=$1',[id]),'Video');
+    await rows('delete from portfolio_work where id=$1',[id]);
+  });
+
   await t.test('imports the six original studies and lets admins edit, unpublish and replace their covers', async () => {
     await as('anon');
     const projects = await rows('select * from portfolio_work order by created_at desc');

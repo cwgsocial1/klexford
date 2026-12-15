@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
+export const portfolioVideoBucket = "portfolio-videos";
 export const mediaBucket = "portfolio-media";
 export const videoBucket = "testimonial-videos";
 export { portfolioUrl } from "./publicPaths";
@@ -11,6 +12,7 @@ export interface WorkPost {
   category: string;
   audience: string;
   summary: string;
+  video_path?: string | null;
   image_path: string | null;
   legacy_slug: string | null;
   cover_asset: string | null;
@@ -32,7 +34,7 @@ export interface ClientQuote {
   updated_at: string;
 }
 export type DisplayWork = WorkPost & { image: string };
-export const workColumns = "id,title,summary,category,audience,image_path,legacy_slug,cover_asset,goal,scope,handover,service_path,status,updated_at";
+export const workColumns = "id,title,summary,category,audience,video_path,image_path,legacy_slug,cover_asset,goal,scope,handover,service_path,status,updated_at";
 export const quoteColumns = "*";
 
 export function contentClient() {
@@ -61,8 +63,8 @@ export function usePublishedWork({ id, legacySlug, category, categories, audienc
   useEffect(() => {
     if (!supabase) return;
     let current = true;
-    async function load() {
-      let query = contentClient().from("portfolio_work").select(workColumns).eq("status", "published");
+    async function load(columns = workColumns) {
+      let query = contentClient().from("portfolio_work").select(columns).eq("status", "published");
       if (id) query = query.eq("id", id);
       if (legacySlug) query = query.eq("legacy_slug", legacySlug);
       if (category) query = query.eq("category", category);
@@ -71,8 +73,12 @@ export function usePublishedWork({ id, legacySlug, category, categories, audienc
       if (homepage) query = query.order("homepage_position", { ascending: true, nullsFirst: true });
       const offset = page * limit;
       const { data, error } = await query.order("created_at", { ascending: false }).order("id").range(offset, offset + limit);
+      if (error?.code === "42703" && columns === workColumns && error.message.includes("video_path")) {
+        await load(workColumns.replace("video_path,", ""));
+        return;
+      }
       if (error) throw error;
-      const rows = await withCovers((data || []).slice(0, limit) as WorkPost[]);
+      const rows = await withCovers((data || []).slice(0, limit) as unknown as WorkPost[]);
       if (current) setResult({ key: queryKey, rows, more: (data?.length || 0) > limit, error: false });
     }
     void load().catch(() => {

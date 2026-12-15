@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { audiences, services, workDisciplines } from "../data";
 import { field, Label } from "../components/ui";
-import { videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, workColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
+import { portfolioVideoBucket, videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
 import { usePortal } from "./PortalContext";
 
 type Kind = "work" | "testimonials";
@@ -15,7 +15,7 @@ type Entry = Partial<WorkPost & ClientQuote> & {
 };
 type Editor = { original?: Entry };
 const catalog = {
-  work: { table: "portfolio_work", columns: workColumns, heading: "Portfolio", noun: "project", manage: "work.manage", publish: "work.publish" },
+  work: { table: "portfolio_work", columns: "*", heading: "Portfolio", noun: "project", manage: "work.manage", publish: "work.publish" },
   testimonials: { table: "testimonials", columns: quoteColumns, heading: "Testimonials", noun: "testimonial", manage: "testimonials.manage", publish: "testimonials.publish" },
 } as const;
 const imageExtensions: Record<string, string> = {
@@ -35,6 +35,10 @@ function describeError(error: unknown) {
 function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }: {
   kind: Kind; original?: Entry; owner: string; publishAllowed: boolean; onClose: () => void; onSaved: (message: string) => void;
 }) {
+  const [clip, setClip] = useState<File | null>(null);
+  const [clipPreview, setClipPreview] = useState("");
+  const [removeClip, setRemoveClip] = useState(false);
+  const clipInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [storedCover, setStoredCover] = useState("");
   const [preview, setPreview] = useState("");
@@ -65,6 +69,22 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  useEffect(() => {
+    setClipPreview("");
+    if (!isWork || removeClip) return;
+    if (clip) {
+      const url = URL.createObjectURL(clip);
+      setClipPreview(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    if (!original?.video_path) return;
+    let active = true;
+    void contentClient().storage.from(portfolioVideoBucket).createSignedUrl(original.video_path, 3600)
+      .then(({ data }) => { if (active && data) setClipPreview(data.signedUrl); })
+      .catch(() => { if (active) setError("Unable to preview this video."); });
+    return () => { active = false; };
+  }, [isWork, clip, removeClip, original?.video_path]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -82,6 +102,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
     setSaving(true);
     setError("");
     let uploaded = "";
+    let uploadedClip = "";
     try {
       const client = contentClient();
       const storage = client.storage.from(bucket);
@@ -93,13 +114,23 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
         if (upload.error) throw upload.error;
         uploaded = path;
       }
+      const clips = client.storage.from(portfolioVideoBucket);
+      if (isWork && clip) {
+        const path = (original?.author_id || owner) + "/" + crypto.randomUUID() + "." + videoExtensions[clip.type];
+        const { error } = await clips.upload(path, clip, { contentType: clip.type, upsert: false });
+        if (error) throw new Error(error.message.toLowerCase().includes("bucket not found")
+          ? "Portfolio video storage is not configured yet. Ask the admin to apply the portfolio videos migration."
+          : error.message);
+        uploadedClip = path;
+      }
+      const clipPath = uploadedClip || (!removeClip && original?.video_path) || null;
       const imagePath = uploaded || (!removeCover && originalPath) || null;
       const changes = isWork
         ? {
           title: value("title"), summary: value("summary"), category: value("category"), audience: value("audience"),
           goal: value("goal"), scope: value("scope").split(/\r?\n/).map(line => line.trim()).filter(Boolean),
           handover: value("handover"), service_path: value("service_path"), status,
-          image_path: imagePath, cover_asset: !imagePath && !removeCover ? original?.cover_asset || null : null,
+          ...(uploadedClip || original?.video_path ? { video_path: clipPath } : {}), image_path: imagePath, cover_asset: !imagePath && !removeCover ? original?.cover_asset || null : null,
         }
         : { client_name:value("client_name"), client_title:value("client_title"), quote:value("quote"), ...(uploaded || originalPath ? { video_path: imagePath } : {}), status };
       const mutation = original
@@ -110,6 +141,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       if (!original && result.error?.code === "23505") {
         const existing = await client.from(table).select("id").eq("id", entryId).eq("author_id", owner).maybeSingle();
         if (existing.data) {
+          if (uploadedClip) await clips.remove([uploadedClip]).catch(() => {});
           if (uploaded) await storage.remove([uploaded]).catch(() => {});
           onSaved("An earlier save succeeded. Reopen the entry to make further changes.");
           return;
@@ -118,12 +150,17 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       if (result.error) throw result.error;
       if (!result.data) throw new Error("This entry changed or your access expired. Reopen the entry to load the latest version.");
       uploaded = "";
+      uploadedClip = "";
+      if (isWork && original?.video_path && original.video_path !== clipPath) {
+        await clips.remove([original.video_path]).catch(() => {});
+      }
       if (originalPath && originalPath !== imagePath) {
         await storage.remove([originalPath]).catch(() => {});
       }
       const message = status === "published" ? "Published on the website." : wasPublished ? "Unpublished and saved as a draft." : "Draft saved.";
       onSaved(message);
     } catch (err) {
+      if (uploadedClip) await contentClient().storage.from(portfolioVideoBucket).remove([uploadedClip]).catch(() => {});
       if (uploaded) await contentClient().storage.from(bucket).remove([uploaded]).catch(() => {});
       setError(describeError(err));
     } finally {
@@ -165,6 +202,27 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
             {(file || ((original?.image_path || original?.cover_asset) && !removeCover)) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
               setFile(null); setRemoveCover(true); if (fileInput.current) fileInput.current.value = "";
             }}>Remove cover</button>}
+          </div>
+          <div className="min-w-0 space-y-2">
+            <label className="block"><Label>Portfolio video (optional)</Label>
+              <input ref={clipInput} type="file" accept="video/mp4,video/webm" aria-describedby="clip-hint" className={field}
+                onChange={event => {
+                  const next = event.target.files?.[0];
+                  if (!next) return;
+                  if (!videoExtensions[next.type] || !next.size || next.size > 50 * 1024 * 1024) {
+                    event.target.value = "";
+                    setError("Choose a nonempty MP4 or WebM video up to 50 MB.");
+                    return;
+                  }
+                  setError(""); setClip(next); setRemoveClip(false);
+                }}/>
+            </label>
+            <p id="clip-hint" className="text-xs text-slate-600">MP4 or WebM · Up to 50 MB. Choose a new file to replace the video when you save.</p>
+            {clipPreview && <video aria-label="Portfolio video preview" controls playsInline preload="metadata"
+              src={clipPreview} className="max-h-72 w-full rounded-lg bg-black"/>}
+            {(clip || original?.video_path) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
+              setClip(null); setRemoveClip(!removeClip); if (clipInput.current) clipInput.current.value = "";
+            }}>{removeClip ? "Undo video removal" : "Remove video"}</button>}
           </div>
           <details open={Boolean(original?.legacy_slug || original?.goal || original?.scope?.length || original?.handover || original?.service_path)}
             className="rounded-lg border border-slate-200 p-4">
@@ -267,7 +325,7 @@ function ContentManager({ kind }: {kind: Kind}) {
       if (result.error) throw result.error;
       if (!result.data) throw new Error("This entry changed or your access expired. Refresh the list and try again.");
       if (entry.image_path) await client.storage.from(mediaBucket).remove([entry.image_path]).catch(() => {});
-      if (entry.video_path) await client.storage.from(videoBucket).remove([entry.video_path]).catch(() => {});
+      if (entry.video_path) await client.storage.from(kind === "work" ? portfolioVideoBucket : videoBucket).remove([entry.video_path]).catch(() => {});
       reset(kind === "work" ? "Project deleted." : "Testimonial deleted.");
     } catch (err) { setError(describeError(err)); }
     finally { setDeleting(false); setPendingDelete(""); }
@@ -290,7 +348,7 @@ function ContentManager({ kind }: {kind: Kind}) {
         const editable = entry.status === "draft" || publishAllowed;
         const name = (kind === "work" ? entry.title : entry.client_name) || noun;
         return <li key={entry.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="break-words">{name}</strong>
+          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="break-words">{name}</strong>{kind === "work" && entry.video_path && <span className="text-xs font-semibold">Video</span>}
             <span className={'rounded-full px-2.5 py-1 text-xs font-semibold capitalize ' + (entry.status === "published" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600")}>{entry.status}</span></div>
             <p className="mt-1 line-clamp-2 break-words text-sm text-slate-600">{kind === "work" ? entry.summary : entry.quote}</p></div>
           <div className="flex flex-wrap items-center gap-4 text-sm">

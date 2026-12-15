@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
 import { PageHero, Img } from "../components/ui";
 import { audiences, resources, workDisciplines } from "../data";
-import { portfolioUrl, usePublishedWork } from "../lib/portfolio";
+import { contentClient, portfolioVideoBucket, portfolioUrl, usePublishedWork } from "../lib/portfolio";
 import { resourcePath, slug, checklistIds } from "../lib/publicPaths";
 import "./Library.css";
 
@@ -44,7 +44,7 @@ export function WorkDirectory() {
       <p className="sr-only" role="status">{published.loading ? "Loading portfolio" : total + " projects shown."}</p>
       {published.error && <p role="status" className="mb-5">The portfolio could not be loaded. <button className="underline" onClick={published.retry}>Try again</button></p>}
       <div className="library-grid library-results" key={discipline + "/" + audience + "/" + page}>
-        {published.rows.map(item => <DirectoryCard key={item.id} image={item.image} type={[item.category, item.legacy_slug ? "Concept" : "Portfolio"].filter(Boolean).join(" · ")} title={item.title} text={item.summary} to={portfolioUrl(item)}/>)}
+        {published.rows.map(item => <DirectoryCard key={item.id} image={item.image} type={[item.video_path && "▶ Video", item.category, item.legacy_slug ? "Concept" : "Portfolio"].filter(Boolean).join(" · ")} title={item.title} text={item.summary} to={portfolioUrl(item)}/>)}
       </div>
       {!total && !published.loading && !published.error && <div className="library-empty"><p>No studies match these selections.</p><button className="btn-ghost" onClick={() => { setPage(0); setAudience(""); setDiscipline(""); }}>Show all studies</button></div>}
       {(page > 0 || published.more) && <nav aria-label="Portfolio pages" className="mt-8 flex gap-4">
@@ -81,6 +81,7 @@ export function ProjectStudy() {
     <PageHero eyebrow={[item.category, item.legacy_slug ? "Illustrative brief" : "Portfolio"].filter(Boolean).join(" · ")}
       title={item.title} text={item.goal || item.audience} image={item.image}/>
     <Detail back="/work" label="All project studies">
+      {item.video_path && <ProjectVideo key={item.video_path} path={item.video_path} title={item.title} poster={item.image}/>}
       <h2>About the project</h2><p className="whitespace-pre-line break-words">{item.summary}</p>
       {item.goal && item.audience && <><h2>Who it’s for</h2><p>{item.audience}</p></>}
       {item.scope.length > 0 && <><h2>Proposed scope</h2><ul>{item.scope.map((task, index) => <li key={index}>{task}</li>)}</ul></>}
@@ -249,4 +250,26 @@ export function Checklist() {
   const checklistId = checklistIds.find(value => id === value);
   if (!checklistId) return <EmptyPath to="/tools" label="Browse tools"/>;
   return <ChecklistBody key={checklistId} id={checklistId}/>;
+}
+
+function ProjectVideo({ path, title, poster }: { path: string; title: string; poster: string }) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void contentClient().storage.from(portfolioVideoBucket).createSignedUrl(path, 3600)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data) setFailed(true);
+        else setUrl(data.signedUrl);
+      }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [path, retry]);
+  if (failed) return <p role="alert">Video unavailable. <button className="line-link" onClick={() => {
+    setUrl(""); setFailed(false); setRetry(n => n + 1);
+  }}>Retry video</button></p>;
+  return url ? <video aria-label={title} controls playsInline preload="metadata" poster={poster || undefined}
+    className="mx-auto max-h-[75vh] w-full rounded-xl bg-black" src={url} onError={() => setFailed(true)}/>
+    : <p role="status">Loading video…</p>;
 }
