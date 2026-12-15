@@ -2,7 +2,7 @@ import { isIP } from "node:net";
 import inquiries from "../_shared/inquiries.js";
 import inviteExpert from "../_shared/invite-expert.js";
 
-const siteOrigin = "https://klexford.vercel.app";
+const allowedOrigins = new Set(["https://klexford.com", "https://klexford.vercel.app"]);
 const maxBytes = 24576;
 const allowedHeaders = ["authorization", "content-type", "apikey", "x-client-info"];
 
@@ -48,7 +48,8 @@ Deno.serve(async request => {
   if (!endpoint) return respond(404, "Unknown workspace endpoint.");
 
   const origin = request.headers.get("origin");
-  if (origin && origin !== siteOrigin) return respond(403, "Open this form on the Klexford website.");
+  if (origin && !allowedOrigins.has(origin)) return respond(403, "Open this form on the Klexford website.");
+  const siteOrigin = origin || "https://klexford.com";
   if (origin === siteOrigin) headers.set("Access-Control-Allow-Origin", siteOrigin);
 
   const methods = endpoint === "inquiries" ? ["GET", "POST"] : ["POST"];

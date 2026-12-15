@@ -1,6 +1,19 @@
 {
   "routes": [
     {
+      "src": "^/((?!(?:admin|expert|account|login|invoice|api)(?:/|$)|google[a-z0-9]+\\.html$).*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "klexford.vercel.app"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://klexford.com/$1"
+      }
+    },
+    {
       "src": "^/resources/how-klexford-connected-its-founder-profile-to-google-and-bing$",
       "dest": "/brand-resources-how-klexford-connected-its-founder-profile-to-google-and-bing.html",
       "check": true

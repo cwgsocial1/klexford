@@ -4,7 +4,7 @@ import { edgeEndpoint, useHostedWorkspace } from "../server/workspace-edge.js";
 export default async function invitations(req, res, env = process.env) {
   const edge = useHostedWorkspace(req, env);
   res.setHeader("Cache-Control", "no-store");
-  if (req.method === "GET") return res.status(200).json({ edge });
+  if (req.method === "GET") return res.status(200).json({ edge: edge && req.headers.host !== "klexford.com" });
   if (!edge || req.method !== "POST") return inviteExpert(req, res, env);
 
   // Existing POST-only clients can use this route. The browser discovers the
@@ -28,7 +28,7 @@ export default async function invitations(req, res, env = process.env) {
       headers: {
         Authorization: req.headers.authorization,
         "Content-Type": "application/json",
-        ...(req.headers.origin && { Origin: req.headers.origin }),
+        ...(req.headers.host !== "klexford.com" && req.headers.origin && { Origin: req.headers.origin }),
       },
       body,
       redirect: "error",

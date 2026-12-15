@@ -5,7 +5,7 @@ export function useHostedWorkspace(req, env) {
     return false;
   const configured = [env.SUPABASE_URL, env.VITE_SUPABASE_URL].filter(Boolean);
   return (
-    req.headers.host?.toLowerCase() === new URL(project.siteOrigin).host &&
+    [project.siteOrigin, project.legacyOrigin].some(origin => req.headers.host?.toLowerCase() === new URL(origin).host) &&
     configured.every((url) => url.replace(/\/$/, "") === project.url)
   );
 }

@@ -23,7 +23,7 @@ npm test --prefix supabase/tests
 
 ## Connect Supabase
 
-The Klexford project reference is `xkjfggdqswzmbriwaxgk`. The live site at `https://klexford.vercel.app` uses the project URL and public browser key in `config/public-supabase.json`. The hosted Edge Function receives its privileged credentials from Supabase. For local development or a custom deployment, obtain the following settings from **Project Settings → API Keys** and set them in the appropriate environment.
+The Klexford project reference is `xkjfggdqswzmbriwaxgk`. The live site at `https://klexford.com` uses the project URL and public browser key in `config/public-supabase.json`. The hosted Edge Function receives its privileged credentials from Supabase. For local development or a custom deployment, obtain the following settings from **Project Settings → API Keys** and set them in the appropriate environment.
 
 | Variable | Used by | Value |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The Klexford project reference is `xkjfggdqswzmbriwaxgk`. The live site at `http
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser | Project publishable key or legacy anon key |
 | `SUPABASE_URL` | Server functions | The same project URL |
 | `SUPABASE_SECRET_KEY` | Server functions | Project secret key or legacy service-role key |
-| `PUBLIC_SITE_ORIGIN` | Invitation redirects and sitemap | Deployed website origin, for example `https://klexford.vercel.app` |
+| `PUBLIC_SITE_ORIGIN` | Invitation redirects and sitemap | Deployed website origin, for example `https://klexford.com` |
 
 Keep the secret key exclusively in server configuration. Vite embeds variables prefixed with `VITE_` into the client bundle. Restart Vite or rebuild the deployment after changing browser configuration.
 
