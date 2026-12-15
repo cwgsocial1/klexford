@@ -1,7 +1,7 @@
 {
   "routes": [
     {
-      "src": "^/((?!(?:admin|expert|account|login|invoice|api)(?:/|$)|google[a-z0-9]+\\.html$).*)$",
+      "src": "^/((?!(?:expert|account|login|invoice|api)(?:/|$)|google[a-z0-9]+\\.html$).*)$",
       "has": [
         {
           "type": "host",
