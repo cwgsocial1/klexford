@@ -125,7 +125,23 @@ export default function Layout() {
         <p>Publishing, digital and growth services for authors and businesses.</p><Link to="/ayodele-ezekiel">Founder &amp; CEO · Ayodele Ezekiel</Link>
       </div>
         {footerGroups.map(g => <div key={g.title}><h2>{g.title}</h2>{g.links.map(([name,url]) => <Link key={url} to={url}>{name}</Link>)}</div>)}
-      </div><div className="footer-meta">© {new Date().getFullYear()} {agency_name} · <a href={`mailto:${contact_email}`}>{contact_email}</a> · <a href="tel:+17408604870">Call +1 740 860 4870</a></div>
+      </div>
+      <address className="footer-meta grid gap-5 not-italic sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <strong className="mb-1 block text-white">US headquarters</strong>
+          1200 Alameda Rd NW<br/>Albuquerque, NM 87114, United States
+        </div>
+        <div>
+          <strong className="mb-1 block text-white">Nigeria office</strong>
+          Lagos, Nigeria
+        </div>
+        <div>
+          <strong className="mb-1 block text-white">Contact us</strong>
+          <a className="break-all hover:underline" href={`mailto:${contact_email}`}>{contact_email}</a><br/>
+          <a className="hover:underline" href="tel:+17408604870">Call +1 740 860 4870</a>
+        </div>
+      </address>
+      <div className="pb-5 text-xs text-white/70">© {new Date().getFullYear()} {agency_name}</div>
     </div></footer>
   </>;
 }
