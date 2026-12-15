@@ -69,6 +69,14 @@ export const insights = [
         "On December 14, 2026, Google Search Console reported a successful sitemap read with 41 discovered pages. Bing accepted the sitemap for processing. The 34 automated checks covered a subset of the sitemap. Discovery alone does not establish indexing, a search ranking or an AI citation."
       ],
       [
+        "Five URLs, two different outcomes",
+        "On December 15, 2026, we inspected five Klexford URLs in Bing Webmaster Tools. Bing had indexed our guides to measuring a book launch and scripting a 30-second book trailer. It had discovered the homepage, Ayodele Ezekiel’s profile and this case study but had yet to crawl them. We requested indexing for those three pages. Bing accepted all three requests for review."
+      ],
+      [
+        "What an author can check before launch",
+        "Inspect your author bio, book page and a sample chapter separately. A reader might find the sample before your homepage, just as Bing indexed our guides first. Give that reader a direct link from the sample to the book page. To test the route, open the sample on your phone and try to reach the book without using the main menu."
+      ],
+      [
         "How to evaluate the next stage",
         "Track the company name and founder name separately. For each query, record the page shown, impressions and clicks over comparable periods. For AI responses, save the cited URL and check whether the answer identifies the founder correctly. Keep these observations separate from search traffic."
       ]
