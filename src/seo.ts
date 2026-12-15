@@ -139,7 +139,7 @@ export function graph(origin:string, path:string) {
   const article = insights.find(a=>a.path===path);
   const org = origin + "/#organization", person = origin + founderPath + "#person";
   return {"@context":"https://schema.org","@graph":[
-    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
+    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
       email:"adminklexford@gmail.com",address:[
         {"@type":"PostalAddress",addressLocality:"Albuquerque",addressRegion:"NM",addressCountry:"US"},
         {"@type":"PostalAddress",addressLocality:"Lagos",addressCountry:"NG"}],
