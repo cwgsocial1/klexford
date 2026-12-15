@@ -1,3 +1,4 @@
+import { departmentGuides } from "./departmentGuides";
 import { insights } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025. Our team of 20 helps authors publish and promote books and helps businesses build websites, produce AI videos and automate customer follow-up.";
 export const parentStory = "Our parent company and partner, CyberworldGroups, began operations in 2020 and registered in 2024.";
@@ -160,7 +161,14 @@ export function renderPage(html:string, origin:string, path:string) {
   const [title, description] = pages[path].map(escape);
   const url = origin + path;
   const article = insights.find(a=>a.path===path);
-  const body = article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
+  const department = departmentGuides[path.slice(1)];
+  const body = department ? [
+    '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
+    department.scope.map(([name, detail]) => '<h2>'+escape(name)+'</h2><p>'+escape(detail)+'</p>').join(""),
+    '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
+    '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
+    '<a href="/start-a-project">Start a Project</a>'
+  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = path === "/" || path === "/services"
     ? ["/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : article ? [article.to] : path === founderPath || path === "/book-author-services" ? ["/book-author-services/book-marketing"] : [];
