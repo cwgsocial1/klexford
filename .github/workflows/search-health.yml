@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify live pages and notify IndexNow for the three new articles
+      - name: Verify live pages and notify IndexNow for migrated URLs
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
-          const host = 'klexford.vercel.app', origin = 'https://' + host
+          const host = 'klexford.com', origin = 'https://' + host
           const key = '1b475b3cb618e202d4a63563430c2ccd'
           async function read(path) {
             const res = await fetch(origin + path, {signal:AbortSignal.timeout(15000)})
@@ -36,7 +36,7 @@ jobs:
             console.log('Verified',path)
           }
           if (process.env.GITHUB_EVENT_NAME === 'push') {
-            const res = await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,urlList:[...additions,"/resources","/ayodele-ezekiel"].map(path=>origin+path)})})
+            const res = await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,urlList:Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1]).filter(url=>url.startsWith(origin+"/"))})})
             console.log('IndexNow HTTP',res.status)
             assert([200,202].includes(res.status))
           }
