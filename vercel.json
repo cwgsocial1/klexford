@@ -14,6 +14,13 @@
       }
     },
     {
+      "src": "^/(?:index|brand-home)\\.html$",
+      "status": 308,
+      "headers": {
+        "Location": "https://klexford.com/"
+      }
+    },
+    {
       "src": "^/resources/how-klexford-connected-its-founder-profile-to-google-and-bing$",
       "dest": "/brand-resources-how-klexford-connected-its-founder-profile-to-google-and-bing.html",
       "check": true

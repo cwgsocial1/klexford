@@ -1,3 +1,4 @@
+import { siteOrigin } from "../../config/public-supabase.json";
 import {graph, pages as brandPages} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -64,7 +65,7 @@ export default function Layout() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"], #brand-schema').forEach(node=>node.remove());
     if (!info) return;
-    const url = window.location.origin + path;
+    const url = siteOrigin + path;
     const canonical = document.createElement("link");
     canonical.rel = "canonical";
     canonical.href = url;
@@ -78,7 +79,7 @@ export default function Layout() {
     const schema = document.createElement("script");
     schema.id = "brand-schema";
     schema.type = "application/ld+json";
-    schema.textContent = JSON.stringify(graph(window.location.origin,path));
+    schema.textContent = JSON.stringify(graph(siteOrigin,path));
     document.head.append(schema);
   }, [pathname, agency_name]);
   useEffect(() => {

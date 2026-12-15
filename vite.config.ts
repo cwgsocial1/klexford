@@ -137,6 +137,6 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ["PUBLIC_SITE_ORIGIN", "VERCEL", "SUPABASE_", "VITE_SUPABASE_", "UPSTASH_", "KLEXFORD_INQUIRY_"]);
   validateBrowserConfig(env);
   const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL;
-  const origin = env.PUBLIC_SITE_ORIGIN || (env.VERCEL_ENV === "production" ? production.siteOrigin : vercelHost ? "https://" + vercelHost : undefined);
+  const origin = env.VERCEL_ENV === "production" ? production.siteOrigin : env.PUBLIC_SITE_ORIGIN || (vercelHost ? "https://" + vercelHost : undefined);
   return { plugins: [react(), localApi(env), sitemapPlugin(origin, env.VERCEL_ENV === "preview", env)] };
 });

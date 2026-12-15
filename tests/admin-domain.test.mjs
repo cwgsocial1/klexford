@@ -14,3 +14,16 @@ test("legacy admin links use the primary domain and preserve nested paths", () =
     assert.equal(pattern.test(path), false);
   }
 });
+
+test("public Vercel URLs and duplicate homepages point to the official domain", () => {
+  const [legacy, home] = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url))).routes;
+  const { siteOrigin } = JSON.parse(readFileSync(new URL("../config/public-supabase.json", import.meta.url)));
+  assert.equal(siteOrigin, "https://klexford.com");
+  for (const path of ["/", "/about", "/experts", "/work/demo", "/sitemap.xml"]) {
+    assert.equal(path.replace(new RegExp(legacy.src), legacy.headers.Location), siteOrigin + path);
+  }
+  assert.equal(home.status, 308);
+  assert.equal(home.headers.Location, siteOrigin + "/");
+  for (const path of ["/index.html", "/brand-home.html"]) assert.match(path, new RegExp(home.src));
+  assert.doesNotMatch("/", new RegExp(home.src));
+});

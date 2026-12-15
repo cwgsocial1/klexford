@@ -1,3 +1,4 @@
+import { siteOrigin } from "../../config/public-supabase.json";
 import { insights } from "../insights";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -62,7 +63,7 @@ export function ProjectStudy() {
   const project = published.rows[0];
   useEffect(() => {
     if (!project || published.loading || published.error) return;
-    const url = window.location.origin + portfolioUrl(project);
+    const url = siteOrigin + portfolioUrl(project);
     document.title = project.title + " | Klexford Work";
     document.querySelector('meta[name="description"]')?.setAttribute("content", project.summary.slice(0,160));
     const canonical = document.createElement("link");
