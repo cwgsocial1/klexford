@@ -19,7 +19,7 @@ function Introduction() {
       <div><p className="hs-label">The studio</p><SectionLink to="/about">About Klexford</SectionLink></div>
       <div>
         <h2 id="studio-title">A team for the book, the brand and everything around it.</h2>
-        <p>Work with an editor on a manuscript, a designer on your identity, or a team on a launch. One project lead coordinates the specialists, deadlines and handover.</p>
+        <p><Link className="underline underline-offset-4" to="/ayodele-ezekiel">Ayodele Ezekiel</Link> founded Klexford in 2025. Our editors, designers and marketers work together on your book or brand, with one project lead coordinating deadlines and handover.</p>
       </div>
     </section>
   );
