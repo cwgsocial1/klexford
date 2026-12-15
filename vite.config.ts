@@ -98,12 +98,29 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
             this.emitFile({type:"asset", fileName, source:renderPage(String(entry.source),site.origin,path)});
           }
         }
+        const projectPaths = await publishedProjectPaths(env, site);
+        if (entry?.type === "asset") {
+          // Use only the public URL here. Current project content is read at runtime.
+          for (const path of projectPaths) {
+            const slug = /^\/work\/([a-z0-9-]+)$/.exec(path)?.[1];
+            if (!slug) continue;
+            const name = /^p-[a-f0-9-]{36}$/.test(slug) ? "Portfolio project"
+              : slug.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Seo|Crm)\b/g, c => c.toUpperCase());
+            const title = name + " | Klexford Work";
+            const description = "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
+            const source = String(entry.source)
+              .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
+              .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
+              .replace("</head>", '<link rel="canonical" href="'+site.origin+path+'"></head>');
+            this.emitFile({type:"asset", fileName:"project-"+slug+".html", source});
+          }
+        }
         const paths = [
           "/", founderPath, "/about", "/services", "/who-we-help", "/work", "/experts", "/become-an-expert",
           "/resources", "/tools", "/tools/visibility-check", "/book-author-services/book-marketing",
           "/start-a-project", "/privacy", "/terms",
           ...services.map(s => s.route), ...audiences.map(a => a.route),
-          ...await publishedProjectPaths(env, site), ...resources.map(r => resourcePath(r.title)),
+          ...projectPaths, ...resources.map(r => resourcePath(r.title)),
           ...checklistIds.map(id => "/tools/" + id)
         ];
         const locations = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);

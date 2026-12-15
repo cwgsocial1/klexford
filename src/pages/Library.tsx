@@ -1,5 +1,5 @@
 import { insights } from "../insights";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
 import { PageHero, Img } from "../components/ui";
@@ -59,6 +59,20 @@ export function ProjectStudy() {
   const { slug: path = "" } = useParams<{ slug: string }>();
   const byId = /^p-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(path);
   const published = usePublishedWork(byId ? { id: path.slice(2), limit: 1 } : { legacySlug: path, limit: 1 });
+  const project = published.rows[0];
+  useEffect(() => {
+    if (!project || published.loading || published.error) return;
+    const url = window.location.origin + portfolioUrl(project);
+    document.title = project.title + " | Klexford Work";
+    document.querySelector('meta[name="description"]')?.setAttribute("content", project.summary.slice(0,160));
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.dataset.projectCanonical = "true";
+    canonical.href = url;
+    document.head.querySelectorAll('link[rel="canonical"]').forEach(node => node.remove());
+    document.head.append(canonical);
+    return () => canonical.remove();
+  }, [project, published.loading, published.error]);
   if (published.loading) return <div className="container-x py-20" role="status">Loading project…</div>;
   if (published.error) return <section className="container-x py-20"><h1 className="text-3xl">Unable to load the project.</h1><button className="btn-ghost mt-4" onClick={published.retry}>Try again</button></section>;
   const item = published.rows[0];

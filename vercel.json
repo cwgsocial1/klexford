@@ -199,6 +199,11 @@
       "check": true
     },
     {
+      "src": "^/work/([a-z0-9-]+)$",
+      "dest": "/project-$1.html",
+      "check": true
+    },
+    {
       "handle": "filesystem"
     },
     {

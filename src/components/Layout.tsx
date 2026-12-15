@@ -57,6 +57,7 @@ export default function Layout() {
   useEffect(() => {
     const title = document.querySelector("main h1")?.textContent;
     const path = pathname.replace(/\/$/, "") || "/";
+    if (/^\/work\/[^/]+$/.test(path) && document.querySelector('link[data-project-canonical]')) return;
     const info = Object.prototype.hasOwnProperty.call(brandPages,path) ? brandPages[path] : undefined;
     document.title = info?.[0] || (title || "Studio") + " | " + agency_name;
     const description = info?.[1] || document.querySelector("main p")?.textContent?.slice(0,160) || agency_name;
