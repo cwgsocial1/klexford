@@ -69,7 +69,8 @@ Deno.serve(async request => {
     return respond(405, "Unsupported method.");
   }
   const env = {
-    PUBLIC_SITE_ORIGIN: siteOrigin,
+    // Keep invitations on the existing Auth callback until the new URL is allowlisted.
+    PUBLIC_SITE_ORIGIN: endpoint === "invite-expert" ? "https://klexford.vercel.app" : siteOrigin,
     SUPABASE_URL: Deno.env.get("SUPABASE_URL"),
     SUPABASE_SECRET_KEY: workspaceSecret(),
   };
