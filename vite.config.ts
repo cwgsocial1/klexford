@@ -141,7 +141,7 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
         for (const path of paths) {
           if (brandPages[path]) guide.push("- [" + brandPages[path][0].split(" | ")[0] + "](" + new URL(path, site).href + "): " + brandPages[path][1]);
         }
-        guide.push("", "## External profile", "", "- [Klexford on Clutch](https://clutch.co/profile/klexford)");
+        guide.push("", "## External profiles", "", "- [Klexford on Clutch](https://clutch.co/profile/klexford)", "- [Klexford on The Manifest](https://themanifest.com/company/klexford)");
         this.emitFile({type:"asset", fileName:"llms.txt", source:guide.join("\n") + "\n"});
         const locations = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);
         const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...locations, '</urlset>'];

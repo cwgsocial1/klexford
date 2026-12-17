@@ -86,5 +86,37 @@ export const insights = [
     "to": "/ayodele-ezekiel",
     "action": "Meet Ayodele Ezekiel",
     "type": "Case study"
+  },
+  {
+    "title": "Who approves the face in an AI book trailer",
+    "image": "bookLaunch",
+    "intro": "An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live.",
+    "sections": [
+      [
+        "Start with the detail the story needs",
+        "Imagine a mystery in which two sisters swap identities. A close-up of a scar reveals the twist. The author marks the scar as a spoiler, and the editor replaces the close-up with a hand turning a key. Write down what the shot must convey and what it must keep hidden."
+      ],
+      [
+        "Separate character approval from permission to publish",
+        "The author checks the character against the manuscript. The producer records the source of each face, voice and reference image, along with the permitted uses. If a real person is recognizable, confirm their permission covers the intended edit and distribution. Leave the shot out while permission is unresolved."
+      ],
+      [
+        "Copy this approval record for each shot",
+        "Shot ID and time range | File version | Story detail to preserve | Spoiler to avoid | Source and permission record | Approved channels | Reviewer and date | Decision. Keep private records with the production team."
+      ],
+      [
+        "Example of a decision that changes the cut",
+        "Shot 04, 00:08–00:11, version 3. The sisters must remain indistinguishable. Replace the portrait with the key shot. The author approves the story change. The producer clears the original key footage for the website. Paid ads remain on hold until the music license is checked."
+      ],
+      [
+        "Review the exported file",
+        "Watch the final cut muted, then listen without looking. Check the thumbnail, captions and voice separately. A thumbnail can reveal a face removed from the edit. Record the exact filename each reviewer approved and reopen the affected rows when a shot changes."
+      ]
+    ],
+    "path": "/resources/who-approves-the-face-in-an-ai-book-trailer",
+    "group": "Books & Authors",
+    "to": "/book-author-services/book-marketing",
+    "action": "Explore book marketing",
+    "type": "Guide"
   }
 ] as const;

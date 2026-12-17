@@ -7,6 +7,7 @@ export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford. As a
 export const expertise = "His work also covers project management, website design, mobile app consulting and CRM automation. For an author launching a book, that can mean planning a trailer, building a landing page and setting up email follow-ups for interested readers.";
 export const pages: Record<string, [string,string]> = {
 
+  "/resources/who-approves-the-face-in-an-ai-book-trailer": ["Who approves the face in an AI book trailer | Klexford","An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live."],
   "/resources/how-to-script-a-30-second-book-trailer": ["How to script a 30-second book trailer | Klexford","Give readers one reason to open the book. Here’s a timed script for a fictional mystery, with a test you can run before producing any video."],
   "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Compare two channels with the free book launch calculator. Measure sample open rates and cost per open, then decide what to test next."],
   "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing": ["How Klexford connected its founder profile to Google and Bing | Klexford","A technical case study of Klexford’s December 2026 search setup, from a founder biography to a verified sitemap with 41 discovered pages."],
@@ -144,7 +145,7 @@ export function graph(origin:string, path:string) {
   const site = origin + "/#website";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":site,url:origin+"/",name:"Klexford",publisher:{"@id":org}},
-    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
+    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford","https://themanifest.com/company/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
       email:"adminklexford@gmail.com",address:[
         {"@type":"PostalAddress",addressLocality:"Albuquerque",addressRegion:"NM",addressCountry:"US"},
         {"@type":"PostalAddress",addressLocality:"Lagos",addressCountry:"NG"}],
