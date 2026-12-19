@@ -118,5 +118,41 @@ export const insights = [
     "to": "/book-author-services/book-marketing",
     "action": "Explore book marketing",
     "type": "Guide"
-  }
+  },
+{
+  "title": "How to stop duplicate SMS messages in GoHighLevel",
+  "image": "crm_automation",
+  "intro": "When one inquiry triggers two texts, trace both messages before switching off a workflow. The fix depends on whether the duplication starts at the form, the contact record or the send step.",
+  "sections": [
+    [
+      "Start with one pair of messages",
+      "Choose a recent example and record the recipient, sender, exact text, time zone and both timestamps. Use a private test log and mask the phone number. Compare the two messages with the conversation history and workflow execution logs. If you find only one send, check the provider’s message records before changing automation."
+    ],
+    [
+      "Follow the inquiry through both workflows",
+      "Consider a fictional gym. At 9:00 a prospect requests a trial. The form workflow sends a welcome text and adds a trial tag. At 9:01 a second workflow sees that tag and sends the same welcome text. Two different workflows each ran once. Restricting repeat entry to the first workflow would leave the second text in place."
+    ],
+    [
+      "Give the welcome text one owner",
+      "In the gym example, keep the greeting in the form workflow. Keep the tag for reporting and let the tag workflow assign the lead to a coach. Before removing its text step, check whether imported leads also rely on that step for their first contact. Give those leads a separate path if needed."
+    ],
+    [
+      "What if the same workflow ran twice?",
+      "Compare the entry events. Two form submissions suggest a repeat submission or an integration that forwarded the inquiry twice. Two contact IDs for one phone number call for a record review. Confirm the records belong to the same person before merging anything. A shared family number can belong to two genuine prospects."
+    ],
+    [
+      "Run four tests before going live",
+      "Use a test number you control. For the gym, submit once and expect one greeting. Submit again within the same trial and expect no second greeting. Book a slot and expect one confirmation with no further booking prompts. Test an opted-out contact and expect zero marketing texts. Check pending sends as well as messages that arrived."
+    ],
+    [
+      "Measure the result",
+      "Count distinct inquiries that received more than one welcome text and divide by all eligible inquiries in the same period. If 6 of 120 inquiries received duplicate greetings, the duplicate rate is 5%. Count each affected inquiry once, even if it received three texts. Track missing greetings separately so a broken workflow cannot look like a successful fix."
+    ]
+  ],
+  "path": "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel",
+  "group": "Business & Digital",
+  "to": "/crm-automation",
+  "action": "Explore CRM automation",
+  "type": "Guide"
+}
 ] as const;
