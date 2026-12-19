@@ -3,8 +3,8 @@ import { insights } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025. Our team of 20 helps authors publish and promote books and helps businesses build websites, produce AI videos and automate customer follow-up.";
 export const parentStory = "Our parent company and partner, CyberworldGroups, began operations in 2020 and registered in 2024.";
 export const founderPath = "/ayodele-ezekiel";
-export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford. As a book marketing consultant and creative strategist, he helps authors reach readers through launch campaigns and AI video trailers. He also advises businesses on digital advertising and social media marketing.";
-export const expertise = "His work also covers project management, website design, mobile app consulting and CRM automation. For an author launching a book, that can mean planning a trailer, building a landing page and setting up email follow-ups for interested readers.";
+export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford, an agency with offices in Albuquerque, New Mexico, and Lagos, Nigeria. As a book marketing consultant and creative strategist, he helps authors plan launches and turn scenes from their books into short AI video trailers.";
+export const expertise = "His work spans AI video production, digital advertising, social media marketing and CRM automation. For a book launch, he can help an author choose a scene for a trailer, design a page where readers can request a sample and set up the email that delivers it. He also advises businesses on website design, mobile apps and project management.";
 export const pages: Record<string, [string,string]> = {
 
   "/resources/who-approves-the-face-in-an-ai-book-trailer": ["Who approves the face in an AI book trailer | Klexford","An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live."],
@@ -142,16 +142,26 @@ export function graph(origin:string, path:string) {
   const org = origin + "/#organization", person = origin + founderPath + "#person";
   const servicePaths = ["/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"];
   const service = servicePaths.includes(path);
+  const department = departmentGuides[path.slice(1)];
+  const serviceCatalog = servicePaths.map(route => ({
+    "@type": "Offer",
+    itemOffered: {"@type": "Service", "@id": origin + route + "#service",
+      name: pages[route][0].split(" | ")[0], url: origin + route, provider: {"@id": org}}
+  }));
   const site = origin + "/#website";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":site,url:origin+"/",name:"Klexford",publisher:{"@id":org}},
     {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford","https://themanifest.com/company/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
+      description:companyStory,
+      ...(path === "/" || path === "/services" ? {hasOfferCatalog:{"@type":"OfferCatalog",name:"Klexford services",itemListElement:serviceCatalog}} : {}),
       email:"adminklexford@gmail.com",address:[
         {"@type":"PostalAddress",addressLocality:"Albuquerque",addressRegion:"NM",addressCountry:"US"},
         {"@type":"PostalAddress",addressLocality:"Lagos",addressCountry:"NG"}],
       parentOrganization:{"@type":"Organization",name:"CyberworldGroups",url:"https://cyberworldgroups.com/"}},
-    {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation"]},
-    ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,provider:{"@id":org}}] : []),
+    {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",description:bioText,worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation","Social media marketing","Creative strategy","Website design","Mobile app consulting","Project management"]},
+    ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,
+      serviceType:department ? department.scope.map(([name]) => name) : "Book marketing",
+      provider:{"@id":org}}] : []),
     ...(article ? [{"@type":"Article","@id":origin+path+"#article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
     {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,isPartOf:{"@id":site},...(service || article ? {mainEntity:{"@id":origin+path+(article?"#article":"#service")}} : {}),name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
   ]};
@@ -172,7 +182,10 @@ export function renderPage(html:string, origin:string, path:string) {
   ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>" : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = path === "/" || path === "/services"
     ? ["/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
-    : article ? [article.to] : path === founderPath || path === "/book-author-services" ? ["/book-author-services/book-marketing"] : [];
+    : article ? [article.to]
+    : path === founderPath ? ["/book-author-services/book-marketing", "/branding-creative", "/growth-studio", "/website-development", "/crm-automation"]
+    : department ? [...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]
+    : [];
   const links = featured.length ? '<nav aria-label="Explore Klexford"><ul>' + featured.map(key =>
     '<li><a href="'+escape(key)+'">'+escape(pages[key][0].split(" | ")[0])+'</a></li>').join("") + '</ul></nav>' : "";
   const guides = path === "/resources"
