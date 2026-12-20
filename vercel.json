@@ -21,18 +21,8 @@
       }
     },
     {
-      "src": "^/resources/how-klexford-connected-its-founder-profile-to-google-and-bing$",
-      "dest": "/brand-resources-how-klexford-connected-its-founder-profile-to-google-and-bing.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/how-to-measure-a-book-launch-campaign$",
-      "dest": "/brand-resources-how-to-measure-a-book-launch-campaign.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/how-to-script-a-30-second-book-trailer$",
-      "dest": "/brand-resources-how-to-script-a-30-second-book-trailer.html",
+      "src": "^/resources/([a-z0-9-]+)$",
+      "dest": "/brand-resources-$1.html",
       "check": true
     },
     {
@@ -108,36 +98,6 @@
     {
       "src": "^/who-we-help/local-businesses$",
       "dest": "/brand-who-we-help-local-businesses.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/planning-a-book-launch-the-first-90-days$",
-      "dest": "/brand-resources-planning-a-book-launch-the-first-90-days.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/manuscript-to-upload-publishing-checklist$",
-      "dest": "/brand-resources-manuscript-to-upload-publishing-checklist.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/is-your-website-ready-to-take-inquiries$",
-      "dest": "/brand-resources-is-your-website-ready-to-take-inquiries.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/setting-up-follow-up-workflows-that-feel-personal$",
-      "dest": "/brand-resources-setting-up-follow-up-workflows-that-feel-personal.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/brand-identity-essentials-for-small-businesses$",
-      "dest": "/brand-resources-brand-identity-essentials-for-small-businesses.html",
-      "check": true
-    },
-    {
-      "src": "^/resources/email-vs-sms-choosing-your-customer-channel$",
-      "dest": "/brand-resources-email-vs-sms-choosing-your-customer-channel.html",
       "check": true
     },
     {

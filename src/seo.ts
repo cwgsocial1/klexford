@@ -12,6 +12,8 @@ export const pages: Record<string, [string,string]> = {
   "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Compare two channels with the free book launch calculator. Measure sample open rates and cost per open, then decide what to test next."],
   "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing": ["How Klexford connected its founder profile to Google and Bing | Klexford","A technical case study of Klexford’s December 2026 search setup, from a founder biography to a verified sitemap with 41 discovered pages."],
   "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel": ["How to stop duplicate SMS messages in GoHighLevel | Klexford","When one inquiry triggers two texts, trace both messages before switching off a workflow. The fix depends on whether the duplication starts at the form, the contact record or the send step."],
+  "/resources/how-to-compare-ai-book-trailer-production-quotes": ["How to compare AI book trailer production quotes | Klexford","Ask each producer to quote the same scene, formats and revision plan. A 30-second runtime alone tells you little about what you can publish or what a change will cost."],
+  "/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website": ["Should a service business build a mobile app or a booking website | Klexford","Start with a mobile booking website for occasional appointments. Consider an app when customers return frequently and a specific phone feature makes their recurring task easier."],
   "/book-author-services": [
     "Book & Author Services | Klexford",
     "Book marketing first, plus everything an author needs to prepare, design and publish."
@@ -185,7 +187,7 @@ export function renderPage(html:string, origin:string, path:string) {
     ? ["/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : article ? [article.to]
     : path === founderPath ? ["/book-author-services/book-marketing", "/branding-creative", "/growth-studio", "/website-development", "/crm-automation"]
-    : department ? [...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]
+    : department ? [...(path === "/website-development" ? ["/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"] : []), ...(path === "/book-author-services" ? ["/resources/how-to-compare-ai-book-trailer-production-quotes"] : []), ...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]
     : [];
   const links = featured.length ? '<nav aria-label="Explore Klexford"><ul>' + featured.map(key =>
     '<li><a href="'+escape(key)+'">'+escape(pages[key][0].split(" | ")[0])+'</a></li>').join("") + '</ul></nav>' : "";

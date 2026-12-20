@@ -154,5 +154,69 @@ export const insights = [
   "to": "/crm-automation",
   "action": "Explore CRM automation",
   "type": "Guide"
+},
+{
+  "title": "How to compare AI book trailer production quotes",
+  "image": "bookLaunch",
+  "intro": "Ask each producer to quote the same scene, formats and revision plan. A 30-second runtime alone tells you little about what you can publish or what a change will cost.",
+  "sections": [
+    [
+      "Send the same scene to every producer",
+      "Try this sample brief for a fictional mystery. A librarian opens a returned book and finds a photograph of herself taken that morning. Show the date on the photograph, keep the photographer out of frame and end on the book cover. Ask for a 30-second vertical trailer and a 15-second cut for ads."
+    ],
+    [
+      "Compare the decisions you can still change",
+      "Ask to see a storyboard and a still of the librarian before animation. If her appearance changes between shots, who pays for the correction? Separate fixes for an agreed detail from a new creative request, such as moving the scene from a library to a train."
+    ],
+    [
+      "Price the same delivery package",
+      "In this illustrative example, quote A is $350 plus $90 for the short cut and $60 for captions. Quote B is $475 with both included. The comparable totals are $500 and $475. These invented figures show the calculation, not market rates. Check the permitted uses before choosing."
+    ],
+    [
+      "Check what you can publish",
+      "Ask for written confirmation of where you may use the finished video, music and voice. Specify paid ads, organic posts, your website and any planned translations. Ask whether the quote includes a clean export without captions, a caption file and editable project files."
+    ],
+    [
+      "Test the final cut on a phone",
+      "Watch once without sound. Can a new viewer explain the mystery and read the title? Play it again with sound and check the pronunciation of the author’s name. Review the short cut separately. A crop can hide the date that makes this scene work."
+    ]
+  ],
+  "group": "Books & Authors",
+  "to": "/book-author-services/book-marketing",
+  "action": "Explore book marketing",
+  "type": "Guide",
+  "path": "/resources/how-to-compare-ai-book-trailer-production-quotes"
+},
+{
+  "title": "Should a service business build a mobile app or a booking website",
+  "image": "website_development",
+  "intro": "Start with a mobile booking website for occasional appointments. Consider an app when customers return frequently and a specific phone feature makes their recurring task easier.",
+  "sections": [
+    [
+      "Count repeat tasks",
+      "List what customers did in the last 30 days. Separate first bookings from repeat bookings, route checks, photo uploads and schedule changes. Count distinct customers as well as tasks. One dispatcher checking 200 jobs tells you something different from 200 homeowners booking once."
+    ],
+    [
+      "Compare a homeowner and a technician",
+      "A homeowner searching for a plumber needs availability and a quick confirmation. A technician visiting six properties a day may need offline job notes and reliable photo uploads after reconnecting. A public booking site and a small field app can serve different users in the same company."
+    ],
+    [
+      "Test the lowest-cost version",
+      "Give five returning customers a mobile link that opens their next appointment after sign-in. Ask them to reschedule without help. Record where they hesitate, whether the CRM updates and whether the old reminder is cancelled. Fix those failures before funding another interface."
+    ],
+    [
+      "Calculate the break-even point",
+      "Suppose an app costs $600 more per month to operate and saves three minutes of staff time per completed task. At $24 per staff hour, each task saves $1.20. It takes 500 tasks per month to cover the extra operating cost. Add the upfront build cost divided by your target payback period before making the final comparison."
+    ],
+    [
+      "Write a decision rule",
+      "For example, approve a field app pilot if technicians repeatedly lose work in weak coverage and a prototype can save a job offline, reconnect and create exactly one CRM record. If most delays come from unavailable booking slots, improve the calendar first."
+    ]
+  ],
+  "group": "Business & Digital",
+  "to": "/website-development",
+  "action": "Explore website development",
+  "type": "Guide",
+  "path": "/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"
 }
 ] as const;
