@@ -1,5 +1,5 @@
 import { bookGroups, departmentGuides } from "../departmentGuides";
-import {trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -81,7 +81,7 @@ export function BookMarketing() {
     { icon: Rocket, t: "Launch & review", pts: ["Agreed responsibilities & dates", "Deliverables & media costs", "Launch activity", "Post-launch review"] },
   ];
   return (<>
-    <PageHero eyebrow="Book & Author Services" title="Book Marketing that" accent="reaches real readers." text="Reader-focused planning, launch support and promotional assets — delivered by a dedicated team, with honest reporting and no guaranteed-sales claims." image={IMG.bookLaunch}>
+    <PageHero eyebrow="Book & Author Services" title="Book Marketing that" accent="reaches real readers." text={launchIntro} image={IMG.bookLaunch}>
       <Link to="/start-a-project?service=Book%20%26%20Author%20Services&type=Authors%20%26%20Publishers&source=%2Fbook-author-services%2Fbook-marketing" className="btn-primary">Plan My Launch</Link>
       <Link to="/tools/visibility-check" className="btn-ghost">Free Visibility Check</Link>
     </PageHero>
@@ -109,7 +109,21 @@ export function BookMarketing() {
     </Section>
     <ProjectExamples tags={["Book Marketing", "Website"]}/>
     <Section><Heading eyebrow="Campaign review" pre="Know what" accent="to measure."/><p className="mt-6 max-w-2xl text-lg text-slate-600">Agree on the reporting period, media budget and approval owner ahead of launch. Review completed assets, qualified visits and email engagement. Include sales only when the author provides reliable figures and an agreed measurement basis.</p><Link className="mt-4 inline-block font-semibold underline" to="/resources/how-to-measure-a-book-launch-campaign">Compare channels with the free book launch calculator</Link></Section>
-    <Section><Link className="btn-ghost" to={trailerPath}>Build a book trailer brief</Link></Section>
+    <Section className="bg-slate-50">
+      <h2 className="text-3xl font-semibold">Three example launch plans</h2>
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        {launchExamples.map(([heading,detail,href,label])=><article key={href} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 className="text-xl font-semibold">{heading}</h3>
+          <p className="my-4 flex-1 leading-7 text-slate-600">{detail}</p>
+          <Link className="font-semibold underline underline-offset-4" to={href}>{label}</Link>
+        </article>)}
+      </div>
+      <p className="mt-8 max-w-3xl leading-7">{companyStory}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-5">
+        <Link className="btn-ghost" to={trailerPath}>Build a book trailer brief</Link>
+        <Link className="underline" to={founderPath}>Meet Ayodele Ezekiel</Link>
+      </div>
+    </Section>
     <CTA title="Let's plan your book launch." to="/start-a-project?service=Book%20%26%20Author%20Services&source=%2Fbook-author-services%2Fbook-marketing" />
   </>);
 }
@@ -251,7 +265,7 @@ export function About() {
       <div className="mx-auto max-w-3xl space-y-4 leading-7">
         <h2 className="text-3xl font-semibold">Our roots</h2>
         <p>{parentStory} <a className="underline" href="https://cyberworldgroups.com/">Visit CyberworldGroups</a></p>
-        <p>Albuquerque, New Mexico, USA · Lagos, Nigeria</p>
+        <p>Explore our <Link className="underline" to="/book-author-services/book-marketing">book launch plans</Link> or <Link className="underline" to={trailerPath}>create a trailer brief</Link>.</p>
         <a className="inline-block underline" href="mailto:adminklexford@gmail.com">adminklexford@gmail.com</a>
       </div>
     </Section>

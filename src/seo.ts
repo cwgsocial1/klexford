@@ -1,6 +1,12 @@
 import { departmentGuides } from "./departmentGuides";
 import { insights } from "./insights";
-export const companyStory = "Ayodele Ezekiel founded Klexford in 2025. Our team of 20 helps authors publish and promote books and helps businesses build websites, produce AI videos and automate customer follow-up.";
+export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
+export const launchIntro = "Klexford helps independent authors and publishers plan book launches, produce AI book trailers and build author websites that connect readers with a sample or newsletter.";
+export const launchExamples = [
+  ["A debut novel with a finished cover", "Open a 30-second trailer with one unresolved scene. End on the cover and a link to chapter one. Use the same opening line on the sample page so readers know they landed in the right place.", "/resources/how-to-script-a-30-second-book-trailer", "See the timed trailer script"],
+  ["A nonfiction author building an email list", "Turn one chapter into a useful worksheet. Offer it on an author website, explain what future emails will contain and give readers a separate choice to join the newsletter. Test the download and welcome email on a phone.", "/tools/website-inquiry-checklist", "Check the signup experience"],
+  ["A backlist title with a small ad budget", "Choose two reader groups and give each a separate campaign link. Keep the book description and offer constant. Compare the cost of a sample start before deciding where to spend the next part of the budget.", "/resources/how-to-measure-a-book-launch-campaign", "Compare campaign results"]
+] as const;
 export const parentStory = "Our parent company and partner, CyberworldGroups, began operations in 2020 and registered in 2024.";
 export const trailerPath = "/book-author-services/ai-book-trailers";
 export const trailerIntro = "Klexford produces AI book trailers for authors and publishers. We turn a scene or idea from your manuscript into a short video for a book launch, social post or reader campaign.";
@@ -152,10 +158,10 @@ export const pages: Record<string, [string,string]> = {
   ]
 ,
   "/": ["Klexford | Book Marketing, AI Video & Digital Growth", "Klexford helps authors and businesses with publishing, book marketing, AI video production, websites and CRM automation. Founded by Ayodele Ezekiel."],
-  "/about": ["About Klexford | Agency and Founder Ayodele Ezekiel", "Meet Ayodele Ezekiel, founder and CEO of Klexford, and explore how the agency supports authors and businesses from publishing to digital marketing."],
+  "/about": ["About Klexford | Agency and Founder Ayodele Ezekiel", "Ayodele Ezekiel founded Klexford, a book marketing and AI video production agency with offices in Albuquerque, New Mexico, and Lagos, Nigeria."],
   [trailerPath]: ["AI Book Trailer Production for Authors | Klexford",trailerIntro],
   [founderPath]: ["Ayodele Ezekiel | Book Marketing Consultant & Klexford Founder", "Meet Ayodele Ezekiel, founder and CEO of Klexford, a book marketing consultant and creative strategist specializing in AI video and digital growth."],
-  "/book-author-services/book-marketing": ["Book Marketing for Authors | Klexford", "Explore Klexford’s book marketing services for authors, from launch planning to reader outreach and book promotion."]
+  "/book-author-services/book-marketing": ["Book Marketing for Authors | Klexford", launchIntro]
 };
 export function graph(origin:string, path:string) {
   const article = insights.find(a=>a.path===path);
@@ -193,7 +199,11 @@ export function renderPage(html:string, origin:string, path:string) {
   const url = origin + path;
   const article = insights.find(a=>a.path===path);
   const department = departmentGuides[path.slice(1)];
-  const body = path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("") : department ? [
+  const body = path === "/book-author-services/book-marketing"
+    ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Three example launch plans</h2>'+
+      launchExamples.map(([heading,detail,href,label])=>'<h3>'+escape(heading)+'</h3><p>'+escape(detail)+'</p><a href="'+href+'">'+escape(label)+'</a>').join("")+
+      '<p>'+escape(companyStory)+'</p><a href="/start-a-project">Plan my launch</a>'
+    : path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("") : department ? [
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
     department.scope.map(([name, detail]) => '<h2>'+escape(name)+'</h2><p>'+escape(detail)+'</p>').join(""),
     '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
@@ -202,6 +212,7 @@ export function renderPage(html:string, origin:string, path:string) {
   ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
+    : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
     : path === trailerPath ? [founderPath, "/resources/how-to-script-a-30-second-book-trailer", "/resources/how-to-compare-ai-book-trailer-production-quotes", "/resources/who-approves-the-face-in-an-ai-book-trailer", "/start-a-project"]
     : path === "/book-author-services/book-marketing" ? [trailerPath, founderPath]
     : article ? [article.to]
