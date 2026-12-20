@@ -129,14 +129,14 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
             const name = /^p-[a-f0-9-]{36}$/.test(slug) ? "Portfolio project"
               : slug.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Seo|Crm)\b/g, c => c.toUpperCase());
             const topic = projectTopics[slug];
-            const title = (topic?.[0] || name) + " | Klexford Work";
-            const description = topic?.[1] || "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
+            const title = topic ? topic[0] + " | Klexford concept" : name + " | Klexford Work";
+            const description = topic ? "Illustrative brief. " + topic[1] : "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
             const source = String(entry.source)
               .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
               .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
               .replace("</head>", '<link rel="canonical" href="'+site.origin+path+'"></head>')
               .replace('<div id="root"></div>', topic
-                ? '<div id="root"><main><a href="/work">Klexford portfolio</a><h1>'+topic[0]+'</h1><p>'+description+'</p><a href="'+topic[2]+'">Explore '+brandPages[topic[2]][0].split(" | ")[0].replace(/&/g,"&amp;")+'</a></main></div>'
+                ? '<div id="root"><main><a href="/work">Klexford portfolio</a><p>Concept project</p><h1>'+topic[0]+'</h1><p>'+description+'</p><a href="'+topic[2]+'">Explore '+brandPages[topic[2]][0].split(" | ")[0].replace(/&/g,"&amp;")+'</a></main></div>'
                 : '<div id="root"></div>');
             this.emitFile({type:"asset", fileName:"project-"+slug+".html", source});
           }

@@ -52,6 +52,14 @@ export function WorkDirectory() {
         <button className="btn-ghost" disabled={!page || published.loading} onClick={() => setPage(v => v-1)}>Previous page</button>
         <button className="btn-ghost" disabled={!published.more || published.loading} onClick={() => setPage(v => v+1)}>Next page</button>
       </nav>}
+      <aside className="mt-12 border-t border-slate-200 pt-6" aria-label="Client feedback">
+        <h2 className="text-xl font-semibold">Worked with Klexford?</h2>
+        <p className="mt-2 max-w-2xl leading-7">Share what you hired us to do, what changed and what we could improve. Please leave out confidential project details.</p>
+        <div className="mt-4 flex flex-wrap gap-5">
+          <a className="underline underline-offset-4" href="https://review.clutch.co/review/?provider_id=2793046">Leave an honest review on Clutch</a>
+          <a className="underline underline-offset-4" href="https://clutch.co/profile/klexford">View Klexford’s Clutch profile</a>
+        </div>
+      </aside>
     </section>
   </>;
 }

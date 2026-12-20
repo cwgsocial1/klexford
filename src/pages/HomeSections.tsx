@@ -19,7 +19,7 @@ function Introduction() {
       <div><p className="hs-label">The studio</p><SectionLink to="/about">About Klexford</SectionLink></div>
       <div>
         <h2 id="studio-title">A team for the book, the brand and everything around it.</h2>
-        <p><Link className="underline underline-offset-4" to="/ayodele-ezekiel">Ayodele Ezekiel</Link> founded Klexford in 2025. Our editors, designers and marketers work together on your book or brand, with one project lead coordinating deadlines and handover.</p>
+        <p>Book marketing consultant and creative strategist <Link className="underline underline-offset-4" to="/ayodele-ezekiel">Ayodele Ezekiel</Link> founded Klexford in 2025. Our editors, designers and marketers work together on your book or brand, with one project lead coordinating deadlines and handover.</p>
       </div>
     </section>
   );
@@ -115,7 +115,7 @@ function BookFeature() {
       <div className="hs-book"><div className="hs-book-copy">
         <p className="hs-label">Book marketing</p>
         <h2 id="book-title">Give your readers a way to find you.</h2>
-        <p>Start with the genre, the reader and the release date. We shape the launch plan, develop the campaign materials and review how readers respond.</p>
+        <p>Start with the genre, the reader and the release date. We shape the launch plan, develop the campaign materials and review how readers respond. For a video launch, <Link className="underline underline-offset-4" to="/book-author-services/ai-book-trailers">build a free AI book trailer brief</Link> from one scene.</p>
         <Link className="hs-button hs-light-button" to="/book-author-services/book-marketing">Explore book marketing <ArrowRight size={16}/></Link>
       </div><Img src={IMG.book_author_services} alt="Books arranged on shelves" loading="lazy"/></div>
     </section>
