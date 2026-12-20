@@ -114,18 +114,30 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           }
         }
         if (entry?.type === "asset") {
-          // Use only the public URL here. Current project content is read at runtime.
+          // Keep editable client content out of static files. Describe the public topic only.
+          const projectTopics: Record<string, [string,string,string]> = {
+            "cleaning-company-booking-crm": ["Cleaning company booking and CRM", "Follow a cleaning inquiry from a booking form to a CRM record. Review how the service address, requested cleaning date and confirmation fit together.", "/crm-automation"],
+            "author-website-newsletter": ["Author website and newsletter", "Explore the path from an author’s book page to a reader newsletter signup and the first email a subscriber receives.", "/website-development"],
+            "coach-brand-identity": ["Brand identity for a coach", "Review how a coach’s visual identity carries across brand materials, from typography to color choices.", "/branding-creative"],
+            "non-fiction-cover-interior": ["Nonfiction book cover and interior", "Explore the relationship between cover design, chapter openings and interior typography in a nonfiction book.", "/book-author-services"],
+            "local-clinic-seo-ads": ["Local clinic search and advertising", "Explore how local search and advertising connect people looking for a clinic with an appointment inquiry.", "/growth-studio"],
+            "debut-novel-launch-campaign": ["Debut novel launch campaign", "Explore the book marketing work behind a debut novel launch, from introducing the story to directing readers to the book.", "/book-author-services/book-marketing"]
+          };
           for (const path of projectPaths) {
             const slug = /^\/work\/([a-z0-9-]+)$/.exec(path)?.[1];
             if (!slug) continue;
             const name = /^p-[a-f0-9-]{36}$/.test(slug) ? "Portfolio project"
               : slug.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Seo|Crm)\b/g, c => c.toUpperCase());
-            const title = name + " | Klexford Work";
-            const description = "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
+            const topic = projectTopics[slug];
+            const title = (topic?.[0] || name) + " | Klexford Work";
+            const description = topic?.[1] || "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
             const source = String(entry.source)
               .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
               .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
-              .replace("</head>", '<link rel="canonical" href="'+site.origin+path+'"></head>');
+              .replace("</head>", '<link rel="canonical" href="'+site.origin+path+'"></head>')
+              .replace('<div id="root"></div>', topic
+                ? '<div id="root"><main><a href="/work">Klexford portfolio</a><h1>'+topic[0]+'</h1><p>'+description+'</p><a href="'+topic[2]+'">Explore '+brandPages[topic[2]][0].split(" | ")[0].replace(/&/g,"&amp;")+'</a></main></div>'
+                : '<div id="root"></div>');
             this.emitFile({type:"asset", fileName:"project-"+slug+".html", source});
           }
         }
