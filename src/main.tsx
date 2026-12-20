@@ -9,7 +9,7 @@ import { PortfolioManager, TestimonialManager } from "./dashboard/ContentManager
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import {
-  Services, ServiceDetail, BookMarketing, WhoWeHelp, AudienceDetail, Experts, BecomeExpert,
+  Services, ServiceDetail, BookMarketing, BookTrailers, WhoWeHelp, AudienceDetail, Experts, BecomeExpert,
   VisibilityCheck, Founder, About, StartProject, Legal, NotFound,
 } from "./pages/Pages";
 import {
@@ -38,6 +38,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
           {services.map((s) => <Route key={s.slug} path={s.route} element={<ServiceDetail slug={s.slug} />} />)}
+          <Route path="/book-author-services/ai-book-trailers" element={<BookTrailers />} />
           <Route path="/book-author-services/book-marketing" element={<BookMarketing />} />
           <Route path="/who-we-help" element={<WhoWeHelp />} />
           <Route path="/who-we-help/:slug" element={<AudienceDetail />} />

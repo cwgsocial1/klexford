@@ -143,7 +143,7 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
         }
         const paths = [
           "/", founderPath, "/about", "/services", "/who-we-help", "/work", "/experts", "/become-an-expert",
-          "/resources", "/tools", "/tools/visibility-check", "/book-author-services/book-marketing",
+          "/resources", "/tools", "/tools/visibility-check", "/book-author-services/book-marketing", "/book-author-services/ai-book-trailers",
           "/start-a-project", "/privacy", "/terms",
           ...services.map(s => s.route), ...audiences.map(a => a.route),
           ...projectPaths, ...resources.map(r => resourcePath(r.title)),

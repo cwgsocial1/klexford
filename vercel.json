@@ -21,6 +21,11 @@
       }
     },
     {
+      "src": "^/book-author-services/ai-book-trailers$",
+      "dest": "/brand-book-author-services-ai-book-trailers.html",
+      "check": true
+    },
+    {
       "src": "^/resources/([a-z0-9-]+)$",
       "dest": "/brand-resources-$1.html",
       "check": true

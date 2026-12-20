@@ -1,5 +1,5 @@
 import { bookGroups, departmentGuides } from "../departmentGuides";
-import {companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -53,6 +53,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
   return <>
     <PageHero eyebrow={service.title} title={guide.headline} accent={book ? "Reach your readers." : undefined} text={guide.brief} image={service.image}>
       <Link className="btn-primary" to={inquiry}>Start a Project <ArrowRight size={16}/></Link>
+      {book && <Link className="btn-ghost" to={trailerPath}>AI book trailers</Link>}
       {book && <Link className="btn-ghost" to="/book-author-services/book-marketing">Explore book marketing</Link>}
     </PageHero>
     <Section><Heading eyebrow="Department services" pre="Choose the work" accent="your project needs."/>
@@ -108,6 +109,7 @@ export function BookMarketing() {
     </Section>
     <ProjectExamples tags={["Book Marketing", "Website"]}/>
     <Section><Heading eyebrow="Campaign review" pre="Know what" accent="to measure."/><p className="mt-6 max-w-2xl text-lg text-slate-600">Agree on the reporting period, media budget and approval owner ahead of launch. Review completed assets, qualified visits and email engagement. Include sales only when the author provides reliable figures and an agreed measurement basis.</p><Link className="mt-4 inline-block font-semibold underline" to="/resources/how-to-measure-a-book-launch-campaign">Compare channels with the free book launch calculator</Link></Section>
+    <Section><Link className="btn-ghost" to={trailerPath}>Build a book trailer brief</Link></Section>
     <CTA title="Let's plan your book launch." to="/start-a-project?service=Book%20%26%20Author%20Services&source=%2Fbook-author-services%2Fbook-marketing" />
   </>);
 }
@@ -321,12 +323,64 @@ export function Founder() {
           <p>{bioText}</p>
           <h2 className="text-2xl font-semibold">From book launch to reader outreach</h2>
           <p>{expertise}</p>
-          <Link className="underline" to="/book-author-services/book-marketing">Explore book marketing services</Link>
+          <h2 className="text-2xl font-semibold">Work with Ayodele and the Klexford team</h2>
+          {founderServices.map(([href,label,detail])=><div key={href}><Link to={href} className="font-semibold underline">{label}</Link><p>{detail}</p></div>)}
           <p><Link className="underline" to="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing">Read Klexford’s search visibility case study</Link></p><p><Link className="underline" to="/resources/how-to-measure-a-book-launch-campaign">Try the book launch calculator</Link></p>
           <p><Link className="underline" to="/about">About Klexford</Link></p>
         </div>
       </div>
     </Section>
     <CTA />
+  </>;
+}
+
+export function BookTrailers() {
+  const [title,setTitle] = useState("");
+  const [scene,setScene] = useState("");
+  const [format,setFormat] = useState("Vertical · 9:16");
+  const [duration,setDuration] = useState("30 seconds");
+  const [action,setAction] = useState("Read chapter one");
+  const brief = [
+    title.trim() || "Untitled book", duration + " · " + format,
+    scene.trim() || "Choose a moment just before the reveal.",
+    "Closing invitation — " + (action.trim() || "Find the book"),
+    "Before production, confirm the cover, sample frame, sound rights, captions, delivery date and revision rounds."
+  ].join("\n\n");
+  return <>
+    <PageHero eyebrow="Klexford · Book & Author Services" title="AI book trailer" accent=" production" text={trailerIntro} image={IMG.bookLaunch}>
+      <a className="btn-primary" href="#brief">Build a trailer brief</a>
+    </PageHero>
+    <Section>
+      <div className="grid gap-8 md:grid-cols-2">
+        {trailerSteps.map(([heading,body])=><div key={heading}><h2 className="mb-3 text-2xl font-semibold">{heading}</h2><p className="leading-7">{body}</p></div>)}
+      </div>
+    </Section>
+    <Section>
+      <div id="brief" className="grid scroll-mt-28 gap-8 lg:grid-cols-2">
+        <div className="space-y-4">
+          <h2 className="text-3xl font-semibold">Build your trailer brief</h2>
+          <p>Use a short description. Your answers stay on this page until you download them.</p>
+          <label className="block">Book title<input className={field} value={title} maxLength={180} onChange={e=>setTitle(e.target.value)}/></label>
+          <label className="block">Opening scene<textarea className={field} rows={4} maxLength={900} value={scene} onChange={e=>setScene(e.target.value)} placeholder="What should the viewer see first?"/></label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label>Screen format<select className={field} value={format} onChange={e=>setFormat(e.target.value)}><option>Vertical · 9:16</option><option>Widescreen · 16:9</option><option>Square · 1:1</option></select></label>
+            <label>Runtime<select className={field} value={duration} onChange={e=>setDuration(e.target.value)}><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option></select></label>
+          </div>
+          <label className="block">What should readers do next?<input className={field} value={action} maxLength={160} onChange={e=>setAction(e.target.value)}/></label>
+        </div>
+        <div className="rounded-2xl bg-slate-900 p-7 text-white">
+          <h3 className="text-xl font-semibold text-white">Your production notes</h3>
+          <p className="my-6 whitespace-pre-wrap break-words leading-7">{brief}</p>
+          <a className="inline-block rounded-lg bg-white px-5 py-3 font-semibold text-slate-900" download="book-trailer-brief.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(brief.replace(/[\uD800-\uDFFF]/gu,"�"))}>Download brief (.txt)</a>
+        </div>
+      </div>
+      <div className="mt-10 flex flex-wrap gap-6 underline">
+        <Link to="/resources/how-to-compare-ai-book-trailer-production-quotes">Compare production quotes</Link>
+        <Link to="/resources/how-to-script-a-30-second-book-trailer">See a timed script</Link>
+        <Link to="/resources/who-approves-the-face-in-an-ai-book-trailer">Review character approvals</Link>
+        <Link to={founderPath}>Meet our founder, Ayodele Ezekiel</Link>
+      </div>
+    </Section>
+    <CTA title="Discuss your book trailer" to="/start-a-project?service=Book%20%26%20Author%20Services&source=%2Fbook-author-services%2Fai-book-trailers" />
   </>;
 }
