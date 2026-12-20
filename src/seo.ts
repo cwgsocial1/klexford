@@ -27,6 +27,74 @@ export const founderServices = [
 export const founderPath = "/ayodele-ezekiel";
 export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford, an agency with offices in Albuquerque, New Mexico, and Lagos, Nigeria. As a book marketing consultant and creative strategist, he helps authors plan launches and turn scenes from their books into short AI video trailers.";
 export const expertise = "His work spans AI video production, digital advertising, social media marketing and CRM automation. For a book launch, he can help an author choose a scene for a trailer, design a page where readers can request a sample and set up the email that delivers it. He also advises businesses on website design, mobile apps and project management.";
+export const audienceExtra: Record<string, { needs: string[]; svc: string[] }> = {
+  "authors-publishers": { needs: ["Reach the right readers", "A professional, ready-to-publish book", "An author platform that grows"], svc: ["book-author-services", "website-development", "branding-creative"] },
+  creators: { needs: ["A portfolio that wins work", "A recognisable brand", "Organised inquiries"], svc: ["website-development", "branding-creative", "crm-automation"] },
+  agencies: { needs: ["Reliable white-label delivery", "Clear scope & communication", "Defined responsibilities"], svc: ["website-development", "branding-creative", "crm-automation"] },
+  "home-services": { needs: ["More estimate requests", "Fast follow-up", "Repeat customers"], svc: ["website-development", "crm-automation", "growth-studio"] },
+  appointments: { needs: ["Easy online booking", "Fewer no-shows", "Consistent communication"], svc: ["crm-automation", "website-development", "growth-studio"] },
+  "local-businesses": { needs: ["Be found locally", "A credible brand", "Organised inquiries"], svc: ["website-development", "growth-studio", "branding-creative"] },
+};
+
+export const audienceBriefs: Record<string, { plan: string; question: string; answer: string; tags: string[] }> = {
+  "authors-publishers": {
+    plan: "Choose the intended reader and release window first. Check what the manuscript needs, agree on cover and interior formats, then prepare the author page, sample and launch materials.",
+    question: "Can an author commission only a launch plan?", answer: "Yes. Tell us the genre, release stage and existing reader channels. We can scope positioning, assets and activity around those without adding editing or design.", tags: ["Book Marketing", "Website"]
+  },
+  creators: {
+    plan: "Select the work you want to be hired for. Turn those examples into a portfolio, align the identity and connect service pages to an inquiry form you can manage.",
+    question: "Can I keep my existing identity?", answer: "Bring your logo, colours, type choices and portfolio. We can start from those materials and agree which gaps, if any, need design work.", tags: ["Branding"]
+  },
+  agencies: {
+    plan: "Share the client brief and delivery standard. Agree on the assets your team supplies, who speaks to the client, how reviews run and who owns each handover.",
+    question: "Who handles feedback from the end client?", answer: "Agree one contact before delivery. Your account lead can collect consolidated feedback and send it to the assigned Klexford specialist at each review round.", tags: ["Website", "Branding"]
+  },
+  "home-services": {
+    plan: "Capture the service area, job type and preferred date at inquiry. Send the request to the estimate owner, record the reply and stop estimate reminders once a booking is confirmed.",
+    question: "Can different service areas have different owners?", answer: "Yes, if the selected platform supports the routing. Map each area to an owner, choose a fallback for unmatched requests and test with sample addresses.", tags: ["Automation"]
+  },
+  appointments: {
+    plan: "Map availability and booking rules before choosing a calendar. Confirm each request, handle cancellations, and make sure staff can see replies that need personal attention.",
+    question: "What happens when a customer reschedules?", answer: "We check how the booking system records changes, cancel reminders associated with the old appointment and test that the replacement reminder uses the new time.", tags: ["Growth Studio", "Automation"]
+  },
+  "local-businesses": {
+    plan: "Start with the services, opening hours and locations people search for. Build a clear route from those pages to a call or inquiry and identify who handles each new request.",
+    question: "Can we start with one branch or location?", answer: "Yes. Scope one location first and agree how to track its inquiries. Reuse the working approach for additional locations once the team has reviewed it.", tags: ["Growth Studio", "Branding"]
+  },
+};
+
+export const audienceExamples: Record<string, [string, string, string]> = {
+  "authors-publishers": [
+    "Book marketing and launch planning for authors",
+    "Before promoting a memoir, open the trailer link on a phone. Can a reader recognise the cover, request a chapter and find the email? Track chapter requests separately from trailer views to see where readers drop off.",
+    "/resources/how-to-measure-a-book-launch-campaign"
+  ],
+  "creators": [
+    "Portfolio websites for creators and personal brands",
+    "A photographer offers both weddings and commercial shoots. Give each gallery its own inquiry link. Send a test request from each gallery and check that the photographer can tell which service the visitor chose.",
+    "/tools/website-inquiry-checklist"
+  ],
+  "agencies": [
+    "White-label project management for agencies",
+    "For a website launch, give one person approval over the page copy and another responsibility for form testing. Before handover, submit a test inquiry and ask the account lead to locate it in the client’s CRM.",
+    "/tools/website-inquiry-checklist"
+  ],
+  "home-services": [
+    "GoHighLevel and estimate follow-up for home services",
+    "A cleaning company gets an estimate request through its website. Test one address inside the service area and one outside. Check who receives each inquiry, then book the first job and confirm that the estimate reminders stop.",
+    "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"
+  ],
+  "appointments": [
+    "Online booking and appointment reminder automation",
+    "A salon client moves a Friday appointment to Monday. Use a test booking to check the calendar, the confirmation and the reminder queue. Only the Monday appointment should have a reminder waiting.",
+    "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"
+  ],
+  "local-businesses": [
+    "Local business websites and digital advertising",
+    "A business advertises two branches. Follow each ad to its landing page, check the hours and phone number, then submit a test inquiry. Confirm that the right branch receives it and that the campaign report counts it once.",
+    "/tools/website-inquiry-checklist"
+  ]
+};
 export const pages: Record<string, [string,string]> = {
 
   "/resources/who-approves-the-face-in-an-ai-book-trailer": ["Who approves the face in an AI book trailer | Klexford","An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live."],
@@ -57,27 +125,27 @@ export const pages: Record<string, [string,string]> = {
     "Identity and content that make your work recognisable and memorable."
   ],
   "/who-we-help/authors-publishers": [
-    "Authors & Publishers | Klexford",
+    "Book marketing and launch planning for authors | Klexford",
     "Book marketing, preparation, publishing support and author websites."
   ],
   "/who-we-help/creators": [
-    "Creators & Personal Brands | Klexford",
+    "Portfolio websites for creators and personal brands | Klexford",
     "Portfolio websites, brand identity, content and inquiry management."
   ],
   "/who-we-help/agencies": [
-    "Agencies | Klexford",
+    "White-label project management for agencies | Klexford",
     "Scoped delivery support for websites, creative work and automation."
   ],
   "/who-we-help/home-services": [
-    "Home-Service Businesses | Klexford",
+    "GoHighLevel and estimate follow-up for home services | Klexford",
     "Websites, estimate inquiries, follow-up and campaigns — cleaning businesses included."
   ],
   "/who-we-help/appointments": [
-    "Appointment-Based Businesses | Klexford",
+    "Online booking and appointment reminder automation | Klexford",
     "Booking, CRM, reminders, websites and customer communication."
   ],
   "/who-we-help/local-businesses": [
-    "Local Businesses | Klexford",
+    "Local business websites and digital advertising | Klexford",
     "Business websites, visibility, branding and organised customer inquiries."
   ],
   "/resources/planning-a-book-launch-the-first-90-days": [
@@ -199,7 +267,15 @@ export function renderPage(html:string, origin:string, path:string) {
   const url = origin + path;
   const article = insights.find(a=>a.path===path);
   const department = departmentGuides[path.slice(1)];
-  const body = path === "/book-author-services/book-marketing"
+  const audienceKey = path.startsWith("/who-we-help/") ? path.slice("/who-we-help/".length) : "";
+  const example = audienceExamples[audienceKey];
+  const brief = audienceBriefs[audienceKey];
+  const body = example ? [
+    "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
+    "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",
+    "<h2>Example project check</h2><p>"+escape(example[1])+"</p>",
+    "<h2>"+escape(brief.question)+"</h2><p>"+escape(brief.answer)+"</p>"
+  ].join("") : path === "/book-author-services/book-marketing"
     ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Three example launch plans</h2>'+
       launchExamples.map(([heading,detail,href,label])=>'<h3>'+escape(heading)+'</h3><p>'+escape(detail)+'</p><a href="'+href+'">'+escape(label)+'</a>').join("")+
       '<p>'+escape(companyStory)+'</p><a href="/start-a-project">Plan my launch</a>'
@@ -210,7 +286,7 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
     '<a href="/start-a-project">Start a Project</a>'
   ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
-  const featured = path === "/" || path === "/services"
+  const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? ["/book-author-services/book-marketing"] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
     : path === trailerPath ? [founderPath, "/resources/how-to-script-a-30-second-book-trailer", "/resources/how-to-compare-ai-book-trailer-production-quotes", "/resources/who-approves-the-face-in-an-ai-book-trailer", "/start-a-project"]
