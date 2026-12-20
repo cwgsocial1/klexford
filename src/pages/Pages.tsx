@@ -1,5 +1,5 @@
 import { bookGroups, departmentGuides } from "../departmentGuides";
-import {launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -147,48 +147,13 @@ export function WhoWeHelp() {
   </>);
 }
 
-const audienceExtra: Record<string, { needs: string[]; svc: string[] }> = {
-  "authors-publishers": { needs: ["Reach the right readers", "A professional, ready-to-publish book", "An author platform that grows"], svc: ["book-author-services", "website-development", "branding-creative"] },
-  creators: { needs: ["A portfolio that wins work", "A recognisable brand", "Organised inquiries"], svc: ["website-development", "branding-creative", "crm-automation"] },
-  agencies: { needs: ["Reliable white-label delivery", "Clear scope & communication", "Defined responsibilities"], svc: ["website-development", "branding-creative", "crm-automation"] },
-  "home-services": { needs: ["More estimate requests", "Fast follow-up", "Repeat customers"], svc: ["website-development", "crm-automation", "growth-studio"] },
-  appointments: { needs: ["Easy online booking", "Fewer no-shows", "Consistent communication"], svc: ["crm-automation", "website-development", "growth-studio"] },
-  "local-businesses": { needs: ["Be found locally", "A credible brand", "Organised inquiries"], svc: ["website-development", "growth-studio", "branding-creative"] },
-};
-
-const audienceBriefs: Record<string, { plan: string; question: string; answer: string; tags: string[] }> = {
-  "authors-publishers": {
-    plan: "Choose the intended reader and release window first. Check what the manuscript needs, agree on cover and interior formats, then prepare the author page, sample and launch materials.",
-    question: "Can an author commission only a launch plan?", answer: "Yes. Tell us the genre, release stage and existing reader channels. We can scope positioning, assets and activity around those without adding editing or design.", tags: ["Book Marketing", "Website"]
-  },
-  creators: {
-    plan: "Select the work you want to be hired for. Turn those examples into a portfolio, align the identity and connect service pages to an inquiry form you can manage.",
-    question: "Can I keep my existing identity?", answer: "Bring your logo, colours, type choices and portfolio. We can start from those materials and agree which gaps, if any, need design work.", tags: ["Branding"]
-  },
-  agencies: {
-    plan: "Share the client brief and delivery standard. Agree on the assets your team supplies, who speaks to the client, how reviews run and who owns each handover.",
-    question: "Who handles feedback from the end client?", answer: "Agree one contact before delivery. Your account lead can collect consolidated feedback and send it to the assigned Klexford specialist at each review round.", tags: ["Website", "Branding"]
-  },
-  "home-services": {
-    plan: "Capture the service area, job type and preferred date at inquiry. Send the request to the estimate owner, record the reply and stop estimate reminders once a booking is confirmed.",
-    question: "Can different service areas have different owners?", answer: "Yes, if the selected platform supports the routing. Map each area to an owner, choose a fallback for unmatched requests and test with sample addresses.", tags: ["Automation"]
-  },
-  appointments: {
-    plan: "Map availability and booking rules before choosing a calendar. Confirm each request, handle cancellations, and make sure staff can see replies that need personal attention.",
-    question: "What happens when a customer reschedules?", answer: "We check how the booking system records changes, cancel reminders associated with the old appointment and test that the replacement reminder uses the new time.", tags: ["Growth Studio", "Automation"]
-  },
-  "local-businesses": {
-    plan: "Start with the services, opening hours and locations people search for. Build a clear route from those pages to a call or inquiry and identify who handles each new request.",
-    question: "Can we start with one branch or location?", answer: "Yes. Scope one location first and agree how to track its inquiries. Reuse the working approach for additional locations once the team has reviewed it.", tags: ["Growth Studio", "Branding"]
-  },
-};
-
 export function AudienceDetail() {
   const { slug } = useParams();
   const a = audiences.find((x) => x.slug === slug);
   if (!a) return <NotFound />;
   const ex = audienceExtra[a.slug];
   const brief = audienceBriefs[a.slug];
+  const [serviceTitle, check, guide] = audienceExamples[a.slug];
   return (<>
     <PageHero eyebrow="Who We Help" title={a.title} text={a.desc} image={a.image}>
       <Link to={`/start-a-project?type=${encodeURIComponent(a.title)}&source=${encodeURIComponent(a.route)}`} className="btn-primary">Start a Project</Link>
@@ -204,6 +169,7 @@ export function AudienceDetail() {
       </div>
     </Section>
     <Section className="bg-ink text-white"><div className="grid gap-8 lg:grid-cols-2"><h2 className="text-4xl">From brief to delivery</h2><p className="max-w-2xl text-lg">{brief.plan}</p></div></Section>
+    <Section><div className="max-w-3xl space-y-4"><h2 className="text-3xl font-semibold">{serviceTitle}</h2><p className="leading-7"><strong>Example project check. </strong>{check}</p><Link className="font-semibold underline" to={guide}>{pages[guide][0].split(" | ")[0]}</Link></div></Section>
     <ProjectExamples tags={brief.tags}/>
     <Section><Heading eyebrow="FAQ" pre="Questions from" accent={a.title} center /><div className="mt-10"><FAQ items={[{ q: brief.question, a: brief.answer }, { q: "What should I bring to the first conversation?", a: "Share your main goal, timeline, existing materials and a budget range. We use these details to agree on the work, the project owner and the review points." }]} /></div></Section>
     <CTA to={`/start-a-project?type=${encodeURIComponent(a.title)}&source=${encodeURIComponent(a.route)}`} />
