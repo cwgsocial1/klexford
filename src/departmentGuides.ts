@@ -35,11 +35,11 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
     question: "Can my website connect to the CRM I already use?", answer: "List the platform and the destination for each form in the inquiry. We check available integrations and agree how to test a complete submission before launch."
   },
   "crm-automation": {
-    headline: "Keep leads organised and follow-up consistent.", brief: "Map the customer journey first, then connect forms, bookings and staff handoffs in GoHighLevel or an agreed platform.",
+    headline: "GoHighLevel CRM setup and booking automation.", brief: "Klexford helps small businesses connect website inquiries, lead follow-up and appointment reminders in GoHighLevel. We can review an existing workflow or build a new one.",
     scope: [
-      ["Intake and pipeline setup", "Define contact fields, stages and owners. Trace a sample estimate request from the website form to a named inbox."],
-      ["Booking and follow-up", "Set the reminder timing, reply rules and staff notifications. Stop a sequence when someone replies, books, purchases or opts out."],
-      ["Integrations and handover", "Map fields between systems, check duplicates and error cases, then train the team to handle exceptions."]
+      ["Intake and pipeline setup", "For a cleaning company, a quote form might collect the service area, property size and preferred date. We map those fields to the contact record and assign the inquiry to a team member."],
+      ["Booking and follow-up", "When the customer books, stop the invitation sequence and send one confirmation. If the customer reschedules, cancel the old reminders and use the new appointment time."],
+      ["Integrations and handover", "Test a repeated form submission, a reply, a cancellation and an opt-out. The handover identifies the trigger, the person responsible and the expected message count for each test."]
     ], agreement: "Specify the platforms, migration volume, workflows, training and support period. Recurring subscriptions, messaging usage and ongoing administration are quoted separately.",
     examples: ["Automation"], related: ["website-development", "growth-studio"],
     question: "What happens when a customer replies to a reminder?", answer: "We agree a stop condition for that sequence and the person responsible for the reply. Test records check the handoff before customer contacts enter the workflow."

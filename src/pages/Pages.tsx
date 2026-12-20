@@ -53,9 +53,11 @@ export function ServiceDetail({ slug }: { slug: string }) {
   return <>
     <PageHero eyebrow={service.title} title={guide.headline} accent={book ? "Reach your readers." : undefined} text={guide.brief} image={service.image}>
       <Link className="btn-primary" to={inquiry}>Start a Project <ArrowRight size={16}/></Link>
+      {service.slug === "crm-automation" && <Link className="btn-ghost" to="/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel">Troubleshoot duplicate texts</Link>}
       {book && <Link className="btn-ghost" to={trailerPath}>AI book trailers</Link>}
       {book && <Link className="btn-ghost" to="/book-author-services/book-marketing">Explore book marketing</Link>}
     </PageHero>
+    {service.slug === "crm-automation" && <Section><p className="max-w-3xl leading-7">Founded by <Link className="underline" to={founderPath}>Ayodele Ezekiel</Link>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria. For an automation review, describe one inquiry that went wrong and what you expected to happen. Leave out customer names and phone numbers.</p></Section>}
     <Section><Heading eyebrow="Department services" pre="Choose the work" accent="your project needs."/>
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{guide.scope.map(([name, text]) =>
         <article key={name} className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-semibold">{name}</h3><p className="mt-3 text-slate-600">{text}</p></article>
@@ -107,6 +109,14 @@ export function BookMarketing() {
         </div>
       </div>
     </Section>
+    <Section>
+      <div className="max-w-3xl space-y-4 leading-7">
+        <h2 className="text-3xl font-semibold">Can one team plan the launch and make the trailer?</h2>
+        <p>Yes. Start with a synopsis, your release date and the action you want readers to take. Klexford can coordinate the launch calendar, script, storyboard and video edits around that action. Agree on the formats, revision rounds and usage rights before production.</p>
+        <p>For a first novel, try choosing a scene that ends with a question. Let the trailer raise it and use the sample chapter to give readers their first clue.</p>
+        <Link className="inline-block underline" to={trailerPath}>Build a trailer brief from one scene</Link>
+      </div>
+    </Section>
     <ProjectExamples tags={["Book Marketing", "Website"]}/>
     <Section><Heading eyebrow="Campaign review" pre="Know what" accent="to measure."/><p className="mt-6 max-w-2xl text-lg text-slate-600">Agree on the reporting period, media budget and approval owner ahead of launch. Review completed assets, qualified visits and email engagement. Include sales only when the author provides reliable figures and an agreed measurement basis.</p><Link className="mt-4 inline-block font-semibold underline" to="/resources/how-to-measure-a-book-launch-campaign">Compare channels with the free book launch calculator</Link></Section>
     <Section className="bg-slate-50">
@@ -120,7 +130,7 @@ export function BookMarketing() {
       </div>
       <p className="mt-8 max-w-3xl leading-7">{companyStory}</p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
-        <Link className="btn-ghost" to={trailerPath}>Build a book trailer brief</Link>
+        <Link className="btn-ghost" to="/resources/how-to-compare-ai-book-trailer-production-quotes">Compare trailer quotes</Link>
         <Link className="underline" to={founderPath}>Meet Ayodele Ezekiel</Link>
       </div>
     </Section>

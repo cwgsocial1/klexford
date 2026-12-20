@@ -1,7 +1,7 @@
 import { departmentGuides } from "./departmentGuides";
 import { insights } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
-export const launchIntro = "Klexford helps independent authors and publishers plan book launches, produce AI book trailers and build author websites that connect readers with a sample or newsletter.";
+export const launchIntro = "Klexford offers book launch planning and AI book trailer production together for independent authors and publishers. A launch can include a trailer, an author website, a sample chapter and a reader email sequence.";
 export const launchExamples = [
   ["A debut novel with a finished cover", "Open a 30-second trailer with one unresolved scene. End on the cover and a link to chapter one. Use the same opening line on the sample page so readers know they landed in the right place.", "/resources/how-to-script-a-30-second-book-trailer", "See the timed trailer script"],
   ["A nonfiction author building an email list", "Turn one chapter into a useful worksheet. Offer it on an author website, explain what future emails will contain and give readers a separate choice to join the newsletter. Test the download and welcome email on a phone.", "/tools/website-inquiry-checklist", "Check the signup experience"],
@@ -45,8 +45,8 @@ export const pages: Record<string, [string,string]> = {
     "Author and business websites built to explain clearly and convert visitors."
   ],
   "/crm-automation": [
-    "CRM & Business Automation | Klexford",
-    "Inquiries, bookings and follow-ups moved into one managed workflow."
+    "GoHighLevel CRM Setup & Booking Automation | Klexford",
+    "Klexford sets up GoHighLevel pipelines, lead follow-up and appointment reminders for small businesses and investigates duplicate texts."
   ],
   "/growth-studio": [
     "The Growth Studio | Klexford",
