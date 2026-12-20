@@ -347,6 +347,7 @@ export function Founder() {
           <p>{bioText}</p>
           <h2 className="text-2xl font-semibold">From book launch to reader outreach</h2>
           <p>{expertise}</p>
+          <TrailerSample/>
           <h2 className="text-2xl font-semibold">Work with Ayodele and the Klexford team</h2>
           {founderServices.map(([href,label,detail])=><div key={href}><Link to={href} className="font-semibold underline">{label}</Link><p>{detail}</p></div>)}
           <p><Link className="underline" to="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing">Read Klexford’s search visibility case study</Link></p><p><Link className="underline" to="/resources/how-to-measure-a-book-launch-campaign">Try the book launch calculator</Link></p>
@@ -356,6 +357,18 @@ export function Founder() {
     </Section>
     <CTA />
   </>;
+}
+
+function TrailerSample() {
+  // Only show this viewing guide while the matching video is public.
+  const { rows } = usePublishedWork({ id: "8811cba9-b78c-4a4d-8b43-b997f1de548b", limit: 1 });
+  const sample = rows[0];
+  if (!sample?.video_path || !sample.title.startsWith("The Silencing & The Devotion")) return null;
+  return <aside className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
+    <h2 className="text-xl font-semibold">Klexford portfolio · A memoir in 32 seconds</h2>
+    <p className="my-3 leading-7">How do you introduce a life story on a phone? In <cite>The Silencing &amp; The Devotion</cite>, look for the records, the campaign poster and the book cover. Each gives the viewer a different clue about the story. Pause on the final frame and check how easily you can read the title.</p>
+    <Link className="font-semibold underline" to={portfolioUrl(sample)}>Watch the vertical book trailer and read the production brief</Link>
+  </aside>;
 }
 
 export function BookTrailers() {
@@ -378,6 +391,7 @@ export function BookTrailers() {
       <div className="grid gap-8 md:grid-cols-2">
         {trailerSteps.map(([heading,body])=><div key={heading}><h2 className="mb-3 text-2xl font-semibold">{heading}</h2><p className="leading-7">{body}</p></div>)}
       </div>
+      <TrailerSample/>
     </Section>
     <Section>
       <div id="brief" className="grid scroll-mt-28 gap-8 lg:grid-cols-2">
