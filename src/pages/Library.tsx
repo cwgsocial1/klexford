@@ -80,7 +80,25 @@ export function ProjectStudy() {
     canonical.href = url;
     document.head.querySelectorAll('link[rel="canonical"]').forEach(node => node.remove());
     document.head.append(canonical);
-    return () => canonical.remove();
+    // Keep editable project details out of the static build and signed media URLs out of metadata.
+    const schema = document.createElement("script");
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "@id": url + "#work",
+      url,
+      name: project.title,
+      genre: project.legacy_slug ? "Illustrative brief" : "Portfolio project",
+      description: (project.legacy_slug ? "Illustrative brief. " : "") + project.summary,
+      ...(project.category ? { about: { "@type": "Thing", name: project.category } } : {}),
+      publisher: { "@type": "Organization", "@id": siteOrigin + "/#organization", name: "Klexford", url: siteOrigin }
+    });
+    document.head.append(schema);
+    return () => {
+      schema.remove();
+      canonical.remove();
+    };
   }, [project, published.loading, published.error]);
   if (published.loading) return <div className="container-x py-20" role="status">Loading project…</div>;
   if (published.error) return <section className="container-x py-20"><h1 className="text-3xl">Unable to load the project.</h1><button className="btn-ghost mt-4" onClick={published.retry}>Try again</button></section>;
