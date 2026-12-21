@@ -1,21 +1,35 @@
 name: Notify IndexNow
 on:
-  status:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  statuses: read
 concurrency:
   group: indexnow-production
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - name: Wait for Vercel production deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in {1..30}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '.statuses[] | select(.context == "Vercel") | .state')
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) echo "Vercel deployment failed"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Vercel deployment timeout"; exit 1
       - uses: actions/checkout@v4
         with:
-          ref: main
           persist-credentials: false
       - name: Check configuration
         id: config
