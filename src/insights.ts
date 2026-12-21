@@ -54,7 +54,7 @@ export const insights = [
   {
     "title": "How Klexford connected its founder profile to Google and Bing",
     "image": "website_development",
-    "intro": "A technical case study of Klexford’s December 2026 search setup, from a founder biography to a verified sitemap with 41 discovered pages.",
+    "intro": "How Klexford connected Ayodele Ezekiel’s founder profile to its services, checked 50 public URLs and avoided repeat submissions after an unchanged deployment.",
     "sections": [
       [
         "The question behind the work",
@@ -71,6 +71,18 @@ export const insights = [
       [
         "Five URLs, two different outcomes",
         "On December 15, 2026, we inspected five Klexford URLs in Bing Webmaster Tools. Bing had indexed our guides to measuring a book launch and scripting a 30-second book trailer. It had discovered the homepage, Ayodele Ezekiel’s profile and this case study but had yet to crawl them. We requested indexing for those three pages. Bing accepted all three requests for review."
+      ],
+      [
+        "December 21, 2026 · What changed across 50 pages",
+        "By December 21, our sitemap listed 50 public URLs. We checked that each page named its own address as the preferred URL. We also gave the memoir trailer a descriptive link on Ayodele Ezekiel’s profile and the book trailer service page. A reader can now follow either link to the same portfolio example."
+      ],
+      [
+        "Two deployments, one submission",
+        "On the first run, our workflow sent all 50 public URLs to IndexNow. The service returned HTTP 202, meaning it received the batch and still needed to validate the key. The next run checked the same 50 pages and found no changes, so it sent zero URLs. Search engines decide which of those pages to index."
+      ],
+      [
+        "How to test discovery without supplying the answer",
+        "First ask “Who founded Klexford?” Then start a fresh conversation and ask which agencies can make a short memoir trailer and build an author website. Leave both names out of the second question. Record who appears, which sources the answer cites and whether those sources show relevant work. A correct founder lookup and a buyer recommendation measure different things."
       ],
       [
         "What an author can check before launch",
@@ -219,4 +231,11 @@ export const insights = [
   "type": "Guide",
   "path": "/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"
 }
+] as const;
+
+export const discoverySources = [
+  ["First public URL submission", "https://github.com/cwgsocial1/klexford/actions/runs/50788447980"],
+  ["Follow-up check", "https://github.com/cwgsocial1/klexford/actions/runs/50788687049"],
+  ["IndexNow response codes", "https://www.indexnow.org/documentation"],
+  ["Klexford’s current sitemap", "/sitemap.xml"]
 ] as const;
