@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify live pages and notify IndexNow for migrated URLs
+      - name: Verify live pages and IndexNow key without resubmitting URLs
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           const host = 'klexford.com', origin = 'https://' + host
-          const key = '1b475b3cb618e202d4a63563430c2ccd'
+          const key = 'fed9e9eed953cc8f57ecfb1da8511ceb'
           async function read(path) {
             const res = await fetch(origin + path, {signal:AbortSignal.timeout(15000)})
             assert(res.ok, path + ' returned ' + res.status)
@@ -25,8 +25,8 @@ jobs:
           }
           assert.equal((await read('/'+key+'.txt')).trim(),key)
           const sitemap = await read('/sitemap.xml')
-          const additions = ["/resources/how-to-script-a-30-second-book-trailer","/resources/how-to-measure-a-book-launch-campaign","/resources/how-klexford-connected-its-founder-profile-to-google-and-bing"]
-          const paths = [...additions,"/","/about","/ayodele-ezekiel","/book-author-services/book-marketing","/book-author-services","/website-development","/crm-automation","/growth-studio","/branding-creative","/who-we-help/authors-publishers","/who-we-help/creators","/who-we-help/agencies","/who-we-help/home-services","/who-we-help/appointments","/who-we-help/local-businesses","/resources/planning-a-book-launch-the-first-90-days","/resources/manuscript-to-upload-publishing-checklist","/resources/is-your-website-ready-to-take-inquiries","/resources/setting-up-follow-up-workflows-that-feel-personal","/resources/brand-identity-essentials-for-small-businesses","/resources/email-vs-sms-choosing-your-customer-channel","/services","/who-we-help","/work","/experts","/become-an-expert","/resources","/tools","/tools/visibility-check","/tools/book-launch-checklist","/tools/website-inquiry-checklist","/start-a-project","/terms","/privacy"]
+          const additions = ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel","/resources/how-to-compare-ai-book-trailer-production-quotes","/resources/who-approves-the-face-in-an-ai-book-trailer","/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website","/resources/how-to-script-a-30-second-book-trailer","/resources/how-to-measure-a-book-launch-campaign","/resources/how-klexford-connected-its-founder-profile-to-google-and-bing"]
+          const paths = [...additions,"/book-author-services/ai-book-trailers","/","/about","/ayodele-ezekiel","/book-author-services/book-marketing","/book-author-services","/website-development","/crm-automation","/growth-studio","/branding-creative","/who-we-help/authors-publishers","/who-we-help/creators","/who-we-help/agencies","/who-we-help/home-services","/who-we-help/appointments","/who-we-help/local-businesses","/resources/planning-a-book-launch-the-first-90-days","/resources/manuscript-to-upload-publishing-checklist","/resources/is-your-website-ready-to-take-inquiries","/resources/setting-up-follow-up-workflows-that-feel-personal","/resources/brand-identity-essentials-for-small-businesses","/resources/email-vs-sms-choosing-your-customer-channel","/services","/who-we-help","/work","/experts","/become-an-expert","/resources","/tools","/tools/visibility-check","/tools/book-launch-checklist","/tools/website-inquiry-checklist","/start-a-project","/terms","/privacy"]
           for (const path of paths) {
             assert(sitemap.includes('<loc>'+origin+path+'</loc>'),path+' missing in sitemap')
             const page = await read(path)
@@ -35,9 +35,9 @@ jobs:
             if (additions.includes(path)) assert(page.includes('<article>') && page.includes('"@type":"Article"'),path+' article')
             console.log('Verified',path)
           }
-          if (process.env.GITHUB_EVENT_NAME === 'push') {
-            const res = await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,urlList:Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1]).filter(url=>url.startsWith(origin+"/"))})})
-            console.log('IndexNow HTTP',res.status)
-            assert([200,202].includes(res.status))
+          for (const [,path] of sitemap.matchAll(/<loc>https:\/\/klexford\.com(\/work\/[a-z0-9-]+)<\/loc>/g)) {
+            const html = await read(path)
+            assert(html.includes('rel="canonical" href="'+origin+path+'"'),path+' canonical')
+            console.log('Verified',path)
           }
           NODE
