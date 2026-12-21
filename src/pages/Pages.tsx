@@ -1,5 +1,5 @@
 import { bookGroups, departmentGuides } from "../departmentGuides";
-import {audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -14,12 +14,34 @@ import { portfolioUrl, usePublishedWork } from "../lib/portfolio";
 import { FormField, InquiryForm, ProjectInquiryForm } from "../components/ProjectInquiryForm";
 
 /* ---------- Services ---------- */
+function ProjectHandover() {
+  const [choice, setChoice] = useState(0);
+  const [name, ...steps] = projectPlans[choice];
+  const notes = [name + " | Klexford project checklist", ...steps.map((step, i) =>
+    (i + 1) + ". " + step + "\nOwner: __________  Due: __________  Approved by: __________"
+  ), "Handover links and open issues: ____________________"].join("\n\n");
+  return <Section>
+    <div id="project-management" className="mx-auto max-w-4xl scroll-mt-28 space-y-5">
+      <h2 className="text-3xl font-semibold">Digital project management</h2>
+      <p className="leading-7">{projectIntro}</p>
+      <label className="block font-semibold">Choose an example checklist
+        <select className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 text-slate-900" value={choice} onChange={e=>setChoice(Number(e.target.value))}>
+          {projectPlans.map(([label],i)=><option key={label} value={i}>{label}</option>)}
+        </select>
+      </label>
+      <ol aria-live="polite" className="list-decimal space-y-3 pl-6">{steps.map(step=><li key={step}>{step}</li>)}</ol>
+      <a className="btn-primary" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(notes)} download={name.toLowerCase().replace(/ /g,"-")+"-checklist.txt"}>Download checklist (.txt)</a>
+    </div>
+  </Section>;
+}
+
 export function Services() {
   return (<>
     <PageHero eyebrow="Our Services" title="Five departments," accent="one connected team." text="Compare our services and go straight to the department you need. Book & Author Services is our flagship." image={IMG.office}>
       <Link to="/start-a-project" className="btn-primary">Start a Project</Link>
     </PageHero>
     <Section><ServiceCards /></Section>
+    <ProjectHandover/>
     <Section className="bg-slate-50"><div className="capability-layout">
       <Heading eyebrow="Finding your team" pre="Start with" accent="your audience."/>
       <div><p className="max-w-xl text-lg">An author preparing for publication needs a different team from a business redesigning its booking system. Explore the services that fit your brief.</p>
@@ -53,6 +75,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
   return <>
     <PageHero eyebrow={service.title} title={guide.headline} accent={book ? "Reach your readers." : undefined} text={guide.brief} image={service.image}>
       <Link className="btn-primary" to={inquiry}>Start a Project <ArrowRight size={16}/></Link>
+      {service.slug === "website-development" && <Link className="btn-ghost" to="/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website">Compare an app and a booking website</Link>}
       {service.slug === "crm-automation" && <Link className="btn-ghost" to="/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel">Troubleshoot duplicate texts</Link>}
       {book && <Link className="btn-ghost" to={trailerPath}>AI book trailers</Link>}
       {book && <Link className="btn-ghost" to="/book-author-services/book-marketing">Explore book marketing</Link>}
