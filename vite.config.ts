@@ -92,8 +92,26 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           throw new Error("Set PUBLIC_SITE_ORIGIN to the public HTTP(S) origin, such as https://your-domain.com.");
         }
         const projectPaths = await publishedProjectPaths(env, site);
+        // Public topic labels only. Never embed client copy, media paths or signed links.
+        const samples = new Map<string, [string, string, string]>([
+          ["/work/p-8811cba9-b78c-4a4d-8b43-b997f1de548b", [
+            "Vertical book trailer for a memoir",
+            "Explore a Klexford book trailer brief. Watch for the transition from a scene to the cover and check whether the title is easy to read on a phone.",
+            "/book-author-services/ai-book-trailers"
+          ]],
+          ["/work/p-211dec2d-d640-4601-a27f-50915573408b", [
+            "Book marketing on Goodreads Listopia",
+            "Explore a Klexford book marketing project focused on Goodreads lists. Consider the intended reader and how the book fits the theme of a list.",
+            "/book-author-services/book-marketing"
+          ]]
+        ]);
+        const bookSamples = projectPaths.filter(path => samples.has(path));
+        const trailerSamples = bookSamples.filter(path => samples.get(path)?.[2] === "/book-author-services/ai-book-trailers");
         const groups: Record<string, string[]> = {
           "/": ["/about", "/who-we-help", "/work", "/experts", "/tools", "/privacy", "/terms"],
+          [founderPath]: trailerSamples,
+          "/book-author-services/ai-book-trailers": trailerSamples,
+          "/book-author-services/book-marketing": bookSamples,
           "/experts": ["/become-an-expert"],
           "/tools": ["/tools/visibility-check", ...checklistIds.map(id => "/tools/" + id)],
           "/who-we-help": audiences.map(a => a.route),
@@ -104,7 +122,7 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           for (const path of Object.keys(brandPages)) {
             const fileName = "brand-" + (path.slice(1).split("/").join("-") || "home") + ".html";
             const links = (groups[path] || []).map((route, index) => {
-              const label = brandPages[route]?.[0].split(" | ")[0] ||
+              const label = samples.get(route)?.[0] || brandPages[route]?.[0].split(" | ")[0] ||
                 (/^\/work\/p-[a-f0-9-]{36}$/.test(route) ? "Portfolio project " + (index + 1) : route.slice(6).replace(/-/g, " "));
               return '<li><a href="' + route + '">' + label.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</a></li>';
             });
@@ -128,15 +146,16 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
             if (!slug) continue;
             const name = /^p-[a-f0-9-]{36}$/.test(slug) ? "Portfolio project"
               : slug.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Seo|Crm)\b/g, c => c.toUpperCase());
-            const topic = projectTopics[slug];
-            const title = topic ? topic[0] + " | Klexford concept" : name + " | Klexford Work";
-            const description = topic ? "Illustrative brief. " + topic[1] : "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
+            const sample = samples.get(path);
+            const topic = sample || projectTopics[slug];
+            const title = sample ? sample[0] + " | Klexford portfolio" : topic ? topic[0] + " | Klexford concept" : name + " | Klexford Work";
+            const description = sample ? sample[1] : topic ? "Illustrative brief. " + topic[1] : "Explore " + name + " in Klexford’s portfolio, including the project goals, scope and handover.";
             const source = String(entry.source)
               .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
               .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
               .replace("</head>", '<link rel="canonical" href="'+site.origin+path+'"></head>')
               .replace('<div id="root"></div>', topic
-                ? '<div id="root"><main><a href="/work">Klexford portfolio</a><p>Concept project</p><h1>'+topic[0]+'</h1><p>'+description+'</p><a href="'+topic[2]+'">Explore '+brandPages[topic[2]][0].split(" | ")[0].replace(/&/g,"&amp;")+'</a></main></div>'
+                ? '<div id="root"><main><a href="/work">Klexford portfolio</a><p>'+(sample ? 'Portfolio project' : 'Concept project')+'</p><h1>'+topic[0]+'</h1><p>'+description+'</p><a href="'+topic[2]+'">Explore '+brandPages[topic[2]][0].split(" | ")[0].replace(/&/g,"&amp;")+'</a></main></div>'
                 : '<div id="root"></div>');
             this.emitFile({type:"asset", fileName:"project-"+slug+".html", source});
           }
@@ -152,6 +171,13 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
         const guide = ["# Klexford", "", "> Klexford is a publishing and digital services agency founded by Ayodele Ezekiel in 2025.", "", "## Company, services and resources", ""];
         for (const path of paths) {
           if (brandPages[path]) guide.push("- [" + brandPages[path][0].split(" | ")[0] + "](" + new URL(path, site).href + "): " + brandPages[path][1]);
+        }
+        if (bookSamples.length) {
+          guide.push("", "## Book marketing portfolio", "");
+          for (const path of bookSamples) {
+            const sample = samples.get(path);
+            if (sample) guide.push("- [" + sample[0] + "](" + new URL(path, site).href + "): " + sample[1]);
+          }
         }
         guide.push("", "## External profiles", "", "- [Klexford on Clutch](https://clutch.co/profile/klexford)", "- [Klexford on The Manifest](https://themanifest.com/company/klexford)");
         this.emitFile({type:"asset", fileName:"llms.txt", source:guide.join("\n") + "\n"});
