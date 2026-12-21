@@ -25,8 +25,9 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
     question: "Can marketing begin before the final manuscript is ready?", answer: "Reader research, positioning and launch planning can begin early. Finalise the cover, description and retailer links before the public campaign starts."
   },
   "website-development": {
-    headline: "A website built around your next business goal.", brief: "Give visitors a clear path to buy a book, request a quote, make a booking or place an order.",
+    headline: "Website design and mobile app consulting.", brief: "Klexford designs author and business websites and helps teams decide when a mobile app is worth building. Start with one task customers need to complete.",
     scope: [
+      ["Mobile app consulting", "Compare a mobile website, a booking tool and an app against the same task. A homeowner who books once a year may prefer a link. A field technician who records jobs offline every day may need an app. Map the screens, integrations, maintenance costs and a small pilot before committing to a build."],
       ["Author and business sites", "Map the pages around readers or customers, then integrate the approved copy, imagery and contact forms."],
       ["E-commerce", "Plan the catalogue, product details, checkout and order confirmations. Agree on the payment provider, shipping needs and test orders."],
       ["Landing pages and sales funnels", "Pair one offer with a focused page and follow-up journey. Test mobile layouts, form delivery and the handoff to your team."]
