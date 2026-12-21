@@ -251,6 +251,13 @@ export function graph(origin:string, path:string) {
   const projectService = {"@type":"Service","@id":origin+"/services#project-management",name:"Digital project management",url:origin+"/services#project-management",provider:{"@id":org}};
   serviceCatalog.push({"@type":"Offer",itemOffered:projectService});
   const site = origin + "/#website";
+  const subject = article && serviceCatalog.find(offer => offer.itemOffered.url === origin + article.to);
+  const parents = path.startsWith("/resources/") ? ["/resources"]
+    : path.startsWith("/who-we-help/") ? ["/who-we-help"]
+    : path.startsWith("/book-author-services/") ? ["/services", "/book-author-services"]
+    : service ? ["/services"] : [];
+  const trail = ["/", ...parents, path];
+  const breadcrumb = origin + path + "#breadcrumb";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":site,url:origin+"/",name:"Klexford",publisher:{"@id":org}},
     {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford","https://themanifest.com/company/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
@@ -264,8 +271,12 @@ export function graph(origin:string, path:string) {
     ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,
       serviceType:path === trailerPath ? "AI book trailer production" : department ? department.scope.map(([name]) => name) : "Book marketing",
       provider:{"@id":org}}] : []),
-    ...(article ? [{"@type":"Article","@id":origin+path+"#article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
-    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,isPartOf:{"@id":site},...(service || article ? {mainEntity:{"@id":origin+path+(article?"#article":"#service")}} : {}),name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
+    ...(path !== "/" ? [{"@type":"BreadcrumbList","@id":breadcrumb,
+      itemListElement:trail.map((route,index)=>({"@type":"ListItem",position:index+1,
+        name:route === "/" ? "Klexford" : pages[route][0].split(" | ")[0],item:origin+route}))}] : []),
+    ...(article ? [{"@type":"Article",
+      ...(subject ? {about:subject.itemOffered} : article.to === founderPath ? {about:{"@id":person}} : {}),"@id":origin+path+"#article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
+    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,isPartOf:{"@id":site},...(path !== "/" ? {breadcrumb:{"@id":breadcrumb}} : {}),...(service || article ? {mainEntity:{"@id":origin+path+(article?"#article":"#service")}} : {}),name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
   ]};
 }
 
