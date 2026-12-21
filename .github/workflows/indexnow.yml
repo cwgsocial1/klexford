@@ -1,0 +1,38 @@
+name: Notify IndexNow
+on:
+  status:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check configuration
+        id: config
+        run: |
+          if test -f scripts/indexnow.py && test -f public/fed9e9eed953cc8f57ecfb1da8511ceb.txt; then echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/cache/restore@v4
+        if: steps.config.outputs.ready == 'yes'
+        with:
+          path: .indexnow.json
+          key: indexnow-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-live-v1-
+      - name: Compare live public pages
+        if: steps.config.outputs.ready == 'yes'
+        id: submit
+        run: python3 scripts/indexnow.py
+      - uses: actions/cache/save@v4
+        if: steps.submit.outputs.changed == 'yes'
+        with:
+          path: .indexnow.json
+          key: indexnow-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
