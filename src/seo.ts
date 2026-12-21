@@ -16,13 +16,19 @@ export const trailerSteps = [
   ["Decide where the trailer will run", "A vertical teaser for a phone and a widescreen video for a launch event need different framing. Confirm the runtime, formats, captions, music and voice permissions, revision rounds and intended advertising use in the project brief."],
   ["Example storyboard for a fictional mystery", "0–5 seconds. A hotel clerk slides a key across the counter. 5–13 seconds. The guest opens a door to a room filled with her own luggage. 13–23 seconds. A handwritten tag says she checked out yesterday. 23–30 seconds. Show the cover and invite viewers to read chapter one."]
 ] as const;
+export const projectIntro = "Klexford coordinates projects that span design, marketing and automation. Agree on one owner for each deliverable, who can approve it and what has to work before launch.";
+export const projectPlans = [
+  ["Book launch", "Author approves the cover and excerpt", "Designer prepares the trailer and sample page", "Campaign lead tests the sample link on a phone and checks that the right chapter arrives"],
+  ["Booking website", "Business owner confirms hours and service areas", "Web designer connects the form to the calendar", "Booking lead reschedules a test appointment and checks that the old reminder stops"],
+  ["CRM migration", "Operations lead approves the field map", "CRM specialist imports a small set of test records", "Account owner checks record counts, assignments and opt-out settings before the full import"]
+] as const;
 export const founderServices = [
   ["/book-author-services/book-marketing","Book marketing","Plan a launch around one reader action and measure the response."],
   [trailerPath,"AI video production and creative strategy","Choose the hook, storyboard the scene and plan short edits for social media."],
   ["/growth-studio","Digital advertising and social media marketing","Compare campaign creative and decide which audience to reach next."],
   ["/crm-automation","CRM automation","Connect inquiries to a booking calendar and prevent duplicate follow-ups."],
   ["/website-development","Website design and mobile app consulting","Compare the costs and benefits of a booking site and an app."],
-  ["/start-a-project","Project management","Define responsibilities, approval dates and the files needed at handover."]
+  ["/services#project-management","Project management","Define responsibilities, approval dates and the files needed at handover."]
 ] as const;
 export const founderPath = "/ayodele-ezekiel";
 export const bioText = "Ayodele Ezekiel is the founder and CEO of Klexford, an agency with offices in Albuquerque, New Mexico, and Lagos, Nigeria. As a book marketing consultant and creative strategist, he helps authors plan launches and turn scenes from their books into short AI video trailers.";
@@ -109,8 +115,8 @@ export const pages: Record<string, [string,string]> = {
     "Book marketing first, plus everything an author needs to prepare, design and publish."
   ],
   "/website-development": [
-    "Website Design & Development | Klexford",
-    "Author and business websites built to explain clearly and convert visitors."
+    "Website Design & Mobile App Consulting | Klexford",
+    "Klexford designs websites and advises businesses on mobile apps, booking tools, integrations and the cost of maintaining each option."
   ],
   "/crm-automation": [
     "GoHighLevel CRM Setup & Booking Automation | Klexford",
@@ -173,7 +179,7 @@ export const pages: Record<string, [string,string]> = {
     "Ask which channel the customer prefers and record their choice."
   ],
   "/services": [
-    "Services | Klexford",
+    "Services & Digital Project Management | Klexford",
     "Explore publishing, website design, CRM automation, marketing and branding services for authors and businesses."
   ],
   "/who-we-help": [
@@ -242,6 +248,8 @@ export function graph(origin:string, path:string) {
     itemOffered: {"@type": "Service", "@id": origin + route + "#service",
       name: pages[route][0].split(" | ")[0], url: origin + route, provider: {"@id": org}}
   }));
+  const projectService = {"@type":"Service","@id":origin+"/services#project-management",name:"Digital project management",url:origin+"/services#project-management",provider:{"@id":org}};
+  serviceCatalog.push({"@type":"Offer",itemOffered:projectService});
   const site = origin + "/#website";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":site,url:origin+"/",name:"Klexford",publisher:{"@id":org}},
@@ -270,7 +278,7 @@ export function renderPage(html:string, origin:string, path:string) {
   const audienceKey = path.startsWith("/who-we-help/") ? path.slice("/who-we-help/".length) : "";
   const example = audienceExamples[audienceKey];
   const brief = audienceBriefs[audienceKey];
-  const body = example ? [
+  const body = path === "/services" ? '<h1>Klexford services</h1><p>'+description+'</p><section id="project-management"><h2>Digital project management</h2><p>'+escape(projectIntro)+'</p>'+projectPlans.map(([name,...steps])=>'<h3>'+escape(name)+'</h3><ol>'+steps.map(step=>'<li>'+escape(step)+'</li>').join("")+'</ol>').join("")+'</section><a href="/start-a-project">Discuss a project</a>' : example ? [
     "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
     "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",
     "<h2>Example project check</h2><p>"+escape(example[1])+"</p>",
