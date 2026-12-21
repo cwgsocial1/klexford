@@ -23,8 +23,8 @@ export const insights = [
     ],
     "path": "/resources/how-to-script-a-30-second-book-trailer",
     "group": "Books & Authors",
-    "to": "/book-author-services/book-marketing",
-    "action": "Explore book marketing",
+    "to": "/book-author-services/ai-book-trailers",
+    "action": "Explore AI book trailer production",
     "type": "Guide"
   },
   {
@@ -127,8 +127,8 @@ export const insights = [
     ],
     "path": "/resources/who-approves-the-face-in-an-ai-book-trailer",
     "group": "Books & Authors",
-    "to": "/book-author-services/book-marketing",
-    "action": "Explore book marketing",
+    "to": "/book-author-services/ai-book-trailers",
+    "action": "Explore AI book trailer production",
     "type": "Guide"
   },
 {
@@ -194,8 +194,8 @@ export const insights = [
     ]
   ],
   "group": "Books & Authors",
-  "to": "/book-author-services/book-marketing",
-  "action": "Explore book marketing",
+  "to": "/book-author-services/ai-book-trailers",
+  "action": "Explore AI book trailer production",
   "type": "Guide",
   "path": "/resources/how-to-compare-ai-book-trailer-production-quotes"
 },
