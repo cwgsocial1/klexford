@@ -1,5 +1,5 @@
 import { siteOrigin } from "../../config/public-supabase.json";
-import { insights } from "../insights";
+import { insights, discoverySources } from "../insights";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
@@ -208,6 +208,7 @@ export function Article() {
       {insights.some(a=>a.title===article.title) && <p>By <Link to="/about" className="underline">Klexford</Link></p>}
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <LaunchCalculator/>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
+      {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
       <nav aria-label="Further reading" className="mt-10 border-t pt-5">
         <h2>Further reading</h2>
