@@ -45,22 +45,23 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
     question: "What happens when a customer replies to a reminder?", answer: "We agree a stop condition for that sequence and the person responsible for the reply. Test records check the handoff before customer contacts enter the workflow."
   },
   "growth-studio": {
-    headline: "Digital marketing with a clear plan.", brief: "Choose channels around your audience and budget, then review traffic, inquiries and engagement against the campaign goal.",
+    headline: "Digital advertising and social media marketing.", brief: "Klexford helps authors and small businesses plan social content, run paid campaigns and track what happens after a click, from a chapter request to a booked estimate.",
     scope: [
       ["Search and visibility", "Review priority pages, search intent and local information. Agree on content changes and a way to measure qualified visits."],
-      ["Paid campaigns", "Plan the channel, budget cap, creative variations and conversion event before launching and reviewing spend."],
-      ["Social media", "Define the content calendar, production responsibilities, publishing cadence and approval process."],
+      ["Digital advertising", "For a cleaning company, test two ads with the same offer, service area and budget cap. Track which ad leads to an estimate request and how many requests become booked jobs."],
+      ["Social media marketing", "For a book launch, turn one scene into a teaser, a still image and a short excerpt. Give each post its own tracking link to the same sample chapter."],
       ["Email and SMS", "Segment opted-in audiences, write the campaign sequence and test preference changes, replies and reporting."]
     ], agreement: "Agree on the reporting period, channels and approval owner. Campaign fees are distinct from ad spend, software subscriptions and messaging charges.",
     examples: ["Growth Studio", "Book Marketing"], related: ["book-author-services", "branding-creative"],
-    question: "How will we judge a campaign’s performance?", answer: "Choose a goal such as qualified inquiries or engaged readers, establish a baseline and specify the data source. Reports distinguish measured results from estimates."
+    question: "How will we judge a campaign’s performance?", answer: "Compare the cost of the action you want. For example, $120 spent on six booked estimates costs $20 per booking. A second ad that spends $90 for three bookings costs $30 per booking. Check cancellations and job value before moving the budget."
   },
   "branding-creative": {
-    headline: "A clear identity people recognise.", brief: "Carry your visual identity across the places your audience encounters it, from the first book cover to the next campaign.",
+    headline: "Creative strategy, brand design and video production.", brief: "Klexford develops visual identities, campaign graphics and short promotional videos for authors and businesses. Start with the audience, the idea they should remember and the action they can take.",
     scope: [
+      ["Creative strategy", "For a memoir launch, choose one object that carries the story. Try it on the cover, in a short video and on the sample page. Ask a new reader what connects the three before approving the campaign."],
       ["Brand identity", "Agree on the audience and design direction, then develop the logo, colour palette, typography and practical usage guidance."],
       ["Campaign graphics and social content", "Choose the channels and dimensions, design a small set of approved layouts and prepare reusable assets."],
-      ["Promotional video", "Define the message, length, footage source, edit rounds and delivery formats before production."]
+      ["AI video production", "Agree on the script, which shots use generated imagery and which require original assets. Review a sample frame before production and check captions, framing and the final invitation on a phone."]
     ], agreement: "The scope records creative directions, revision rounds, file formats, source files and usage rights. Third-party assets and licences are agreed before purchase.",
     examples: ["Branding", "Book Design"], related: ["book-author-services", "website-development"],
     question: "Which files will I receive?", answer: "We agree on a delivery list before design begins. Depending on the brief, it can include vector logos, print-ready files, web exports, source files and templates."
