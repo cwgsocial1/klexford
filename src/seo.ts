@@ -117,12 +117,12 @@ export const pages: Record<string, [string,string]> = {
     "Klexford sets up GoHighLevel pipelines, lead follow-up and appointment reminders for small businesses and investigates duplicate texts."
   ],
   "/growth-studio": [
-    "The Growth Studio | Klexford",
-    "Reach the right people and measure what works across every channel."
+    "Digital Advertising & Social Media Marketing | Klexford",
+    "Klexford plans paid ads and social media campaigns for authors and small businesses, tracking chapter requests, inquiries and bookings."
   ],
   "/branding-creative": [
-    "Branding & Creative Content | Klexford",
-    "Identity and content that make your work recognisable and memorable."
+    "Creative Strategy, Branding & AI Video Production | Klexford",
+    "Klexford creates brand identities, campaign graphics and promotional videos for authors and businesses, from the first concept to final files."
   ],
   "/who-we-help/authors-publishers": [
     "Book marketing and launch planning for authors | Klexford",
