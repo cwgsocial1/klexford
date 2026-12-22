@@ -166,12 +166,13 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           "/start-a-project", "/privacy", "/terms",
           ...services.map(s => s.route), ...audiences.map(a => a.route),
           ...projectPaths, ...resources.map(r => resourcePath(r.title)),
-          ...checklistIds.map(id => "/tools/" + id)
+          "/book-campaign-report.html", ...checklistIds.map(id => "/tools/" + id)
         ];
         const guide = ["# Klexford", "", "> Klexford is a publishing and digital services agency founded by Ayodele Ezekiel in 2025.", "", "## Company, services and resources", ""];
         for (const path of paths) {
           if (brandPages[path]) guide.push("- [" + brandPages[path][0].split(" | ")[0] + "](" + new URL(path, site).href + "): " + brandPages[path][1]);
         }
+        guide.push("- [Book marketing case study worksheet](" + site.origin + "/book-campaign-report.html): Compare daily rates and document author campaign results.");
         if (bookSamples.length) {
           guide.push("", "## Book marketing portfolio", "");
           for (const path of bookSamples) {

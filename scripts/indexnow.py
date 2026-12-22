@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 SITE = "https://klexford.com"
 KEY = "fed9e9eed953cc8f57ecfb1da8511ceb"
 STATE = Path(".indexnow.json")
-PUBLIC = re.compile(r"https://klexford\.com/(?:about|ayodele-ezekiel|services|book-author-services(?:/book-marketing|/ai-book-trailers)?|website-development|crm-automation|growth-studio|branding-creative|experts|become-an-expert|start-a-project|privacy|terms|(?:who-we-help|work|tools|resources)(?:/[a-z0-9-]+)?)?")
+PUBLIC = re.compile(r"https://klexford\.com/(?:book-campaign-report\.html|about|ayodele-ezekiel|services|book-author-services(?:/book-marketing|/ai-book-trailers)?|website-development|crm-automation|growth-studio|branding-creative|experts|become-an-expert|start-a-project|privacy|terms|(?:who-we-help|work|tools|resources)(?:/[a-z0-9-]+)?)?")
 
 
 def get(url):

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book marketing case study worksheet | Klexford</title>
+<meta name="description" content="Compare book sales or sample activity over two periods, check the source and prepare a printable author campaign report. No signup required.">
+<link rel="canonical" href="https://klexford.com/book-campaign-report.html">
+<style>
+*{box-sizing:border-box}body{background:#edf3f5;color:#10283b;font:16px/1.5 system-ui,sans-serif;margin:0}main{max-width:870px;margin:3vw auto;padding:clamp(18px,4vw,48px);background:white;border-top:7px solid #00736a}header,footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}header{font-weight:700;letter-spacing:.08em;font-size:13px}a{color:#00675f}h1{font: bold clamp(30px,5vw,44px)/1.1 Georgia;margin:26px 0 14px}h2{font-size:18px;margin:24px 0 10px}p{margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:600;font-size:14px;min-width:0}input,select{display:block;width:100%;min-width:0;border:1px solid #90a7b2;border-radius:6px;padding:10px;font:16px system-ui;background:white;color:#132e43;margin-top:4px}section{background:#f0f7f6;padding:14px;margin:15px 0}output{display:block;background:#10283b;color:white;padding:18px;margin:16px 0;font-size:17px}button{background:#00675f;color:white;padding:12px 18px;border:0;border-radius:6px;cursor:pointer;font-weight:bold}footer,small{font-size:13px}footer{border-top:1px solid #c4d5da;margin-top:22px;padding-top:14px}#printout{display:none}
+@media(max-width:590px){.grid{grid-template-columns:1fr}}
+@media print{body,main{margin:0;padding:0;background:white;font-size:11pt}form,.screen,button{display:none}#printout{display:block;white-space:pre-wrap;overflow-wrap:anywhere}output{background:white;color:black;border:1px solid black}h1{font-size:24pt}footer{display:block}}
+</style></head><body><main>
+<header><a href="https://klexford.com/">KLEXFORD</a><span>AUTHOR RESOURCES / CAMPAIGN REPORT</span></header>
+<h1>What changed during your book campaign?</h1>
+<p class="screen">Compare the same measure before and during a promotion. Use the same book, edition, market, time zone and reporting source. This worksheet processes entries in your browser. Print or save a PDF before closing.</p>
+<form autocomplete="off">
+<h2>01 &nbsp; What did you test?</h2>
+<div class="grid"><label>Book or anonymized project<input id="book" placeholder="Working title"></label><label>Campaign action<input id="action" placeholder="Example: Newsletter excerpt"></label>
+<label>Measure<select id="metric"><option>Paid copies sold</option><option>Pages read</option><option>Visits with a sample open</option><option>Retailer link clicks</option></select></label>
+<label>Source report and market<input id="source" placeholder="Report name, edition and market"></label></div>
+<h2>02 &nbsp; Compare two periods</h2>
+<small>Dates include both endpoints. Enter zero only when the report shows zero. Leave unknown counts blank.</small>
+<div class="grid">
+<section><strong>Before promotion</strong><label>Start<input type="date" id="s0"></label><label>End<input type="date" id="e0"></label><label>Reported count<input id="n0" type="number" min="0" step="1"></label></section><section><strong>During promotion</strong><label>Start<input type="date" id="s1"></label><label>End<input type="date" id="e1"></label><label>Reported count<input id="n1" type="number" min="0" step="1"></label></section>
+</div>
+<h2>03 &nbsp; Check the evidence</h2>
+<div class="grid"><label>Other changes during this period<input id="other" placeholder="Price, ads, events or none known"></label><label>Supporting record, kept privately<input id="record" placeholder="Export filename or dated screenshot"></label>
+<label>Source check<select id="checked"><option>Pending</option><option>Both counts verified against reports</option></select></label>
+<label>Permission to publish<select id="consent"><option>Pending or withheld</option><option>Approved exact anonymized text</option><option>Approved exact named text</option></select></label></div></form>
+<div id="printout"></div><output id="summary" aria-live="polite"></output>
+<p id="status"></p><p><small>Daily rate = reported count ÷ calendar days. Compare rates before rounding. A change during a campaign cannot establish its cause. Clicks and sample opens do not confirm purchases. Pages read do not identify unique readers.</small></p>
+<p class="screen"><button id="print">Print or save private report</button></p>
+<footer><a href="https://klexford.com/resources/how-to-measure-a-book-launch-campaign">Book launch measurement guide</a><span>Klexford · Founded by <a href="https://klexford.com/ayodele-ezekiel">Ayodele Ezekiel</a></span></footer>
+</main><script>
+const el=id=>document.getElementById(id);
+function compare(periods,measure){
+ const [[a,b,x],[c,d,y]]=periods;
+ if(![a,b,c,d].every(Number.isFinite)||[x,y].some(v=>v===''))return 'Enter all dates and counts to see the comparison.';
+ if(a>b||c>d||b>=c)return 'Check the dates. The first period must finish before the second begins.';
+ if(![x,y].every(v=>Number.isSafeInteger(+v)&&+v>=0))return 'Use nonnegative whole counts.';
+ const days=(s,e)=>1+(e-s)/86400000;
+ const m=days(a,b),n=days(c,d),p=x/m,q=y/n;
+ const rate=v=>v>0&&v<0.005?'<0.005':v.toFixed(2);
+ const change=p===0?'No percentage change is defined from zero.':'Daily rate change: '+((q/p-1)*100).toFixed(1)+'%.';
+ return measure+' — before: '+x+' over '+m+' days ('+rate(p)+'/day). During: '+y+' over '+n+' days ('+rate(q)+'/day). '+change;
+}
+function update(){
+ const result=compare([0,1].map(i=>[el('s'+i).valueAsNumber,el('e'+i).valueAsNumber,el('n'+i).value]),el('metric').value);
+ el('summary').textContent=result;
+ const gaps=['book','action','source','other','record'].filter(k=>!el(k).value.trim()).map(k=>el(k).parentElement.firstChild.textContent);
+ if(!result.includes(' — before:'))gaps.push('Valid comparison');
+ if(!el('checked').selectedIndex)gaps.push('Source verification');
+ if(!el('consent').selectedIndex)gaps.push('Publication permission');
+ el('status').textContent=gaps.length?'Private draft. Still needed: '+gaps.join(', ')+'.':'Private record. Share only the exact text the client approved. Keep the supporting record private.';
+ el('printout').textContent='PRIVATE WORKING COPY\n'+[...document.querySelectorAll('label')].map(l=>(l.closest('section')?.firstChild.textContent||'')+' '+l.firstChild.textContent+': '+(l.lastChild.value||'Unknown')).join('\n');
+}
+document.querySelector('form').oninput=update;
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+el('print').onclick=()=>{update();window.print()};
+update();
+</script></body></html>
