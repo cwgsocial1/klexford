@@ -1,3 +1,4 @@
+import { ProjectVideo } from "../components/ProjectVideo";
 import TestimonialCard from "../components/TestimonialCard";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, Search } from "lucide-react";
@@ -102,10 +103,16 @@ function SelectedWork() {
       {loading && <p role="status">Loading projects…</p>}
       {error && <p role="status">Projects couldn’t be loaded. <button className="underline" onClick={retry}>Try again</button></p>}
       {!loading && !error && rows.length === 0 && <p>No projects are published yet.</p>}
-      <div className="hs-work" id="project-reel" ref={track} onScroll={updateEdges}>{rows.map(w => <Link to={portfolioUrl(w)} key={w.id}>
-        <div className="hs-work-image">{w.image ? <Img src={w.image} loading="lazy" alt="" /> : <div className="media-fallback" aria-hidden="true"/>}<span><ArrowUpRight size={19}/></span></div>
-        <p className="hs-meta">{[w.category, w.legacy_slug ? "Illustrative project" : "Portfolio"].filter(Boolean).join(" · ")}</p><h3 className="break-words">{w.title}</h3><p className="line-clamp-3 break-words">{w.summary}</p>
-      </Link>)}</div>
+      <div className="hs-work" id="project-reel" ref={track} onScroll={updateEdges}>{rows.map(w => {
+        const hasVideo = Boolean(w.video_path || w.drive_url);
+        return <article key={w.id}>
+          {hasVideo && <ProjectVideo item={w}/>}
+          <Link className="block" to={portfolioUrl(w)}>
+            {!hasVideo && <div className="hs-work-image">{w.image ? <Img src={w.image} loading="lazy" alt="" /> : <div className="media-fallback" aria-hidden="true"/>}<span><ArrowUpRight size={19}/></span></div>}
+            <p className="hs-meta">{[w.category, w.legacy_slug ? "Illustrative project" : "Portfolio"].filter(Boolean).join(" · ")}</p><h3 className="break-words">{w.title}</h3><p className="line-clamp-3 break-words">{w.summary}</p>
+          </Link>
+        </article>;
+      })}</div>
     </section>
   );
 }

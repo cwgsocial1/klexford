@@ -53,13 +53,14 @@
 .hs-audiences p { margin-top:8px; }
 /* Native scrolling keeps the portfolio browsable with a trackpad, touch or Tab. */
 .hs-work { --reel-gap:24px; position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - var(--reel-gap) * 2) / 3); gap:var(--reel-gap); overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:#b8b8bc transparent; padding-bottom:12px; }
-.hs-work>a { min-width:0; scroll-snap-align:start; }
-.hs-work>a:focus-visible { outline-offset:-3px; border-radius:18px; }
+.hs-work>article { min-width:0; scroll-snap-align:start; }
+.hs-work>article>a:focus-visible { outline-offset:-3px; border-radius:18px; }
 .hs-work-nav,.hs-reel-controls { display:flex; align-items:center; gap:16px; }
 .hs-reel-controls { gap:5px; }
 .hs-reel-controls button { display:grid; place-items:center; border:1px solid var(--hs-rule); border-radius:50%; background:#fff; width:40px; height:40px; }
 .hs-reel-controls button:hover:enabled,.hs-reel-controls button:focus-visible { border-color:var(--hs-ink); }
 .hs-reel-controls button:disabled { color:#999; background:#f5f5f5; }
+.hs-work>article>:is(button,video) { aspect-ratio:1.45; border-radius:18px; }
 .hs-work-image { position:relative; overflow:hidden; border-radius:18px; }
 .hs-work-image :is(img,.media-fallback),.hs-team>:is(img,.media-fallback) { width:100%; object-fit:cover; aspect-ratio:1.45; }
 .hs-work-image span { position:absolute; bottom:14px; right:14px; border-radius:50%; background:white; padding:10px; }
@@ -122,7 +123,7 @@
   .hs-team .hs-actions { gap:16px; }
   .hs-work { --reel-gap:14px; grid-auto-columns:87%; }
   .hs-work-nav { justify-content:space-between; width:100%; }
-  .hs-work-image :is(img,.media-fallback) { aspect-ratio:1.75; }
+  .hs-work>article>:is(button,video),.hs-work-image :is(img,.media-fallback) { aspect-ratio:1.75; }
   .hs-reading-list>a { grid-template-columns:54px 1fr 16px; gap:14px; }
   .hs-reading-list :is(img,.media-fallback) { width:54px; height:56px; }
 }
