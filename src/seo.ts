@@ -1,3 +1,4 @@
+import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { departmentGuides } from "./departmentGuides";
 import { insights, discoverySources } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
@@ -211,8 +212,8 @@ export const pages: Record<string, [string,string]> = {
     "Request a review of how easily potential readers and customers can find you online."
   ],
   "/tools/book-launch-checklist": [
-    "Book Launch Checklist | Klexford",
-    "Review your manuscript, launch assets and publishing platform before release."
+    "Free Book Launch Checklist and Four-Week Plan | Klexford",
+    launchDescription
   ],
   "/tools/website-inquiry-checklist": [
     "Website Inquiry Checklist | Klexford",
@@ -289,7 +290,13 @@ export function renderPage(html:string, origin:string, path:string) {
   const audienceKey = path.startsWith("/who-we-help/") ? path.slice("/who-we-help/".length) : "";
   const example = audienceExamples[audienceKey];
   const brief = audienceBriefs[audienceKey];
-  const body = path === "/services" ? '<h1>Klexford services</h1><p>'+description+'</p><section id="project-management"><h2>Digital project management</h2><p>'+escape(projectIntro)+'</p>'+projectPlans.map(([name,...steps])=>'<h3>'+escape(name)+'</h3><ol>'+steps.map(step=>'<li>'+escape(step)+'</li>').join("")+'</ol>').join("")+'</section><a href="/start-a-project">Discuss a project</a>' : example ? [
+  const body = path === "/tools/book-launch-checklist" ?
+    '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p><ol>'+
+    launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
+    '</ol><a href="/book-author-services/book-marketing">Explore book marketing</a><h2>A four-week book launch plan</h2>'+
+    launchTimeline.map(([when,step]) => '<h3>'+escape(when)+'</h3><p>'+escape(step)+'</p>').join("")+
+    '<nav aria-label="Book launch resources">'+launchResources.map(([href,label]) => '<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join("")+'</nav>'
+    : path === "/services" ? '<h1>Klexford services</h1><p>'+description+'</p><section id="project-management"><h2>Digital project management</h2><p>'+escape(projectIntro)+'</p>'+projectPlans.map(([name,...steps])=>'<h3>'+escape(name)+'</h3><ol>'+steps.map(step=>'<li>'+escape(step)+'</li>').join("")+'</ol>').join("")+'</section><a href="/start-a-project">Discuss a project</a>' : example ? [
     "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
     "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",
     "<h2>Example project check</h2><p>"+escape(example[1])+"</p>",
@@ -309,7 +316,7 @@ export function renderPage(html:string, origin:string, path:string) {
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
     : path === trailerPath ? [founderPath, "/resources/how-to-script-a-30-second-book-trailer", "/resources/how-to-compare-ai-book-trailer-production-quotes", "/resources/who-approves-the-face-in-an-ai-book-trailer", "/start-a-project"]
-    : path === "/book-author-services/book-marketing" ? [trailerPath, founderPath]
+    : path === "/book-author-services/book-marketing" ? ["/tools/book-launch-checklist", trailerPath, founderPath]
     : article ? [article.to]
     : path === founderPath ? ["/book-author-services/book-marketing", "/branding-creative", "/growth-studio", "/website-development", "/crm-automation"]
     : department ? [...(path === "/website-development" ? ["/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"] : []), ...(path === "/book-author-services" ? [trailerPath, "/resources/how-to-compare-ai-book-trailer-production-quotes"] : []), ...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]

@@ -1,3 +1,4 @@
+import { launchDescription, launchTasks, launchTimeline, launchResources } from "../launchChecklist";
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
 import { insights, discoverySources } from "../insights";
@@ -225,8 +226,8 @@ export function Article() {
 
 const checklists = {
   "book-launch-checklist": {
-    title: "Book Launch Checklist", description: "Use your release plan and book files to check what is ready and identify the next task.",
-    tasks: ["Write a reader description and one-paragraph pitch.", "Confirm the title, subtitle and author name across files and listings.", "Proofread the final book and review cover art at thumbnail size.", "Prepare a sample chapter and an accessible book landing page.", "Open every retailer and newsletter link on a phone.", "Assign owners and dates for launch emails and promotional posts."],
+    title: "Book Launch Checklist", description: launchDescription,
+    tasks: launchTasks,
     action: "Explore book marketing", to: "/book-author-services/book-marketing", icon: BookOpen
   },
   "website-inquiry-checklist": {
@@ -273,6 +274,13 @@ function ChecklistBody({ id }: { id: ChecklistId }) {
       <div className="library-task-list">{tool.tasks.map(task => <label key={task}><input type="checkbox" checked={completed.includes(task)} onChange={e => update(e.target.checked ? [...completed, task] : completed.filter(c => c !== task))}/><span>{task}</span></label>)}</div>
       {complete && <p className="library-success" role="status"><Check size={18}/> All checks complete.</p>}
       <div className="library-task-actions"><Link className="btn-primary" to={tool.to}>{tool.action}<ArrowRight size={16}/></Link><button disabled={!completed.length} className="library-back" onClick={() => update([])}>Reset checklist</button></div>
+      {id === "book-launch-checklist" && <section className="mt-12 space-y-6" aria-label="Book launch timeline">
+        <h2 className="text-2xl font-semibold">A four-week book launch plan</h2>
+        {launchTimeline.map(([when, step]) => <div key={when}><h3 className="font-semibold">{when}</h3><p>{step}</p></div>)}
+        <nav aria-label="Book launch resources" className="grid gap-3">
+          {launchResources.map(([href, label]) => <Link className="font-semibold underline" key={href} to={href}>{label}</Link>)}
+        </nav>
+      </section>}
     </Detail>
   </>;
 }
