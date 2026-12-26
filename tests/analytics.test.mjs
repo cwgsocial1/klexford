@@ -16,6 +16,9 @@ test("GA loads once, records navigation and sends only event metadata", () => {
   globalThis.document = { title: "Klexford", referrer: "https://example.com/private", createElement: () => ({}), head: { append: s => scripts.push(s) } };
   const id = "G-1234567890";
   track("email_click");
+  location.origin = "https://cleaning.klexford.com";
+  pageView(id, "/");
+  location.origin = "https://klexford.com";
   pageView("", "/");
   pageView(id, "/admin");
   assert.equal(window.dataLayer, undefined);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { disableAnalytics, pageView, preferenceKey, track } from "../lib/analytics";
 
-const id = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim() || "";
+const id = "G-TPWEF8LVH7";
 export const configured = /^G-[A-Z0-9]+$/.test(id) && location.origin === "https://klexford.com";
 
 function preference() {

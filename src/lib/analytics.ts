@@ -20,7 +20,7 @@ export function pageView(id: string, pathname: string) {
   if (!enabled) {
     enabled = true;
     tag("js", new Date());
-    tag("config", id, { send_page_view: false, allow_google_signals: false,
+    tag("config", id, { send_page_view: false, cookie_prefix: "klexford", allow_google_signals: false,
       allow_ad_personalization_signals: false, page_location: url, page_referrer: "" });
     const script = document.createElement("script");
     script.async = true;
@@ -45,7 +45,7 @@ export function track(event: "generate_lead" | "expert_application" | "phone_cli
 export function disableAnalytics(id: string) {
   enabled = false;
   Reflect.set(window, "ga-disable-" + id, true);
-  for (const cookie of ["_ga", "_ga_" + id.slice(2)]) {
+  for (const cookie of ["klexford_ga", "klexford_ga_" + id.slice(2)]) {
     document.cookie = cookie + "=; Max-Age=0; Path=/; Domain=klexford.com";
   }
 }
