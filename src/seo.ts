@@ -1,5 +1,5 @@
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
-import { departmentGuides } from "./departmentGuides";
+import { bookingExample, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
 export const launchIntro = "Klexford offers book launch planning and AI book trailer production together for independent authors and publishers. A launch can include a trailer, an author website, a sample chapter and a reader email sequence.";
@@ -121,7 +121,7 @@ export const pages: Record<string, [string,string]> = {
   ],
   "/crm-automation": [
     "GoHighLevel CRM Setup & Booking Automation | Klexford",
-    "Klexford sets up GoHighLevel pipelines, lead follow-up and appointment reminders for small businesses and investigates duplicate texts."
+    "Klexford sets up GoHighLevel CRM, lead follow-up and booking automation for small businesses in Lagos and Albuquerque. See how to test a booking workflow."
   ],
   "/growth-studio": [
     "Digital Advertising & Social Media Marketing | Klexford",
@@ -270,7 +270,8 @@ export function graph(origin:string, path:string) {
       parentOrganization:{"@type":"Organization",name:"CyberworldGroups",url:"https://cyberworldgroups.com/"}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",description:bioText,worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation","Social media marketing","Creative strategy","Website design","Mobile app consulting","Project management"]},
     ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,
-      serviceType:path === trailerPath ? "AI book trailer production" : department ? department.scope.map(([name]) => name) : "Book marketing",
+      ...(path === "/crm-automation" ? {areaServed:["Lagos, Nigeria", "Albuquerque, New Mexico"]} : {}),
+      serviceType:path === "/crm-automation" ? ["GoHighLevel CRM setup", "Lead follow-up", "Booking automation", "Workflow troubleshooting"] : path === trailerPath ? "AI book trailer production" : department ? department.scope.map(([name]) => name) : "Book marketing",
       provider:{"@id":org}}] : []),
     ...(path !== "/" ? [{"@type":"BreadcrumbList","@id":breadcrumb,
       itemListElement:trail.map((route,index)=>({"@type":"ListItem",position:index+1,
@@ -307,6 +308,10 @@ export function renderPage(html:string, origin:string, path:string) {
       '<p>'+escape(companyStory)+'</p><a href="/start-a-project">Plan my launch</a>'
     : path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("") : department ? [
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
+    path === "/crm-automation" ? '<p>Founded by <a href="'+founderPath+'">Ayodele Ezekiel</a>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>'+
+      '<h2>'+escape(bookingExample.title)+'</h2><p>'+escape(bookingExample.intro)+'</p><ol>'+
+      bookingExample.checks.map(([step,detail])=>'<li><strong>'+escape(step)+'</strong><p>'+escape(detail)+'</p></li>').join("")+
+      '</ol><p>'+escape(bookingExample.note)+'</p><a href="/tools/website-inquiry-checklist">Test your website inquiry form</a>' : "",
     department.scope.map(([name, detail]) => '<h2>'+escape(name)+'</h2><p>'+escape(detail)+'</p>').join(""),
     '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',

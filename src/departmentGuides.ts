@@ -36,7 +36,7 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
     question: "Can my website connect to the CRM I already use?", answer: "List the platform and the destination for each form in the inquiry. We check available integrations and agree how to test a complete submission before launch."
   },
   "crm-automation": {
-    headline: "GoHighLevel CRM setup and booking automation.", brief: "Klexford helps small businesses connect website inquiries, lead follow-up and appointment reminders in GoHighLevel. We can review an existing workflow or build a new one.",
+    headline: "GoHighLevel CRM setup and booking automation.", brief: "Klexford sets up GoHighLevel for small businesses in Lagos, Nigeria, and Albuquerque, New Mexico. We connect website forms to your sales pipeline, automate booking reminders and investigate duplicate messages.",
     scope: [
       ["Intake and pipeline setup", "For a cleaning company, a quote form might collect the service area, property size and preferred date. We map those fields to the contact record and assign the inquiry to a team member."],
       ["Booking and follow-up", "When the customer books, stop the invitation sequence and send one confirmation. If the customer reschedules, cancel the old reminders and use the new appointment time."],
@@ -69,3 +69,15 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
   },
 };
 
+
+export const bookingExample = {
+  title: "How to test a GoHighLevel booking workflow",
+  intro: "Suppose a Lagos salon offers consultations. A customer requests a slot online, books for Tuesday at 2 pm and later moves it to Thursday at 11 am. Use a test contact and check all times in West Africa Time (WAT).",
+  checks: [
+    ["Submit the form twice", "Use the same email and phone number. Look for one contact, one open inquiry and one invitation to book. Check who owns the inquiry."],
+    ["Book the Tuesday slot", "Check that the customer gets one confirmation for 2 pm WAT. Wait until the next invitation was due and verify that it never arrives."],
+    ["Move the appointment", "Check that the calendar shows Thursday at 11 am WAT. Review pending messages for any reminder that still mentions Tuesday."],
+    ["Cancel the Thursday slot", "Confirm the slot opens up and no reminder remains scheduled. Record the actual message count alongside the expected count."]
+  ],
+  note: "For a workflow review, share the trigger, expected outcome and what happened instead. Remove names, phone numbers and email addresses from screenshots."
+};

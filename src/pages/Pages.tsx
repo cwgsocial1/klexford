@@ -1,4 +1,4 @@
-import { bookGroups, departmentGuides } from "../departmentGuides";
+import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
 import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
@@ -80,7 +80,21 @@ export function ServiceDetail({ slug }: { slug: string }) {
       {book && <Link className="btn-ghost" to={trailerPath}>AI book trailers</Link>}
       {book && <Link className="btn-ghost" to="/book-author-services/book-marketing">Explore book marketing</Link>}
     </PageHero>
-    {service.slug === "crm-automation" && <Section><p className="max-w-3xl leading-7">Founded by <Link className="underline" to={founderPath}>Ayodele Ezekiel</Link>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria. For an automation review, describe one inquiry that went wrong and what you expected to happen. Leave out customer names and phone numbers.</p></Section>}
+    {service.slug === "crm-automation" && <Section>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <p>Founded by <Link className="underline" to={founderPath}>Ayodele Ezekiel</Link>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>
+        <h2 className="text-3xl font-semibold">{bookingExample.title}</h2>
+        <p className="leading-7">{bookingExample.intro}</p>
+        <ol className="grid gap-5 md:grid-cols-2">
+          {bookingExample.checks.map(([step, detail], i) => <li key={step} className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 className="text-xl font-semibold">{i+1}. {step}</h3>
+            <p className="mt-3 leading-7 text-slate-600">{detail}</p>
+          </li>)}
+        </ol>
+        <p>{bookingExample.note}</p>
+        <Link className="inline-block font-semibold underline" to="/tools/website-inquiry-checklist">Test your website inquiry form</Link>
+      </div>
+    </Section>}
     <Section><Heading eyebrow="Department services" pre="Choose the work" accent="your project needs."/>
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{guide.scope.map(([name, text]) =>
         <article key={name} className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-semibold">{name}</h3><p className="mt-3 text-slate-600">{text}</p></article>
