@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 
 export const portfolioVideoBucket = "portfolio-videos";
 export const mediaBucket = "portfolio-media";
+export const bookBucket = "testimonial-covers";
 export const videoBucket = "testimonial-videos";
 export { portfolioUrl } from "./publicPaths";
 export type Publication = "draft" | "published";
@@ -30,6 +31,9 @@ export interface ClientQuote {
   quote: string;
   video_path?: string | null;
   videoUrl?: string;
+  cover_path?: string | null;
+  coverUrl?: string;
+  drive_url?: string | null;
   status: Publication;
   updated_at: string;
 }
@@ -111,6 +115,12 @@ export function usePublishedQuotes() {
       if (error) throw error;
       if (!current) return;
       const next = (data || []).slice(0, size) as ClientQuote[];
+      const covers = next.flatMap(row => row.cover_path ? [row.cover_path] : []);
+      if (covers.length) {
+        const { data } = await contentClient().storage.from(bookBucket).createSignedUrls(covers, 3600);
+        const urls = new Map(data?.map(item => [item.path, item.signedUrl]));
+        for (const row of next) if (row.cover_path) row.coverUrl = urls.get(row.cover_path) || undefined;
+      }
       const paths = next.flatMap(row => row.video_path ? [row.video_path] : []);
       if (paths.length) {
         const { data: signed } = await contentClient().storage.from(videoBucket).createSignedUrls(paths, 3600);

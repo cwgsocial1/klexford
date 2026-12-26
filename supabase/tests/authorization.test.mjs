@@ -167,6 +167,39 @@ test('workspace database authorization', async t => {
     await rows('delete from portfolio_work where id=$1',[id]);
   });
 
+  await t.test('expert and admin testimonial media remain private until publication', async () => {
+    const id = uuid(997), book = alice + '/book.jpg', film = alice + '/clip.mp4';
+    const link = 'https://drive.google.com/file/d/abc123456789/preview';
+    const upload = 'insert into storage.objects(bucket_id,name) values ($1,$2)';
+    const media = 'select name from storage.objects where name in ($1,$2)';
+    await as('authenticated', alice);
+    await denied(upload,['testimonial-covers',bob+'/bad.jpg']);
+    await denied(upload,['testimonial-videos',alice+'/bad.exe']);
+    await rows(upload,['testimonial-covers',book]);
+    await rows(upload,['testimonial-videos',film]);
+    await rows("insert into testimonials(id,client_name,quote,video_path,cover_path) values ($1,'Author','',$2,$3)",[id,film,book]);
+    await denied("update testimonials set drive_url=$1 where id=$2",[link,id],'23514');
+    await denied("update testimonials set video_path=null,drive_url='https://example.org' where id=$1",[id],'23514');
+    await denied("update testimonials set status='published' where id=$1",[id]);
+    await as('authenticated',bob);
+    assert.equal(await count(media,[book,film]),0);
+    await as('anon');
+    assert.equal(await count(media,[book,film]),0);
+    await as('authenticated',admin);
+    await rows("update testimonials set status='published' where id=$1",[id]);
+    await as('anon');
+    assert.equal(await count(media,[book,film]),2);
+    await as('authenticated',admin);
+    await rows("update testimonials set video_path=null,drive_url=$1 where id=$2",[link,id]);
+    assert.equal(await count('delete from storage.objects where name=$1 returning id',[book]),0);
+    await as('anon');
+    assert.equal(await value('select drive_url from testimonials where id=$1',[id]),link);
+    assert.equal(await count(media,[book,film]),1);
+    await as('authenticated',admin);
+    await rows('delete from testimonials where id=$1',[id]);
+    assert.equal(await count('delete from storage.objects where name in ($1,$2) returning id',[book,film]),2);
+  });
+
   await t.test('imports the six original studies and lets admins edit, unpublish and replace their covers', async () => {
     await as('anon');
     const projects = await rows('select * from portfolio_work order by created_at desc');

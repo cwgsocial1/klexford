@@ -1,9 +1,11 @@
+import { DriveVideo } from "../components/DriveVideo";
+import { drivePreview } from "../lib/drive";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { audiences, services, workDisciplines } from "../data";
 import { field, Label } from "../components/ui";
-import { portfolioVideoBucket, videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
+import { bookBucket, portfolioVideoBucket, videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
 import { usePortal } from "./PortalContext";
 
 type Kind = "work" | "testimonials";
@@ -50,8 +52,11 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
   const [entryId] = useState(() => original?.id || crypto.randomUUID());
   const { table, noun } = catalog[kind];
   const isWork = kind === "work";
-  const bucket = isWork ? mediaBucket : videoBucket;
-  const originalPath = isWork ? original?.image_path : original?.video_path;
+  const bucket = isWork ? mediaBucket : bookBucket;
+  const clipBucket = isWork ? portfolioVideoBucket : videoBucket;
+  const [link, setLink] = useState(original?.drive_url || "");
+  const drive = drivePreview(link);
+  const originalPath = isWork ? original?.image_path : original?.cover_path;
   const wasPublished = original?.status === "published";
 
   useEffect(() => {
@@ -71,19 +76,19 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
 
   useEffect(() => {
     setClipPreview("");
-    if (!isWork || removeClip) return;
-    if (clip) {
+    if (removeClip || link.trim()) return;
+    if (clip && !drive) {
       const url = URL.createObjectURL(clip);
       setClipPreview(url);
       return () => URL.revokeObjectURL(url);
     }
     if (!original?.video_path) return;
     let active = true;
-    void contentClient().storage.from(portfolioVideoBucket).createSignedUrl(original.video_path, 3600)
+    void contentClient().storage.from(clipBucket).createSignedUrl(original.video_path, 3600)
       .then(({ data }) => { if (active && data) setClipPreview(data.signedUrl); })
       .catch(() => { if (active) setError("Unable to preview this video."); });
     return () => { active = false; };
-  }, [isWork, clip, removeClip, original?.video_path]);
+  }, [clipBucket, clip, removeClip, original?.video_path, link]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,7 +97,10 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
     const status: Publication = submitter?.value === "published" || (!submitter && wasPublished) ? "published" : "draft";
     const values = new FormData(event.currentTarget);
     const value = (name: string) => String(values.get(name) || "").trim();
-    if (isWork ? !value("title") || !value("summary") : !value("client_name") || (!value("quote") && !file && !(originalPath && !removeCover))) {
+    if (link.trim() && !drive) {
+      setError("Paste a Google Drive file sharing link, not a folder link."); return;
+    }
+    if (isWork ? !value("title") || !value("summary") : !value("client_name") || (!value("quote") && !clip && !drive && !(original?.video_path && !removeClip))) {
       setError(isWork ? "Enter a project title and description." : "Enter the client’s name and add a quote or a video."); return;
     }
     if ((status === "published" || wasPublished) && !publishAllowed) {
@@ -107,23 +115,23 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       const client = contentClient();
       const storage = client.storage.from(bucket);
       if (file) {
-        const ext = (isWork ? imageExtensions : videoExtensions)[file.type];
-        if (!ext || !file.size || file.size > (isWork ? 8 : 50) * 1024 * 1024) throw new Error(isWork ? "Choose a JPEG, PNG, WebP or AVIF image up to 8 MB." : "Choose an MP4 or WebM video up to 50 MB.");
+        const ext = imageExtensions[file.type];
+        if (!ext || !file.size || file.size > 8 * 1024 * 1024) throw new Error("Choose a JPEG, PNG, WebP or AVIF image up to 8 MB.");
         const path = (original?.author_id || owner) + "/" + crypto.randomUUID() + "." + ext;
         const upload = await storage.upload(path, file, { contentType: file.type, upsert: false });
         if (upload.error) throw upload.error;
         uploaded = path;
       }
-      const clips = client.storage.from(portfolioVideoBucket);
-      if (isWork && clip) {
+      const clips = client.storage.from(clipBucket);
+      if (clip && !drive) {
         const path = (original?.author_id || owner) + "/" + crypto.randomUUID() + "." + videoExtensions[clip.type];
         const { error } = await clips.upload(path, clip, { contentType: clip.type, upsert: false });
         if (error) throw new Error(error.message.toLowerCase().includes("bucket not found")
-          ? "Portfolio video storage is not configured yet. Ask the admin to apply the portfolio videos migration."
+          ? "Video storage is unavailable. Please contact the administrator."
           : error.message);
         uploadedClip = path;
       }
-      const clipPath = uploadedClip || (!removeClip && original?.video_path) || null;
+      const clipPath = drive ? null : uploadedClip || (!removeClip && original?.video_path) || null;
       const imagePath = uploaded || (!removeCover && originalPath) || null;
       const changes = isWork
         ? {
@@ -132,7 +140,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
           handover: value("handover"), service_path: value("service_path"), status,
           ...(uploadedClip || original?.video_path ? { video_path: clipPath } : {}), image_path: imagePath, cover_asset: !imagePath && !removeCover ? original?.cover_asset || null : null,
         }
-        : { client_name:value("client_name"), client_title:value("client_title"), quote:value("quote"), ...(uploaded || originalPath ? { video_path: imagePath } : {}), status };
+        : { client_name:value("client_name"), client_title:value("client_title"), quote:value("quote"), video_path: clipPath, cover_path: imagePath, drive_url: drive || null, status };
       const mutation = original
         ? client.from(table).update(changes).eq("id", original.id).eq("updated_at", original.updated_at)
         : client.from(table).insert({ id:entryId, ...changes });
@@ -151,7 +159,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       if (!result.data) throw new Error("This entry changed or your access expired. Reopen the entry to load the latest version.");
       uploaded = "";
       uploadedClip = "";
-      if (isWork && original?.video_path && original.video_path !== clipPath) {
+      if (original?.video_path && original.video_path !== clipPath) {
         await clips.remove([original.video_path]).catch(() => {});
       }
       if (originalPath && originalPath !== imagePath) {
@@ -160,7 +168,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       const message = status === "published" ? "Published on the website." : wasPublished ? "Unpublished and saved as a draft." : "Draft saved.";
       onSaved(message);
     } catch (err) {
-      if (uploadedClip) await contentClient().storage.from(portfolioVideoBucket).remove([uploadedClip]).catch(() => {});
+      if (uploadedClip) await contentClient().storage.from(clipBucket).remove([uploadedClip]).catch(() => {});
       if (uploaded) await contentClient().storage.from(bucket).remove([uploaded]).catch(() => {});
       setError(describeError(err));
     } finally {
@@ -169,7 +177,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
     }
   }
 
-  const image = preview || (!removeCover && (original?.image_path ? storedCover : original?.cover_asset));
+  const image = preview || (!removeCover && (originalPath ? storedCover : original?.cover_asset));
   return <section className="max-w-3xl">
     <button type="button" disabled={saving} onClick={onClose} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeft size={16}/> Back to {catalog[kind].heading.toLowerCase()}</button>
     <h1 className="mb-5 text-3xl font-bold">{original ? "Edit" : "Add"} {noun}</h1>
@@ -186,8 +194,13 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
             </select></label>
           </div>
           <label className="block"><Label>Project description</Label><textarea name="summary" required maxLength={6000} rows={6} defaultValue={original?.summary} className={field}/></label>
+        </> : <>
+          <label className="block"><Label>Client name</Label><input name="client_name" required maxLength={160} defaultValue={original?.client_name} className={field}/></label>
+          <label className="block"><Label>Role or company (optional)</Label><input name="client_title" maxLength={250} defaultValue={original?.client_title} className={field}/></label>
+          <label className="block"><Label>Written testimonial</Label><textarea name="quote" maxLength={3000} rows={5} defaultValue={original?.quote} className={field}/></label>
+        </>}
           <div className="space-y-3">
-            <label className="block"><Label>Cover image</Label>
+            <label className="block"><Label>{isWork ? "Cover image" : "Book cover (optional)"}</Label>
               <input ref={fileInput} type="file" accept={Object.keys(imageExtensions).join(",")} aria-describedby="cover-hint" className={field} onChange={e => {
                 const chosen = e.target.files?.[0];
                 if (!chosen) return;
@@ -198,13 +211,22 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
               }}/>
             </label>
             <p id="cover-hint" className="text-xs text-slate-500">JPEG, PNG, WebP or AVIF · Up to 8 MB</p>
-            {image && <img src={image} alt="Project cover preview" className="max-h-52 max-w-full rounded-lg object-contain"/>}
-            {(file || ((original?.image_path || original?.cover_asset) && !removeCover)) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
+            {image && <img src={image} alt="Cover preview" className="max-h-52 max-w-full rounded-lg object-contain"/>}
+            {(file || ((originalPath || original?.cover_asset) && !removeCover)) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
               setFile(null); setRemoveCover(true); if (fileInput.current) fileInput.current.value = "";
             }}>Remove cover</button>}
           </div>
           <div className="min-w-0 space-y-2">
-            <label className="block"><Label>Portfolio video (optional)</Label>
+            {!isWork && <>
+              <label className="block"><Label>Google Drive video link (optional)</Label>
+                <input type="url" className={field} value={link} placeholder="https://drive.google.com/file/d/…/view"
+                  onChange={e => { setLink(e.target.value); setError(""); if (e.target.value) { setClip(null); if (clipInput.current) clipInput.current.value = ""; } }}/>
+              </label>
+              <p className="text-sm text-slate-600">Set sharing to Anyone with the link → Viewer. A saved link replaces the uploaded video. You can also add a written quote.</p>
+              {link && <button type="button" className="text-sm underline" onClick={() => setLink("")}>Remove link</button>}
+              {drive && <DriveVideo link={drive} title="Testimonial preview"/>}
+            </>}
+            <label className="block"><Label>{isWork ? "Portfolio video (optional)" : "Upload testimonial video"}</Label>
               <input ref={clipInput} type="file" accept="video/mp4,video/webm" aria-describedby="clip-hint" className={field}
                 onChange={event => {
                   const next = event.target.files?.[0];
@@ -214,16 +236,17 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
                     setError("Choose a nonempty MP4 or WebM video up to 50 MB.");
                     return;
                   }
-                  setError(""); setClip(next); setRemoveClip(false);
+                  setError(""); setLink(""); setClip(next); setRemoveClip(false);
                 }}/>
             </label>
             <p id="clip-hint" className="text-xs text-slate-600">MP4 or WebM · Up to 50 MB. Choose a new file to replace the video when you save.</p>
-            {clipPreview && <video aria-label="Portfolio video preview" controls playsInline preload="metadata"
+            {!link.trim() && clipPreview && <video aria-label="Video preview" controls playsInline preload="metadata"
               src={clipPreview} className="max-h-72 w-full rounded-lg bg-black"/>}
-            {(clip || original?.video_path) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
+            {!link.trim() && (clip || original?.video_path) && <button type="button" className="text-sm font-semibold underline" onClick={() => {
               setClip(null); setRemoveClip(!removeClip); if (clipInput.current) clipInput.current.value = "";
             }}>{removeClip ? "Undo video removal" : "Remove video"}</button>}
           </div>
+        {isWork && <>
           <details open={Boolean(original?.legacy_slug || original?.goal || original?.scope?.length || original?.handover || original?.service_path)}
             className="rounded-lg border border-slate-200 p-4">
             <summary className="cursor-pointer text-sm font-semibold">Case study details</summary>
@@ -241,19 +264,6 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
               </select></label>
             </div>
           </details>
-        </> : <>
-          <label className="block"><Label>Client name</Label><input name="client_name" required maxLength={160} defaultValue={original?.client_name} className={field}/></label>
-          <label className="block"><Label>Role or company (optional)</Label><input name="client_title" maxLength={250} defaultValue={original?.client_title} className={field}/></label>
-          <label className="block"><Label>Written testimonial</Label><textarea name="quote" maxLength={3000} rows={5} defaultValue={original?.quote} className={field}/></label>
-          <label className="block"><Label>Testimonial video</Label>
-            <input ref={fileInput} type="file" accept="video/mp4,video/webm" className={field}
-              onChange={event => { setFile(event.target.files?.[0] || null); setRemoveCover(false); setError(""); }}/>
-          </label>
-          <p className="text-sm text-slate-600">Add a written testimonial, a video, or both. Videos can be MP4 or WebM up to 50 MB.</p>
-          {(preview || (!removeCover && storedCover)) && <video controls playsInline preload="metadata" src={preview || storedCover} className="max-h-64 w-full rounded-lg"/>}
-          {(file || (originalPath && !removeCover)) && <button type="button" className="text-sm underline" onClick={() => {
-            setFile(null); setRemoveCover(true); if (fileInput.current) fileInput.current.value = "";
-          }}>Remove video</button>}
         </>}
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
@@ -324,6 +334,7 @@ function ContentManager({ kind }: {kind: Kind}) {
       const result = await client.from(table).delete().eq("id",entry.id).eq("updated_at",entry.updated_at).select("id").maybeSingle();
       if (result.error) throw result.error;
       if (!result.data) throw new Error("This entry changed or your access expired. Refresh the list and try again.");
+      if (entry.cover_path) await client.storage.from(bookBucket).remove([entry.cover_path]).catch(() => {});
       if (entry.image_path) await client.storage.from(mediaBucket).remove([entry.image_path]).catch(() => {});
       if (entry.video_path) await client.storage.from(kind === "work" ? portfolioVideoBucket : videoBucket).remove([entry.video_path]).catch(() => {});
       reset(kind === "work" ? "Project deleted." : "Testimonial deleted.");
