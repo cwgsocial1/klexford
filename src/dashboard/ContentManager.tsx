@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { audiences, services, workDisciplines } from "../data";
 import { field, Label } from "../components/ui";
-import { bookBucket, portfolioVideoBucket, videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
+import { thumbnailBucket, bookBucket, portfolioVideoBucket, videoBucket, mediaBucket, portfolioUrl, contentClient, quoteColumns, type ClientQuote, type Publication, type WorkPost } from "../lib/portfolio";
 import { usePortal } from "./PortalContext";
 
 type Kind = "work" | "testimonials";
@@ -57,6 +57,26 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
   const [link, setLink] = useState(original?.drive_url || "");
   const drive = drivePreview(link);
   const originalPath = isWork ? original?.image_path : original?.cover_path;
+  const hasFilm = !isWork && Boolean(drive || clip || (original?.video_path && !removeClip));
+  const [thumb, setThumb] = useState<File | null>(null);
+  const [thumbUrl, setThumbUrl] = useState("");
+  const [discardThumb, setDiscardThumb] = useState(false);
+  const thumbInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    setThumbUrl("");
+    if (discardThumb) return;
+    if (thumb) {
+      const url = URL.createObjectURL(thumb);
+      setThumbUrl(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    if (!original?.thumbnail_path) return;
+    let active = true;
+    void contentClient().storage.from(thumbnailBucket).createSignedUrl(original.thumbnail_path, 3600)
+      .then(({ data }) => { if (active && data) setThumbUrl(data.signedUrl); })
+      .catch(() => { if (active) setError("Could not load the thumbnail."); });
+    return () => { active = false; };
+  }, [thumb, discardThumb, original?.thumbnail_path]);
   const wasPublished = original?.status === "published";
 
   useEffect(() => {
@@ -111,6 +131,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
     setError("");
     let uploaded = "";
     let uploadedClip = "";
+    let uploadedThumb = "";
     try {
       const client = contentClient();
       const storage = client.storage.from(bucket);
@@ -131,6 +152,14 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
           : error.message);
         uploadedClip = path;
       }
+      const thumbnails = client.storage.from(thumbnailBucket);
+      if (hasFilm && thumb) {
+        const path = (original?.author_id || owner) + "/" + crypto.randomUUID() + "." + imageExtensions[thumb.type];
+        const { error } = await thumbnails.upload(path, thumb, { contentType: thumb.type, upsert: false });
+        if (error) throw error;
+        uploadedThumb = path;
+      }
+      const thumbnailPath = hasFilm && !discardThumb ? uploadedThumb || original?.thumbnail_path || null : null;
       const clipPath = drive ? null : uploadedClip || (!removeClip && original?.video_path) || null;
       const imagePath = uploaded || (!removeCover && originalPath) || null;
       const changes = isWork
@@ -140,7 +169,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
           handover: value("handover"), service_path: value("service_path"), status,
           ...(uploadedClip || original?.video_path ? { video_path: clipPath } : {}), image_path: imagePath, cover_asset: !imagePath && !removeCover ? original?.cover_asset || null : null,
         }
-        : { client_name:value("client_name"), client_title:value("client_title"), quote:value("quote"), video_path: clipPath, cover_path: imagePath, drive_url: drive || null, status };
+        : { client_name:value("client_name"), client_title:value("client_title"), quote:value("quote"), video_path: clipPath, cover_path: imagePath, thumbnail_path: thumbnailPath, drive_url: drive || null, status };
       const mutation = original
         ? client.from(table).update(changes).eq("id", original.id).eq("updated_at", original.updated_at)
         : client.from(table).insert({ id:entryId, ...changes });
@@ -149,6 +178,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       if (!original && result.error?.code === "23505") {
         const existing = await client.from(table).select("id").eq("id", entryId).eq("author_id", owner).maybeSingle();
         if (existing.data) {
+          if (uploadedThumb) await thumbnails.remove([uploadedThumb]).catch(() => {});
           if (uploadedClip) await clips.remove([uploadedClip]).catch(() => {});
           if (uploaded) await storage.remove([uploaded]).catch(() => {});
           onSaved("An earlier save succeeded. Reopen the entry to make further changes.");
@@ -159,6 +189,10 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       if (!result.data) throw new Error("This entry changed or your access expired. Reopen the entry to load the latest version.");
       uploaded = "";
       uploadedClip = "";
+      uploadedThumb = "";
+      if (original?.thumbnail_path && original.thumbnail_path !== thumbnailPath) {
+        await thumbnails.remove([original.thumbnail_path]).catch(() => {});
+      }
       if (original?.video_path && original.video_path !== clipPath) {
         await clips.remove([original.video_path]).catch(() => {});
       }
@@ -168,6 +202,7 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
       const message = status === "published" ? "Published on the website." : wasPublished ? "Unpublished and saved as a draft." : "Draft saved.";
       onSaved(message);
     } catch (err) {
+      if (uploadedThumb) await contentClient().storage.from(thumbnailBucket).remove([uploadedThumb]).catch(() => {});
       if (uploadedClip) await contentClient().storage.from(clipBucket).remove([uploadedClip]).catch(() => {});
       if (uploaded) await contentClient().storage.from(bucket).remove([uploaded]).catch(() => {});
       setError(describeError(err));
@@ -246,6 +281,30 @@ function EntryEditor({ kind, original, owner, publishAllowed, onClose, onSaved }
               setClip(null); setRemoveClip(!removeClip); if (clipInput.current) clipInput.current.value = "";
             }}>{removeClip ? "Undo video removal" : "Remove video"}</button>}
           </div>
+        {!isWork && <div className="space-y-2 rounded-xl border border-slate-200 p-4">
+          <label className="block"><Label>Video thumbnail (optional)</Label>
+            <input type="file" className={field} ref={thumbInput} disabled={!hasFilm}
+              accept={Object.keys(imageExtensions).join(",")} aria-describedby="thumbnail-hint"
+              onChange={e => {
+                const next = e.target.files?.[0];
+                if (!next) return;
+                if (!imageExtensions[next.type] || !next.size || next.size > 8 * 1024 * 1024) {
+                  e.target.value = "";
+                  setError("Choose a JPEG, PNG, WebP or AVIF thumbnail up to 8 MB.");
+                  return;
+                }
+                setThumb(next); setDiscardThumb(false); setError("");
+              }}/>
+          </label>
+          <p id="thumbnail-hint" className="text-xs text-slate-600">{hasFilm
+            ? "Shown before playback. Use a 16:9 image, ideally 1280 × 720. JPEG, PNG, WebP or AVIF up to 8 MB."
+            : "Upload a video or paste a Google Drive file link first. Removing a video also removes its thumbnail when saved."}</p>
+          {hasFilm && thumbUrl && <img src={thumbUrl} alt="Video thumbnail preview" className="aspect-video w-full max-w-md rounded-lg object-cover"/>}
+          {hasFilm && (thumb || original?.thumbnail_path) && <button type="button" className="text-sm underline"
+            onClick={() => { setThumb(null); setDiscardThumb(!discardThumb); if (thumbInput.current) thumbInput.current.value = ""; }}>
+            {discardThumb ? "Undo thumbnail removal" : "Remove thumbnail"}
+          </button>}
+        </div>}
         {isWork && <>
           <details open={Boolean(original?.legacy_slug || original?.goal || original?.scope?.length || original?.handover || original?.service_path)}
             className="rounded-lg border border-slate-200 p-4">
@@ -334,6 +393,7 @@ function ContentManager({ kind }: {kind: Kind}) {
       const result = await client.from(table).delete().eq("id",entry.id).eq("updated_at",entry.updated_at).select("id").maybeSingle();
       if (result.error) throw result.error;
       if (!result.data) throw new Error("This entry changed or your access expired. Refresh the list and try again.");
+      if (entry.thumbnail_path) await client.storage.from(thumbnailBucket).remove([entry.thumbnail_path]).catch(() => {});
       if (entry.cover_path) await client.storage.from(bookBucket).remove([entry.cover_path]).catch(() => {});
       if (entry.image_path) await client.storage.from(mediaBucket).remove([entry.image_path]).catch(() => {});
       if (entry.video_path) await client.storage.from(kind === "work" ? portfolioVideoBucket : videoBucket).remove([entry.video_path]).catch(() => {});

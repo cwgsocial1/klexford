@@ -175,20 +175,29 @@ test('workspace database authorization', async t => {
     await as('authenticated', alice);
     await denied(upload,['testimonial-covers',bob+'/bad.jpg']);
     await denied(upload,['testimonial-videos',alice+'/bad.exe']);
+    const thumb = alice + '/preview.webp';
+    await denied(upload,['testimonial-thumbnails',bob+'/bad.jpg']);
+    await rows(upload,['testimonial-thumbnails',thumb]);
     await rows(upload,['testimonial-covers',book]);
     await rows(upload,['testimonial-videos',film]);
     await rows("insert into testimonials(id,client_name,quote,video_path,cover_path) values ($1,'Author','',$2,$3)",[id,film,book]);
+    await rows('update testimonials set thumbnail_path=$1 where id=$2',[thumb,id]);
+    await denied("update testimonials set video_path=null,quote='text' where id=$1",[id],'23514');
+    assert.equal(await count('delete from storage.objects where name=$1 returning id',[thumb]),0);
     await denied("update testimonials set drive_url=$1 where id=$2",[link,id],'23514');
     await denied("update testimonials set video_path=null,drive_url='https://example.org' where id=$1",[id],'23514');
     await denied("update testimonials set status='published' where id=$1",[id]);
     await as('authenticated',bob);
     assert.equal(await count(media,[book,film]),0);
+    assert.equal(await count(media,[thumb,film]),0);
     await as('anon');
     assert.equal(await count(media,[book,film]),0);
+    assert.equal(await count(media,[thumb,film]),0);
     await as('authenticated',admin);
     await rows("update testimonials set status='published' where id=$1",[id]);
     await as('anon');
     assert.equal(await count(media,[book,film]),2);
+    assert.equal(await count(media,[thumb,film]),2);
     await as('authenticated',admin);
     await rows("update testimonials set video_path=null,drive_url=$1 where id=$2",[link,id]);
     assert.equal(await count('delete from storage.objects where name=$1 returning id',[book]),0);
@@ -197,6 +206,7 @@ test('workspace database authorization', async t => {
     assert.equal(await count(media,[book,film]),1);
     await as('authenticated',admin);
     await rows('delete from testimonials where id=$1',[id]);
+    assert.equal(await count('delete from storage.objects where name=$1 returning id',[thumb]),1);
     assert.equal(await count('delete from storage.objects where name in ($1,$2) returning id',[book,film]),2);
   });
 

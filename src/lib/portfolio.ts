@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 
 export const portfolioVideoBucket = "portfolio-videos";
 export const mediaBucket = "portfolio-media";
+export const thumbnailBucket = "testimonial-thumbnails";
 export const bookBucket = "testimonial-covers";
 export const videoBucket = "testimonial-videos";
 export { portfolioUrl } from "./publicPaths";
@@ -33,6 +34,8 @@ export interface ClientQuote {
   videoUrl?: string;
   cover_path?: string | null;
   coverUrl?: string;
+  thumbnail_path?: string | null;
+  thumbnailUrl?: string;
   drive_url?: string | null;
   status: Publication;
   updated_at: string;
@@ -115,18 +118,17 @@ export function usePublishedQuotes() {
       if (error) throw error;
       if (!current) return;
       const next = (data || []).slice(0, size) as ClientQuote[];
-      const covers = next.flatMap(row => row.cover_path ? [row.cover_path] : []);
-      if (covers.length) {
-        const { data } = await contentClient().storage.from(bookBucket).createSignedUrls(covers, 3600);
+      await Promise.all(([
+        [bookBucket, "cover_path", "coverUrl"],
+        [thumbnailBucket, "thumbnail_path", "thumbnailUrl"],
+        [videoBucket, "video_path", "videoUrl"],
+      ] as const).map(async ([bucket, pathKey, urlKey]) => {
+        const paths = next.flatMap(row => row[pathKey] || []);
+        if (!paths.length) return;
+        const { data } = await contentClient().storage.from(bucket).createSignedUrls(paths, 3600);
         const urls = new Map(data?.map(item => [item.path, item.signedUrl]));
-        for (const row of next) if (row.cover_path) row.coverUrl = urls.get(row.cover_path) || undefined;
-      }
-      const paths = next.flatMap(row => row.video_path ? [row.video_path] : []);
-      if (paths.length) {
-        const { data: signed } = await contentClient().storage.from(videoBucket).createSignedUrls(paths, 3600);
-        const urls = new Map(signed?.map(item => [item.path, item.signedUrl]));
-        for (const row of next) if (row.video_path) row.videoUrl = urls.get(row.video_path) || undefined;
-      }
+        for (const row of next) row[urlKey] = urls.get(row[pathKey] || "") || undefined;
+      }));
       if (!current) return;
       setResult(old => {
         const known = new Map((page === 0 ? [] : old.rows).map(quote => [quote.id, quote]));

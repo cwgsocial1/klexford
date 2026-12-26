@@ -1,4 +1,4 @@
-import { DriveVideo } from "../components/DriveVideo";
+import TestimonialCard from "../components/TestimonialCard";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, Search } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -163,15 +163,9 @@ function Testimonials() {
   if (!quotes.rows.length) return null;
   return <section className="hs-wash" aria-labelledby="testimonials-title"><div className="hs-wrap hs-pad">
     <div className="hs-head"><h2 id="testimonials-title">Client testimonials</h2></div>
-    <div className="grid gap-5 md:grid-cols-2">{quotes.rows.map(t => <figure key={t.id} className="rounded-2xl border border-slate-200 bg-white p-7">
-      {t.drive_url && <DriveVideo link={t.drive_url} title={`Video testimonial from ${t.client_name}`}/>}
-      {t.videoUrl && <video controls playsInline preload="none" aria-label={`Video testimonial from ${t.client_name}`} src={t.videoUrl} className="mb-4 max-h-96 w-full rounded-lg bg-black"/>}
-      <div className="flex flex-wrap items-center gap-4">
-        {t.coverUrl && <img src={t.coverUrl} alt={`Book cover for ${t.client_name}`} loading="lazy" className="max-h-52 w-28 rounded-md object-contain shadow-md"/>}
-        {t.quote && <blockquote className="min-w-0 flex-1 basis-44 whitespace-pre-line break-words text-xl">“{t.quote}”</blockquote>}
-      </div>
-      <figcaption className="mt-5 text-sm"><strong>{t.client_name}</strong>{t.client_title && <span> · {t.client_title}</span>}</figcaption>
-    </figure>)}</div>
+    <div className="grid gap-6 md:grid-cols-2">
+      {quotes.rows.map(item => <TestimonialCard key={item.id} item={item}/>)}
+    </div>
     {quotes.more && <div className="mt-6">
       {quotes.error && <p role="alert" className="mb-2">More testimonials could not be loaded.</p>}
       <button type="button" className="btn-ghost" disabled={quotes.loading} onClick={quotes.next}>{quotes.loading ? "Loading…" : quotes.error ? "Try again" : "More testimonials"}</button>
