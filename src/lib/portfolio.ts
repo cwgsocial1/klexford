@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
+export const portfolioThumbnailBucket = "portfolio-thumbnails";
 export const portfolioVideoBucket = "portfolio-videos";
 export const mediaBucket = "portfolio-media";
 export const thumbnailBucket = "testimonial-thumbnails";
@@ -15,6 +16,8 @@ export interface WorkPost {
   audience: string;
   summary: string;
   video_path?: string | null;
+  drive_url?: string | null;
+  thumbnail_path?: string | null;
   image_path: string | null;
   legacy_slug: string | null;
   cover_asset: string | null;
@@ -40,8 +43,8 @@ export interface ClientQuote {
   status: Publication;
   updated_at: string;
 }
-export type DisplayWork = WorkPost & { image: string };
-export const workColumns = "id,title,summary,category,audience,video_path,image_path,legacy_slug,cover_asset,goal,scope,handover,service_path,status,updated_at";
+export type DisplayWork = WorkPost & { image: string; thumbnailUrl?: string };
+export const workColumns = "id,title,summary,category,audience,video_path,drive_url,thumbnail_path,image_path,legacy_slug,cover_asset,goal,scope,handover,service_path,status,updated_at";
 export const quoteColumns = "*";
 
 export function contentClient() {
@@ -50,15 +53,24 @@ export function contentClient() {
 }
 
 async function withCovers(rows: WorkPost[]): Promise<DisplayWork[]> {
-  const paths = rows.flatMap(row => row.image_path ? [row.image_path] : []);
-  const urls = new Map<string, string>();
-  if (paths.length) {
-    const { data } = await contentClient().storage.from(mediaBucket).createSignedUrls([...new Set(paths)], 3600);
+  async function sign(bucket: string, paths: string[]) {
+    const urls = new Map<string, string>();
+    if (!paths.length) return urls;
+    const { data } = await contentClient().storage.from(bucket).createSignedUrls([...new Set(paths)], 3600);
     for (const item of data || []) {
       if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
     }
+    return urls;
   }
-  return rows.map(row => ({ ...row, image: row.image_path ? urls.get(row.image_path) || "" : row.cover_asset || "" }));
+  const [covers, thumbnails] = await Promise.all([
+    sign(mediaBucket, rows.flatMap(row => row.image_path || [])),
+    sign(portfolioThumbnailBucket, rows.flatMap(row => row.thumbnail_path || [])),
+  ]);
+  return rows.map(row => ({
+    ...row,
+    image: covers.get(row.image_path || "") || row.cover_asset || "",
+    thumbnailUrl: thumbnails.get(row.thumbnail_path || ""),
+  }));
 }
 
 export function usePublishedWork({ id, legacySlug, category, categories, audience, homepage = false, limit = 12, page = 0 }: {
@@ -80,8 +92,8 @@ export function usePublishedWork({ id, legacySlug, category, categories, audienc
       if (homepage) query = query.order("homepage_position", { ascending: true, nullsFirst: true });
       const offset = page * limit;
       const { data, error } = await query.order("created_at", { ascending: false }).order("id").range(offset, offset + limit);
-      if (error?.code === "42703" && columns === workColumns && error.message.includes("video_path")) {
-        await load(workColumns.replace("video_path,", ""));
+      if (error?.code === "42703" && columns === workColumns && /video_path|drive_url|thumbnail_path/.test(error.message)) {
+        await load(workColumns.replace("drive_url,thumbnail_path,", "").replace(error.message.includes("video_path") ? "video_path," : "", ""));
         return;
       }
       if (error) throw error;

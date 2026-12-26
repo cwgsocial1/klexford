@@ -1,11 +1,12 @@
+import { DriveVideo } from "../components/DriveVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
 import { insights, discoverySources } from "../insights";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Play, Search } from "lucide-react";
 import { PageHero, Img } from "../components/ui";
 import { audiences, resources, workDisciplines } from "../data";
-import { contentClient, portfolioVideoBucket, portfolioUrl, usePublishedWork } from "../lib/portfolio";
+import { type DisplayWork, contentClient, portfolioVideoBucket, portfolioUrl, usePublishedWork } from "../lib/portfolio";
 import { resourcePath, slug, checklistIds } from "../lib/publicPaths";
 import "./Library.css";
 
@@ -15,11 +16,14 @@ function EmptyPath({ to, label }: { to: string; label: string }) {
   </PageHero>;
 }
 
-function DirectoryCard({ image, type, title, text, to }: { image: string; type: string; title: string; text: string; to: string }) {
-  return <Link to={to} className="library-card">
-    <div className="library-card-frame">{image ? <Img className="library-card-image" src={image} alt=""/> : <div aria-hidden="true" className="library-card-image bg-brand-50"/>}</div>
+function DirectoryCard({ image, type, title, text, to, video }: { video?: DisplayWork; image: string; type: string; title: string; text: string; to: string }) {
+  return <article className="library-card">
+    {video && <ProjectVideo item={video}/>}
+    <Link to={to} className="block">
+    {!video && <div className="library-card-frame">{image ? <Img className="library-card-image" src={image} alt=""/> : <div aria-hidden="true" className="library-card-image bg-brand-50"/>}</div>}
     <div className="library-card-copy"><span>{type}</span><h2 className="break-words">{title}</h2><p className="line-clamp-3 break-words">{text}</p><ArrowRight aria-hidden="true" size={19}/></div>
-  </Link>;
+    </Link>
+  </article>;
 }
 
 function Detail({ back, label, children }: { back: string; label: string; children: ReactNode }) {
@@ -45,7 +49,7 @@ export function WorkDirectory() {
       <p className="sr-only" role="status">{published.loading ? "Loading portfolio" : total + " projects shown."}</p>
       {published.error && <p role="status" className="mb-5">The portfolio could not be loaded. <button className="underline" onClick={published.retry}>Try again</button></p>}
       <div className="library-grid library-results" key={discipline + "/" + audience + "/" + page}>
-        {published.rows.map(item => <DirectoryCard key={item.id} image={item.image} type={[item.video_path && "▶ Video", item.category, item.legacy_slug ? "Concept" : "Portfolio"].filter(Boolean).join(" · ")} title={item.title} text={item.summary} to={portfolioUrl(item)}/>)}
+        {published.rows.map(item => <DirectoryCard key={item.id} image={item.image} video={item.video_path || item.drive_url ? item : undefined} type={[(item.video_path || item.drive_url) && "Video", item.category, item.legacy_slug ? "Concept" : "Portfolio"].filter(Boolean).join(" · ")} title={item.title} text={item.summary} to={portfolioUrl(item)}/>)}
       </div>
       {!total && !published.loading && !published.error && <div className="library-empty"><p>No studies match these selections.</p><button className="btn-ghost" onClick={() => { setPage(0); setAudience(""); setDiscipline(""); }}>Show all studies</button></div>}
       {(page > 0 || published.more) && <nav aria-label="Portfolio pages" className="mt-8 flex gap-4">
@@ -108,7 +112,7 @@ export function ProjectStudy() {
     <PageHero eyebrow={[item.category, item.legacy_slug ? "Illustrative brief" : "Portfolio"].filter(Boolean).join(" · ")}
       title={item.title} text={item.goal || item.audience} image={item.image}/>
     <Detail back="/work" label="All project studies">
-      {item.video_path && <ProjectVideo key={item.video_path} path={item.video_path} title={item.title} poster={item.image}/>}
+      {(item.video_path || item.drive_url) && <ProjectVideo key={item.id} item={item}/>}
       <h2>About the project</h2><p className="whitespace-pre-line break-words">{item.summary}</p>
       {item.goal && item.audience && <><h2>Who it’s for</h2><p>{item.audience}</p></>}
       {item.scope.length > 0 && <><h2>Proposed scope</h2><ul>{item.scope.map((task, index) => <li key={index}>{task}</li>)}</ul></>}
@@ -280,7 +284,24 @@ export function Checklist() {
   return <ChecklistBody key={checklistId} id={checklistId}/>;
 }
 
-function ProjectVideo({ path, title, poster }: { path: string; title: string; poster: string }) {
+function ProjectVideo({ item }: { item: DisplayWork }) {
+  const [playing, setPlaying] = useState(false);
+  const [broken, setBroken] = useState(false);
+  const poster = (!broken && item.thumbnailUrl) || item.image || "/images/studio.jpg";
+  if (!playing) return <button type="button" onClick={() => setPlaying(true)}
+    aria-label={"Play video for " + item.title}
+    className="group relative grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-ink">
+    <img alt="" loading="lazy" src={poster} onError={() => setBroken(true)}
+      className="absolute inset-0 h-full w-full object-cover opacity-80"/>
+    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-white text-brand-600 shadow-lg ring-8 ring-white/20 motion-safe:transition-transform group-hover:scale-110">
+      <Play aria-hidden="true" size={24} fill="currentColor" className="ml-1"/>
+    </span>
+  </button>;
+  if (item.drive_url) return <DriveVideo link={item.drive_url} title={item.title}/>;
+  return item.video_path ? <UploadedVideo path={item.video_path} title={item.title} poster={poster}/> : null;
+}
+
+function UploadedVideo({ path, title, poster }: { path: string; title: string; poster: string }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -297,7 +318,7 @@ function ProjectVideo({ path, title, poster }: { path: string; title: string; po
   if (failed) return <p role="alert">Video unavailable. <button className="line-link" onClick={() => {
     setUrl(""); setFailed(false); setRetry(n => n + 1);
   }}>Retry video</button></p>;
-  return url ? <video aria-label={title} controls playsInline preload="metadata" poster={poster || undefined}
+  return url ? <video aria-label={title} controls autoPlay playsInline preload="metadata" poster={poster || undefined}
     className="mx-auto max-h-[75vh] w-full rounded-xl bg-black" src={url} onError={() => setFailed(true)}/>
     : <p role="status">Loading video…</p>;
 }

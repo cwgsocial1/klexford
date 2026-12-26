@@ -167,6 +167,38 @@ test('workspace database authorization', async t => {
     await rows('delete from portfolio_work where id=$1',[id]);
   });
 
+  await t.test('portfolio thumbnails follow Drive and uploaded video publication', async () => {
+    const id = uuid(994), thumb = alice + '/still.jpg', film = alice + '/reel.mp4';
+    const url = 'https://drive.google.com/file/d/1234567890abc/preview';
+    const upload = "insert into storage.objects(bucket_id,name) values ('portfolio-thumbnails',$1)";
+    const read = "select name from storage.objects where bucket_id='portfolio-thumbnails' and name=$1";
+    const attach = "insert into portfolio_work(id,title,summary,drive_url,thumbnail_path) values ($1,'Reel','Description',$2,$3)";
+    await as('authenticated', alice);
+    await denied(upload,[bob+'/other.jpg']);
+    await denied(attach,[id,url,thumb],'23514');
+    await rows(upload,[thumb]);
+    await denied(attach,[id,'https://example.org',thumb],'23514');
+    await denied(attach,[id,null,thumb],'23514');
+    await rows(attach,[id,url,thumb]);
+    await as('authenticated',bob);
+    assert.equal(await count(read,[thumb]),0);
+    await as('anon');
+    assert.equal(await count(read,[thumb]),0);
+    await as('authenticated',admin);
+    await rows("update portfolio_work set status='published' where id=$1",[id]);
+    await as('anon');
+    assert.equal(await count(read,[thumb]),1);
+    await as('authenticated',admin);
+    await rows("insert into storage.objects(bucket_id,name) values ('portfolio-videos',$1)",[film]);
+    await denied('update portfolio_work set video_path=$1 where id=$2',[film,id],'23514');
+    await rows('update portfolio_work set video_path=$1,drive_url=null where id=$2',[film,id]);
+    assert.equal(await count("delete from storage.objects where name=$1 returning id",[thumb]),0);
+    await rows("update portfolio_work set thumbnail_path=null where id=$1",[id]);
+    assert.equal(await count("delete from storage.objects where name=$1 returning id",[thumb]),1);
+    await rows("delete from portfolio_work where id=$1",[id]);
+    await rows("delete from storage.objects where name=$1",[film]);
+  });
+
   await t.test('expert and admin testimonial media remain private until publication', async () => {
     const id = uuid(997), book = alice + '/book.jpg', film = alice + '/clip.mp4';
     const link = 'https://drive.google.com/file/d/abc123456789/preview';
