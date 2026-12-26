@@ -13,7 +13,8 @@ export default function Analytics({ path }: { path: string }) {
   const [open, setOpen] = useState(!choice);
   useEffect(() => {
     if (choice !== "yes") return;
-    pageView(id, path);
+    // Layout updates the document title after its child effects.
+    const timer = window.setTimeout(() => pageView(id, path), 0);
     function click(event: MouseEvent) {
       const link = event.target instanceof Element && event.target.closest("a");
       if (!link) return;
@@ -21,7 +22,7 @@ export default function Analytics({ path }: { path: string }) {
       if (link.protocol === "mailto:") track("email_click");
     }
     document.addEventListener("click", click);
-    return () => document.removeEventListener("click", click);
+    return () => { window.clearTimeout(timer); document.removeEventListener("click", click); };
   }, [choice, path]);
   function choose(value: string) {
     try { localStorage.setItem(preferenceKey, value); } catch { /* Session-only choice. */ }

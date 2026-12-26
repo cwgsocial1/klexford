@@ -17,10 +17,11 @@ export function pageView(id: string, pathname: string) {
   const path = publicPath(pathname);
   if (!path || path === lastPage || !/^G-[A-Z0-9]+$/.test(id) || location.origin !== "https://klexford.com") return;
   const url = location.origin + path;
+  const first = !enabled;
   if (!enabled) {
     enabled = true;
     tag("js", new Date());
-    tag("config", id, { send_page_view: false, cookie_prefix: "klexford", allow_google_signals: false,
+    tag("config", id, { send_page_view: true, cookie_prefix: "klexford", allow_google_signals: false,
       allow_ad_personalization_signals: false, page_location: url, page_referrer: "" });
     const script = document.createElement("script");
     script.async = true;
@@ -33,7 +34,7 @@ export function pageView(id: string, pathname: string) {
   }
   lastPage = path;
   tag("set", { page_location: url, page_referrer: referrer });
-  tag("event", "page_view", { page_location: url, page_referrer: referrer, page_title: document.title });
+  if (!first) tag("event", "page_view", { page_location: url, page_referrer: referrer, page_title: document.title });
 }
 
 export function track(event: "generate_lead" | "expert_application" | "phone_click" | "email_click", kind?: string) {

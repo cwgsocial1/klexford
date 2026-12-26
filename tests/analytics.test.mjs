@@ -30,6 +30,7 @@ test("GA loads once, records navigation and sends only event metadata", () => {
   disableAnalytics(id);
   track("phone_click");
   assert.equal(scripts.length, 1);
-  assert.deepEqual(window.dataLayer.filter(a => a[0] === "event").map(a => a[1]), ["page_view", "page_view", "generate_lead"]);
+  assert.equal(window.dataLayer.find(a => a[0] === "config")[2].send_page_view, true);
+  assert.deepEqual(window.dataLayer.filter(a => a[0] === "event").map(a => a[1]), ["page_view", "generate_lead"]);
   assert.doesNotMatch(JSON.stringify(window.dataLayer), /private/);
 });
