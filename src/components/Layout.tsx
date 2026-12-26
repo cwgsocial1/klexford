@@ -1,3 +1,4 @@
+import Analytics, { configured } from "./Analytics";
 import { siteOrigin } from "../../config/public-supabase.json";
 import {graph, pages as brandPages} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -141,7 +142,7 @@ export default function Layout() {
           <a className="hover:underline" href="tel:+17408604870">Call +1 740 860 4870</a>
         </div>
       </address>
-      <div className="pb-5 text-xs text-white/70">© {new Date().getFullYear()} {agency_name}</div>
+      <div className="pb-5 text-xs text-white/70">© {new Date().getFullYear()} {agency_name}{configured && <Analytics path={pathname}/>}</div>
     </div></footer>
   </>;
 }

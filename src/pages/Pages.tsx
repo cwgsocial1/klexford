@@ -317,6 +317,7 @@ export function Legal({ kind }: { kind: "privacy" | "terms" }) {
     <Section><div className="mx-auto max-w-2xl space-y-5 text-lg">
       <h2 className="text-4xl">{kind === "privacy" ? "Inquiries and workspace records" : "Using the workspace"}</h2>
       <p>{kind === "privacy" ? "Klexford uses the information you submit to respond to your inquiry, review your application or manage your project. Authorized team members use the workspace to manage submissions and invoices. If you choose email, your email application opens a draft for you to review and send." : "Use your own account to access the team workspace. Keep your sign-in details and private invoice links secure. Contact the studio if you have a question about a project or invoice."}</p>
+      {kind === "privacy" && <p>With your permission, we use Google Analytics cookies to measure public page visits, phone and email clicks, and successful inquiries and applications. We exclude form answers from these events. You can decline or withdraw consent through Cookie settings in the footer.</p>}
       <a className="line-link" href={`mailto:${contact_email}`}>Contact the studio <ArrowRight size={16}/></a>
     </div></Section>
   </>);

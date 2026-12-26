@@ -1,3 +1,4 @@
+import { track } from "../lib/analytics";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
@@ -75,6 +76,7 @@ export function InquiryForm({ kind, action, children, owner, source }: {
           body: JSON.stringify({ ...payload, requestId: attempt.current.id }),
         });
         if (!response.ok || (await response.json()).ok !== true) throw new Error("Submission failed.");
+        track(kind === "expert" ? "expert_application" : "generate_lead", kind);
       }
       setResult(delivery === "email" ? "email" : "live");
     } catch {
