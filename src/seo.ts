@@ -1,6 +1,18 @@
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "./insights";
+export const companyProfiles = {
+  Instagram: "https://www.instagram.com/klexfordofficial/",
+  LinkedIn: "https://www.linkedin.com/company/klexford/",
+  Clutch: "https://clutch.co/profile/klexford",
+  "The Manifest": "https://themanifest.com/company/klexford",
+} as const;
+
+export const regionalTools = [
+  [regionalGuide.path, "Check book prices, release dates and retailer links in Canada and the United States"],
+  ["/crm-automation#appointment-times", "Preview appointment reminders in your customer’s time zone and yours"],
+] as const;
+
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
 export const launchIntro = "Klexford plans book launches and produces AI book trailers for independent authors and publishers reaching readers in Canada, the United States and beyond.";
 export const regionalBrief = "For a launch in both countries, share your cover, synopsis and release date for each edition. We can plan the reader emails, script the trailer and create separate endings if one store is taking preorders while the other is already selling the book.";
@@ -240,6 +252,17 @@ export const pages: Record<string, [string,string]> = {
   [founderPath]: ["Ayodele Ezekiel | Book Marketing Consultant & Klexford Founder", "Meet Ayodele Ezekiel, founder and CEO of Klexford, a book marketing consultant and creative strategist specializing in AI video and digital growth."],
   "/book-author-services/book-marketing": ["Book Marketing, Launch Plans & AI Book Trailers | Klexford", launchIntro]
 };
+export function socialPageType(path:string) {
+  return path === founderPath ? "profile" : insights.some(item => item.path === path) ? "article" : "website";
+}
+
+function serviceMarkets(path:string) {
+  const countries = launchMarkets.map(({name}) => ({"@type":"Country",name}));
+  if (path === "/crm-automation") return {areaServed:["Lagos, Nigeria", "Albuquerque, New Mexico", ...countries]};
+  if (path === trailerPath || path === regionalGuide.to) return {areaServed:countries};
+  return {};
+}
+
 export function graph(origin:string, path:string) {
   const article = insights.find(a=>a.path===path);
   const org = origin + "/#organization", person = origin + founderPath + "#person";
@@ -249,7 +272,7 @@ export function graph(origin:string, path:string) {
   const serviceCatalog = servicePaths.map(route => ({
     "@type": "Offer",
     itemOffered: {"@type": "Service", "@id": origin + route + "#service",
-      name: pages[route][0].split(" | ")[0], url: origin + route, provider: {"@id": org}}
+      name: pages[route][0].split(" | ")[0], url: origin + route, provider: {"@id": org}, ...serviceMarkets(route)}
   }));
   const projectService = {"@type":"Service","@id":origin+"/services#project-management",name:"Digital project management",url:origin+"/services#project-management",provider:{"@id":org}};
   serviceCatalog.push({"@type":"Offer",itemOffered:projectService});
@@ -263,7 +286,7 @@ export function graph(origin:string, path:string) {
   const breadcrumb = origin + path + "#breadcrumb";
   return {"@context":"https://schema.org","@graph":[
     {"@type":"WebSite","@id":site,url:origin+"/",name:"Klexford",publisher:{"@id":org}},
-    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:["https://clutch.co/profile/klexford","https://themanifest.com/company/klexford"],founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
+    {"@type":"Organization","@id":org,name:"Klexford",url:origin+"/",sameAs:Object.values(companyProfiles),founder:{"@id":person},foundingDate:"2025",numberOfEmployees:{"@type":"QuantitativeValue",value:20},
       description:companyStory,
       ...(path === "/" || path === "/services" ? {hasOfferCatalog:{"@type":"OfferCatalog",name:"Klexford services",itemListElement:serviceCatalog}} : {}),
       email:"adminklexford@gmail.com",address:[
@@ -272,8 +295,7 @@ export function graph(origin:string, path:string) {
       parentOrganization:{"@type":"Organization",name:"CyberworldGroups",url:"https://cyberworldgroups.com/"}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",description:bioText,worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation","Social media marketing","Creative strategy","Website design","Mobile app consulting","Project management"]},
     ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,
-      ...(path === "/crm-automation" ? {areaServed:["Lagos, Nigeria", "Albuquerque, New Mexico", {"@type":"Country",name:"Canada"}, {"@type":"Country",name:"United States"}]} : {}),
-      ...(path === trailerPath || path === regionalGuide.to ? {areaServed:launchMarkets.map(({name})=>({"@type":"Country",name}))} : {}),
+      ...serviceMarkets(path),
       serviceType:path === "/crm-automation" ? ["GoHighLevel CRM setup", "Lead follow-up", "Booking automation", "Workflow troubleshooting"] : path === trailerPath ? "AI book trailer production" : department ? department.scope.map(([name]) => name) : ["Book marketing", "Book launch planning", "AI book trailer production"],
       provider:{"@id":org}}] : []),
     ...(path !== "/" ? [{"@type":"BreadcrumbList","@id":breadcrumb,
@@ -349,12 +371,19 @@ export function renderPage(html:string, origin:string, path:string) {
       : [];
   const reading = guides.length ? '<nav aria-label="Further reading"><h2>Further reading</h2><ul>' +
     guides.map(key => '<li><a href="'+escape(key)+'">'+escape(pages[key][0].replace(/ \| Klexford$/, ""))+'</a></li>').join("") + '</ul></nav>' : "";
+  const tools = path === "/about" ? '<h2>Free planning tools</h2><ul>' +
+    regionalTools.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul>' : "";
+  const footerProfiles = path === "/about" ? companyProfiles : {
+    Instagram: companyProfiles.Instagram, LinkedIn: companyProfiles.LinkedIn
+  };
+  const profiles = '<nav aria-label="Company profiles"><ul>' +
+    Object.entries(footerProfiles).map(([label,href]) => '<li><a href="'+escape(href)+'">Klexford on '+escape(label)+'</a></li>').join("") + '</ul></nav>';
   return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
     .replace("</head>", `<link rel="canonical" href="${url}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
-<meta property="og:url" content="${url}"><meta property="og:type" content="${path===founderPath?'profile':article?'article':'website'}">
+<meta property="og:url" content="${url}"><meta property="og:type" content="${socialPageType(path)}">
 <meta name="twitter:card" content="summary">
 <script id="brand-schema" type="application/ld+json">${JSON.stringify(graph(origin,path))}</script></head>`)
-    .replace('<div id="root"></div>', '<div id="root">'+body+links+reading+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">Resources</a></div>');
+    .replace('<div id="root"></div>', '<div id="root">'+body+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">Resources</a></div>');
 }

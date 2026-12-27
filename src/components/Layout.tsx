@@ -1,6 +1,6 @@
 import Analytics, { configured } from "./Analytics";
 import { siteOrigin } from "../../config/public-supabase.json";
-import {graph, pages as brandPages} from "../seo";
+import {companyProfiles, graph, pages as brandPages, socialPageType} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown, Instagram, Linkedin } from "lucide-react";
@@ -71,7 +71,7 @@ export default function Layout() {
     canonical.rel = "canonical";
     canonical.href = url;
     document.head.append(canonical);
-    for (const [key,value] of Object.entries({title:document.title, description, url, type:path==="/ayodele-ezekiel"?"profile":"website"})) {
+    for (const [key,value] of Object.entries({title:document.title, description, url, type:socialPageType(path)})) {
       const tag = document.createElement("meta");
       tag.setAttribute("property","og:"+key);
       tag.content = value;
@@ -143,10 +143,10 @@ export default function Layout() {
         </div>
       </address>
       <nav aria-label="Social media" className="flex flex-wrap gap-x-6 gap-y-1 pb-5 text-sm">
-        <a href="https://www.instagram.com/klexfordofficial/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
+        <a href={companyProfiles.Instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
           <Instagram size={17} aria-hidden="true"/> Instagram — @klexfordofficial
         </a>
-        <a href="https://www.linkedin.com/company/klexford/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
+        <a href={companyProfiles.LinkedIn} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
           <Linkedin size={17} aria-hidden="true"/> LinkedIn — Klexford
         </a>
       </nav>

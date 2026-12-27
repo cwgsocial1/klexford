@@ -1,4 +1,4 @@
-import {pages as brandPages, renderPage, founderPath} from "./src/seo";
+import {pages as brandPages, companyProfiles, renderPage, founderPath} from "./src/seo";
 import { defineConfig, loadEnv, type Plugin, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
 import { createClient } from "@supabase/supabase-js";
@@ -180,7 +180,10 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
             if (sample) guide.push("- [" + sample[0] + "](" + new URL(path, site).href + "): " + sample[1]);
           }
         }
-        guide.push("", "## External profiles", "", "- [Klexford on Clutch](https://clutch.co/profile/klexford)", "- [Klexford on The Manifest](https://themanifest.com/company/klexford)");
+        guide.push("", "## External profiles", "");
+        for (const [name, href] of Object.entries(companyProfiles)) {
+          guide.push("- [Klexford on " + name + "](" + href + ")");
+        }
         this.emitFile({type:"asset", fileName:"llms.txt", source:guide.join("\n") + "\n"});
         const locations = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);
         const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...locations, '</urlset>'];

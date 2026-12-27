@@ -1,7 +1,7 @@
 import { regionalGuide } from "../insights";
 import { BookingTimePreview } from "../components/BookingTimePreview";
 import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
-import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyProfiles, companyStory, regionalTools, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -290,7 +290,13 @@ export function About() {
         <h2 className="text-3xl font-semibold">Our roots</h2>
         <p>{parentStory} <a className="underline" href="https://cyberworldgroups.com/">Visit CyberworldGroups</a></p>
         <p>Explore our <Link className="underline" to="/book-author-services/book-marketing">book launch plans</Link> or <Link className="underline" to={trailerPath}>create a trailer brief</Link>.</p>
+        <p>Find Klexford on <a className="underline" href={companyProfiles.Clutch}>Clutch</a> and <a className="underline" href={companyProfiles["The Manifest"]}>The Manifest</a>.</p>
         <a className="inline-block underline" href="mailto:adminklexford@gmail.com">adminklexford@gmail.com</a>
+        <h2 className="pt-5 text-2xl font-semibold">Free planning tools</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          {regionalTools.map(([href,label]) =>
+            <li key={href}><Link className="underline underline-offset-4" to={href}>{label}</Link></li>)}
+        </ul>
       </div>
     </Section>
     <Section>
