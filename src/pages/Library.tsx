@@ -12,6 +12,8 @@ import { PageHero, Img } from "../components/ui";
 import { audiences, IMG, resources, workDisciplines } from "../data";
 import { type DisplayWork, portfolioUrl, usePublishedWork } from "../lib/portfolio";
 import { resourcePath, slug, checklistIds } from "../lib/publicPaths";
+import { guideExample, projectInfo, studyFor } from "../portfolioDiscovery";
+import { supabase } from "../lib/supabase";
 import "./Library.css";
 
 function EmptyPath({ to, label }: { to: string; label: string }) {
@@ -79,39 +81,39 @@ export function ProjectStudy() {
   const project = published.rows[0];
   useEffect(() => {
     if (!project || published.loading || published.error) return;
-    const url = siteOrigin + portfolioUrl(project);
-    document.title = project.title + " | Klexford Work";
-    document.querySelector('meta[name="description"]')?.setAttribute("content", project.summary.slice(0,160));
+    const info = projectInfo(siteOrigin, portfolioUrl(project), {
+      name:project.title, summary:project.summary, concept:!!project.legacy_slug
+    });
+    if (!info) return;
+    document.title = info.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", info.description.slice(0,160));
+    document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"], #brand-schema').forEach(node => node.remove());
     const canonical = document.createElement("link");
     canonical.rel = "canonical";
     canonical.dataset.projectCanonical = "true";
-    canonical.href = url;
-    document.head.querySelectorAll('link[rel="canonical"]').forEach(node => node.remove());
-    document.head.append(canonical);
-    // Keep editable project details out of the static build and signed media URLs out of metadata.
-    const schema = document.createElement("script");
-    schema.type = "application/ld+json";
-    schema.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      "@id": url + "#work",
-      url,
-      name: project.title,
-      genre: project.legacy_slug ? "Illustrative brief" : "Portfolio project",
-      description: (project.legacy_slug ? "Illustrative brief. " : "") + project.summary,
-      ...(project.category ? { about: { "@type": "Thing", name: project.category } } : {}),
-      publisher: { "@type": "Organization", "@id": siteOrigin + "/#organization", name: "Klexford", url: siteOrigin }
+    canonical.href = info.url;
+    const social = Object.entries(info.social).map(([key,value]) => {
+      const tag = document.createElement("meta");
+      tag.setAttribute("property", "og:" + key);
+      tag.content = value;
+      return tag;
     });
-    document.head.append(schema);
+    const schema = document.createElement("script");
+    schema.id = "brand-schema";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify(info.schema);
+    document.head.append(canonical, ...social, schema);
     return () => {
       schema.remove();
       canonical.remove();
+      social.forEach(tag => tag.remove());
     };
   }, [project, published.loading, published.error]);
   if (published.loading) return <div className="container-x py-20" role="status">Loading project…</div>;
   if (published.error) return <section className="container-x py-20"><h1 className="text-3xl">Unable to load the project.</h1><button className="btn-ghost mt-4" onClick={published.retry}>Try again</button></section>;
   const item = published.rows[0];
   if (!item) return <EmptyPath to="/work" label="Browse work"/>;
+  const study = studyFor(portfolioUrl(item));
   return <>
     <PageHero eyebrow={[item.category, item.legacy_slug ? "Illustrative brief" : "Portfolio"].filter(Boolean).join(" · ")}
       title={item.title} text={item.goal || item.audience} image={item.image}/>
@@ -121,6 +123,17 @@ export function ProjectStudy() {
       {item.goal && item.audience && <><h2>Who it’s for</h2><p>{item.audience}</p></>}
       {item.scope.length > 0 && <><h2>Proposed scope</h2><ul>{item.scope.map((task, index) => <li key={index}>{task}</li>)}</ul></>}
       {item.handover && <><h2>Review and handover</h2><p className="whitespace-pre-line break-words">{item.handover}</p></>}
+      {study && <section aria-labelledby="project-check" className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-7">
+        <span className="text-sm font-semibold text-slate-600">{study.name}</span>
+        <h2 id="project-check">{study.heading}</h2>
+        <p>{study.check}</p>
+        <ul className="mt-3">
+          {study.links.map(([href,label,lang]) =>
+            <li key={href}><Link className="underline underline-offset-4" lang={lang} hrefLang={lang} to={href}>{label}</Link></li>)}
+          {study.service !== item.service_path &&
+            <li><Link className="underline underline-offset-4" to={study.service}>{study.service.endsWith("/ai-book-trailers") ? "Explore book trailer production" : study.service.endsWith("/book-marketing") ? "Explore book marketing" : "Explore the related service"}</Link></li>}
+        </ul>
+      </section>}
       <Link className="btn-primary" to={item.service_path || "/start-a-project"}>{item.service_path ? "Explore this service" : "Discuss a similar project"} <ArrowRight size={16}/></Link>
     </Detail>
   </>;
@@ -269,6 +282,25 @@ function FurtherReading({current}:{current:string}) {
   </nav>;
 }
 
+function GuideExample({path}:{path:string}) {
+  const example = guideExample(path);
+  const target = example?.path;
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    if (!target || !supabase) return;
+    let current = true;
+    // The guide needs only a published link. Do not request media or signed URLs.
+    const request = supabase.from("portfolio_work").select("id,legacy_slug")
+      .eq("status","published").eq("id",target.slice("/work/p-".length)).maybeSingle();
+    void Promise.resolve(request).then(({data,error}) => {
+      if (current && !error && data && portfolioUrl(data) === target) setActive(target);
+    }).catch(() => { /* Keep the guide usable if the optional project is offline. */ });
+    return () => { current = false; };
+  }, [target]);
+  if (!example || active !== example.path) return null;
+  return <p className="mt-5"><Link className="font-semibold underline underline-offset-4" hrefLang="en" to={example.path}>{example.label}</Link></p>;
+}
+
 function GuideByline({path, label = "By Klexford"}:{path:string; label?:string}) {
   const date = guideDate(path);
   return date ? <p><Link to="/about" className="underline">{label}</Link> · <time dateTime={date.stamp}>{date.text}</time></p> : null;
@@ -285,6 +317,7 @@ function LaunchArticle({edition}:{edition:LaunchEdition}) {
       <GuideByline path={guide.path} label={edition.byline}/>
       <RegionalLaunchChecks edition={edition} key={lang}/>
       {guide.sections.map(([heading, detail]) => <div key={heading}><h2>{heading}</h2><p>{detail}</p></div>)}
+      <GuideExample path={guide.path}/>
       <section>
         <h2>{edition.references}</h2>
         <ul>{edition.sources.map(([label,href]) => <li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul>
@@ -315,6 +348,7 @@ export function Article() {
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
+      <GuideExample path={resourcePath(article.title)}/>
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
       <FurtherReading current={resourcePath(article.title)}/>
     </Detail>
