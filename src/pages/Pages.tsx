@@ -1,4 +1,5 @@
 import { regionalGuide } from "../insights";
+import { agencyLaunch, launchHandoff, listingOptions } from "../agencyLaunch";
 import { BookingTimePreview } from "../components/BookingTimePreview";
 import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
 import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyProfiles, companyStory, regionalTools, parentStory, bioText, expertise, founderPath} from "../seo";
@@ -195,6 +196,43 @@ export function WhoWeHelp() {
   </>);
 }
 
+function AgencyLaunchHandoff() {
+  const [selections, setSelections] = useState<Record<string, string>>({});
+  const { markets, report } = launchHandoff(selections);
+  return <Section className="bg-slate-50">
+    <div className="scroll-mt-28" id={agencyLaunch.id}>
+      <p className="eyebrow">Example agency brief</p>
+      <h2 className="mt-3 text-3xl font-semibold">{agencyLaunch.title}</h2>
+      <p className="mt-4 max-w-3xl leading-7">{agencyLaunch.example}</p>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="text-xl font-semibold">Who checks what?</h3>
+          <ol className="mt-5 space-y-5">
+            {agencyLaunch.roles.map(([role,task]) => <li key={role}>
+              <strong>{role}</strong><p className="mt-1 leading-7 text-slate-700">{task}</p>
+            </li>)}
+          </ol>
+          <Link className="mt-5 inline-block font-semibold underline underline-offset-4" to={regionalGuide.path}>{agencyLaunch.guideLabel}</Link>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+          <h3 className="text-xl font-semibold">Prepare your handoff</h3>
+          <p className="mt-2 leading-7 text-slate-600">Select what each store shows today. Download a draft to complete with your client.</p>
+          {markets.map(({name,currency,state,line}) => <div key={currency} className="mt-5 border-t pt-4">
+            <label className="block font-semibold" htmlFor={"store-"+currency}>{name} · {currency}</label>
+            <select id={"store-"+currency} value={state} className="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3"
+              onChange={e => setSelections({...selections,[currency]:e.target.value})}>
+              {listingOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <p className="mt-2 leading-6 text-slate-700" aria-live="polite">{line}</p>
+          </div>)}
+          <a className="mt-6 inline-block font-semibold underline underline-offset-4" download="book-trailer-handoff.txt"
+            href={"data:text/plain;charset=utf-8,"+encodeURIComponent(report)}>Download handoff (.txt)</a>
+        </div>
+      </div>
+    </div>
+  </Section>;
+}
+
 export function AudienceDetail() {
   const { slug } = useParams();
   const a = audiences.find((x) => x.slug === slug);
@@ -203,7 +241,7 @@ export function AudienceDetail() {
   const brief = audienceBriefs[a.slug];
   const [serviceTitle, check, guide] = audienceExamples[a.slug];
   return (<>
-    <PageHero eyebrow="Who We Help" title={a.title} text={a.desc} image={a.image}>
+    <PageHero eyebrow="Who We Help" title={a.title} text={a.slug === "agencies" ? pages[a.route][1] : a.desc} image={a.image}>
       <Link to={`/start-a-project?type=${encodeURIComponent(a.title)}&source=${encodeURIComponent(a.route)}`} className="btn-primary">Start a Project</Link>
       {a.slug === "authors-publishers" && <Link className="btn-ghost" to="/book-author-services/book-marketing">Plan a book launch</Link>}
     </PageHero>
@@ -218,6 +256,7 @@ export function AudienceDetail() {
     </Section>
     <Section className="bg-ink text-white"><div className="grid gap-8 lg:grid-cols-2"><h2 className="text-4xl">From brief to delivery</h2><p className="max-w-2xl text-lg">{brief.plan}</p></div></Section>
     <Section><div className="max-w-3xl space-y-4"><h2 className="text-3xl font-semibold">{serviceTitle}</h2><p className="leading-7"><strong>Example project check. </strong>{check}</p><Link className="font-semibold underline" to={guide}>{pages[guide][0].split(" | ")[0]}</Link></div></Section>
+    {a.slug === "agencies" && <AgencyLaunchHandoff/>}
     <ProjectExamples tags={brief.tags}/>
     <Section><Heading eyebrow="FAQ" pre="Questions from" accent={a.title} center /><div className="mt-10"><FAQ items={[{ q: brief.question, a: brief.answer }, { q: "What should I bring to the first conversation?", a: "Share your main goal, timeline, existing materials and a budget range. We use these details to agree on the work, the project owner and the review points." }]} /></div></Section>
     <CTA to={`/start-a-project?type=${encodeURIComponent(a.title)}&source=${encodeURIComponent(a.route)}`} />

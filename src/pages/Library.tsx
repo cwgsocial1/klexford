@@ -1,6 +1,7 @@
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "../launchChecklist";
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
+import { agencyLaunch } from "../agencyLaunch";
 import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "../insights";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -258,6 +259,7 @@ export function Article() {
       {resourcePath(article.title)===regionalGuide.path && <section>
         <h2>Amazon marketplace guidance</h2>
         <ul>{marketSources.map(([label,href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul>
+        <p className="mt-6"><Link className="underline" to={"/who-we-help/agencies#"+agencyLaunch.id}>{agencyLaunch.linkLabel}</Link></p>
         <p className="mt-6">Use the <Link className="underline" to="/tools/book-launch-checklist">four-week launch checklist</Link> to set your dates or <Link className="underline" to="/book-author-services/ai-book-trailers">build a brief for your book trailer</Link>.</p>
       </section>}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>

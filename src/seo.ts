@@ -1,3 +1,4 @@
+import { agencyLaunch } from "./agencyLaunch";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "./insights";
@@ -155,7 +156,7 @@ export const pages: Record<string, [string,string]> = {
   ],
   "/who-we-help/agencies": [
     "White-label project management for agencies | Klexford",
-    "Scoped delivery support for websites, creative work and automation."
+    "Klexford helps agencies deliver websites, creative work and CRM automation under their own brand. Plan a book launch in Canada and the United States."
   ],
   "/who-we-help/home-services": [
     "GoHighLevel and estimate follow-up for home services | Klexford",
@@ -320,9 +321,14 @@ export function renderPage(html:string, origin:string, path:string) {
     ? '<h2>Check each market before launch</h2>' + launchMarkets.map(({name,currency}) =>
       '<h3>'+escape(name)+'</h3><ul>'+marketChecks(currency).map(task=>'<li>'+escape(task)+'</li>').join("")+'</ul>'
     ).join("") : "";
+  const handoff = audienceKey === "agencies" ?
+    '<section id="'+agencyLaunch.id+'"><h2>'+escape(agencyLaunch.title)+'</h2><p>'+escape(agencyLaunch.example)+'</p><ol>'+
+    agencyLaunch.roles.map(([role,task]) => '<li><strong>'+escape(role)+'</strong> '+escape(task)+'</li>').join("")+
+    '</ol><a href="'+escape(regionalGuide.path)+'">'+escape(agencyLaunch.guideLabel)+'</a></section>' : "";
   const regionalReferences = path === regionalGuide.path
     ? '<h2>Amazon marketplace guidance</h2><ul>'+marketSources.map(([label,href])=>
-      '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : "";
+      '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>'+
+      '<p><a href="/who-we-help/agencies#'+agencyLaunch.id+'">'+escape(agencyLaunch.linkLabel)+'</a></p>' : "";
   const body = path === "/tools/book-launch-checklist" ?
     '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p><ol>'+
     launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
@@ -333,6 +339,7 @@ export function renderPage(html:string, origin:string, path:string) {
     "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
     "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",
     "<h2>Example project check</h2><p>"+escape(example[1])+"</p>",
+    handoff,
     "<h2>"+escape(brief.question)+"</h2><p>"+escape(brief.answer)+"</p>"
   ].join("") : path === "/book-author-services/book-marketing"
     ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Can one team plan the launch and make the trailer?</h2><p>'+escape(regionalBrief)+'</p><h2>Three example launch plans</h2>'+
