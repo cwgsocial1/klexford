@@ -1,3 +1,5 @@
+import { regionalGuide } from "./insights";
+
 export const launchDescription = "Use this free book launch checklist to plan the four weeks before publication, test your release links and review your first week of reader activity.";
 export const launchTasks = [
   "Write a reader description and one-paragraph pitch.",
@@ -18,6 +20,7 @@ export const launchTimeline = [
   ["Seven days after release", "Compare the share of visitors who took the action. For example, 12 sample downloads from 80 visits is 15%. If you have no sales data, report downloads separately from purchases."]
 ];
 export const launchResources = [
+  [regionalGuide.path, "Check your Canadian and US release links"],
   ["/resources/how-to-script-a-30-second-book-trailer", "Script a 30-second book trailer"],
   ["/resources/how-to-measure-a-book-launch-campaign", "Measure your launch campaign"],
   ["/book-author-services/ai-book-trailers", "Explore AI book trailer production"]

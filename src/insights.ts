@@ -1,4 +1,58 @@
+export const regionalGuide = {
+  "title": "How to launch a book in Canada and the United States",
+  "image": "bookLaunch",
+  "intro": "Use this free checklist to test Canadian and US book links, prices and release dates before you send a launch email or publish a trailer.",
+  "sections": [
+    [
+      "Give readers a choice on the book page",
+      "A reader in Ottawa taps your trailer and sees a US store that won’t ship the paperback to her address. Give her a way back. Put “Buy in Canada” and “Buy in the United States” beside the sample. Each button should open the correct edition at a retailer that serves that reader. Include a local bookstore option if you’ve confirmed it can supply the book."
+    ],
+    [
+      "Check the edition and the price together",
+      "Suppose a paperback is listed at CAD 22 in Canada and USD 16 in the US. A caption saying “Only $16” can confuse Canadian readers. Put both currencies beside the relevant links, or keep prices out of the trailer and show them on a page you can update. If you use Amazon KDP, check Amazon.ca and Amazon.com separately. For a Canadian hardcover listing, KDP also requires availability on Amazon.com."
+    ],
+    [
+      "Write two endings for one trailer",
+      "Imagine a picture book about a bear that can’t sleep through its first winter. End the teaser with the bear peeking out of its den. Keep the title, author and illustrator credits legible. If the Canadian edition is on sale and the US edition is still on preorder, use “Read the first pages and buy in Canada” for one version and “Preview the story and preorder in the US” for the other. For a shared post, use “Read the first pages” and let readers choose their store."
+    ],
+    [
+      "Run a phone test before the announcement",
+      "Send the trailer and email to one reader in each country. Ask each to find the correct language and format, tell you the price and show where they would tap next. They can stop before checkout. If a French edition is coming later, give it a separate date and label the language of the sample. Check that a QR code and a typed link both reach the same page."
+    ],
+    [
+      "Compare the first week in each market",
+      "For example, 12 sample opens from 80 Canadian visits is 15%. Eighteen opens from 180 US visits is 10%. The US brought more opens, while a larger share of Canadian visitors opened the sample. Count each visit once. Check the mix of traffic sources before changing the trailer, and use retailer reports to confirm any sales. For a third country, repeat the store, language, price and release checks before adding a new button."
+    ]
+  ],
+  "path": "/resources/how-to-launch-a-book-in-canada-and-the-united-states",
+  "group": "Books & Authors",
+  "to": "/book-author-services/book-marketing",
+  "action": "Plan a book launch with Klexford",
+  "type": "Guide"
+} as const;
+
+export const launchMarkets = [
+  { name: "Canada", currency: "CAD" },
+  { name: "United States", currency: "USD" }
+] as const;
+
+export function marketChecks(currency: string) {
+  return [
+    "The store opens the intended format and language.",
+    "The displayed price matches the offer in " + currency + ".",
+    "The release date and buy or preorder button agree.",
+    "The sample opens on a phone from the email or trailer.",
+    "The launch artwork or video credits the right creators."
+  ];
+}
+
+export const marketSources = [
+  ["KDP print distribution by country and format", "https://kdp.amazon.com/en_US/help/topic/G201834280"],
+  ["KDP pricing by marketplace", "https://kdp.amazon.com/en_US/help/topic/G200641280"]
+] as const;
+
 export const insights = [
+  regionalGuide,
   {
     "title": "How to script a 30-second book trailer",
     "image": "bookLaunch",

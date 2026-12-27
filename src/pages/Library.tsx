@@ -1,7 +1,7 @@
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "../launchChecklist";
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
-import { insights, discoverySources } from "../insights";
+import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "../insights";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
@@ -170,35 +170,75 @@ export function ResourceDirectory() {
   </>;
 }
 
-function launchResult(values:string[]) {
+function launchResult(values:string[], currency:string) {
   if(values.some(x=>!x.trim())) return "Enter all three values.";
   const [visits, opens, spend] = values.map(Number);
   if(!Number.isSafeInteger(visits) || visits<1) return "Enter at least one visit as a whole number.";
   if(!Number.isSafeInteger(opens) || opens<0 || opens>visits) return "Enter a whole number of opens between zero and visits.";
   if(!Number.isFinite(spend) || spend<0) return "Enter a nonnegative cost.";
-  return (100*opens/visits).toFixed(1)+"% opened the sample · "+(opens ? "$"+(spend/opens).toFixed(2)+" per open" : "No cost per open yet");
+  return (100*opens/visits).toFixed(1)+"% opened the sample · "+(opens ? currency+" "+(spend/opens).toFixed(2)+" per open" : "No cost per open yet");
 }
 
 function LaunchCalculator(){
   const example=[["200","30","60"],["80","20","15"]];
   const [rows,setRows]=useState(example);
+  const [currency,setCurrency]=useState("USD");
   return <section aria-label="Book launch calculator" className="my-8 rounded-2xl bg-slate-100 p-5 text-slate-900">
     <h2>Book launch calculator</h2>
     <p>Replace the examples with counts from the same time period. Count each visit once, even if the reader opened the sample twice. Enter 0 for an unpaid channel.</p>
+    <label className="mt-4 block font-semibold">Currency for both channels
+      <select className="ml-2 rounded-lg border border-slate-400 bg-white p-2" value={currency} onChange={e=>setCurrency(e.currentTarget.value)}>
+        <option value="USD">USD</option>
+        <option value="CAD">CAD</option>
+      </select>
+    </label>
+    <p className="text-sm">Enter both costs in the same currency. Changing this label does not convert amounts.</p>
     <div className="grid gap-4 my-5 md:grid-cols-2">{rows.map((row,i)=>
       <fieldset key={i} className="min-w-0 rounded-xl bg-white p-4">
         <legend className="font-semibold">{i ? "Channel B · Newsletter example" : "Channel A · Trailer example"}</legend>
-        {["Landing page visits","Visits with a sample open","Spend (USD)"].map((label,j)=>
+        {["Landing page visits","Visits with a sample open","Spend ("+currency+")"].map((label,j)=>
           <label className="block mb-3 text-sm" key={label}>{label}
             <input className="mt-1 w-full rounded-lg border border-slate-400 bg-white p-2 text-base text-slate-900" type="number" min={j===0?1:0} step={j===2?"0.01":"1"} value={row[j]} onChange={e=>{
               const value=e.currentTarget.value;
               setRows(old=>old.map((r,k)=>k===i?r.map((v,l)=>l===j?value:v):r));
             }}/>
           </label>)}
-        <output aria-live="polite" className="block font-semibold">{launchResult(row)}</output>
+        <output aria-live="polite" className="block font-semibold">{launchResult(row,currency)}</output>
       </fieldset>)}</div>
     <button className="underline" type="button" onClick={()=>setRows(example)}>Restore example numbers</button>
     <p className="text-sm">Open rate = visits with an open ÷ visits × 100. Cost per open = spend ÷ visits with an open. These figures measure sample interest. Track purchases separately.</p>
+  </section>;
+}
+
+function RegionalLaunchChecks() {
+  const [checked, setChecked] = useState<string[]>([]);
+  const markets = launchMarkets.map(({name, currency}) => {
+    const tasks = marketChecks(currency).map((task, index) => {
+      const id = currency + "-" + index;
+      return { id, task, done: checked.includes(id) };
+    });
+    const progress = tasks.filter(task => task.done).length + " of " + tasks.length;
+    return { name, tasks, progress };
+  });
+  const report = [regionalGuide.title, ...markets.flatMap(({name, progress, tasks}) =>
+    ["", name + " · " + progress, ...tasks.map(({done,task}) => (done ? "[x] " : "[ ] ") + task)]
+  )].join("\n");
+
+  return <section className="my-8 rounded-2xl bg-slate-100 p-4 sm:p-6" aria-labelledby="market-title">
+    <h2 id="market-title">Check each market before launch</h2>
+    <p>Tick each item after you test it. Download your checklist before leaving the page to keep a copy.</p>
+    <div className="my-5 grid gap-4 sm:grid-cols-2">
+      {markets.map(({name, tasks, progress}) => <fieldset key={name} className="min-w-0 rounded-xl bg-white px-4 pb-3 pt-1">
+        <legend className="rounded-lg bg-white px-2 pt-2 font-semibold">{name}</legend>
+        <output className="block px-2 text-sm text-slate-600" aria-live="polite">{name} · {progress} checked</output>
+        <div className="library-task-list text-sm leading-5">{tasks.map(({task, done, id}) =>
+          <label key={id}><input type="checkbox" checked={done} aria-label={name + " — " + task} onChange={()=>
+            setChecked(old => old.includes(id) ? old.filter(item=>item!==id) : [...old,id])
+          }/>{task}</label>
+        )}</div>
+      </fieldset>)}
+    </div>
+    <a className="font-semibold underline" download="book-launch-canada-us.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(report)}>Download checklist (.txt)</a>
   </section>;
 }
 
@@ -212,8 +252,14 @@ export function Article() {
     <Detail back="/resources" label="All resources">
       {insights.some(a=>a.title===article.title) && <p>By <Link to="/about" className="underline">Klexford</Link></p>}
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
+      {resourcePath(article.title)===regionalGuide.path && <RegionalLaunchChecks/>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
+      {resourcePath(article.title)===regionalGuide.path && <section>
+        <h2>Amazon marketplace guidance</h2>
+        <ul>{marketSources.map(([label,href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul>
+        <p className="mt-6">Use the <Link className="underline" to="/tools/book-launch-checklist">four-week launch checklist</Link> to set your dates or <Link className="underline" to="/book-author-services/ai-book-trailers">build a brief for your book trailer</Link>.</p>
+      </section>}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
       <nav aria-label="Further reading" className="mt-10 border-t pt-5">
         <h2>Further reading</h2>

@@ -1,5 +1,6 @@
+import { regionalGuide } from "../insights";
 import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
-import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
+import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -149,9 +150,14 @@ export function BookMarketing() {
     <Section>
       <div className="max-w-3xl space-y-4 leading-7">
         <h2 className="text-3xl font-semibold">Can one team plan the launch and make the trailer?</h2>
-        <p>Yes. Start with a synopsis, your release date and the action you want readers to take. Klexford can coordinate the launch calendar, script, storyboard and video edits around that action. Agree on the formats, revision rounds and usage rights before production.</p>
+        <p>Yes. Klexford can coordinate the launch calendar, script, storyboard and video edits. Agree on formats, revision rounds and usage rights before production.</p>
+        <p>{regionalBrief}</p>
         <p>For a first novel, try choosing a scene that ends with a question. Let the trailer raise it and use the sample chapter to give readers their first clue.</p>
-        <Link className="inline-block underline" to={trailerPath}>Build a trailer brief from one scene</Link>
+        <div className="flex flex-wrap gap-x-6 gap-y-3 underline">
+          <Link to={trailerPath}>Build a trailer brief from one scene</Link>
+          <Link to={regionalGuide.path}>Check your launch in Canada and the US</Link>
+          <Link to="/tools/book-launch-checklist">Use the four-week launch checklist</Link>
+        </div>
       </div>
     </Section>
     <ProjectExamples tags={["Book Marketing", "Website"]}/>
@@ -417,6 +423,8 @@ export function BookTrailers() {
         </div>
       </div>
       <div className="mt-10 flex flex-wrap gap-6 underline">
+        <Link to={regionalGuide.path}>Check the Canadian and US versions of your trailer</Link>
+        <Link to={regionalGuide.to}>Plan your book launch</Link>
         <Link to="/resources/how-to-compare-ai-book-trailer-production-quotes">Compare production quotes</Link>
         <Link to="/resources/how-to-script-a-30-second-book-trailer">See a timed script</Link>
         <Link to="/resources/who-approves-the-face-in-an-ai-book-trailer">Review character approvals</Link>
