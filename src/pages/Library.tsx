@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
 import { PageHero, Img } from "../components/ui";
-import { audiences, resources, workDisciplines } from "../data";
+import { audiences, IMG, resources, workDisciplines } from "../data";
 import { type DisplayWork, portfolioUrl, usePublishedWork } from "../lib/portfolio";
 import { resourcePath, slug, checklistIds } from "../lib/publicPaths";
 import "./Library.css";
