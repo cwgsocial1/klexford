@@ -1,5 +1,5 @@
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
-import { bookingExample, departmentGuides } from "./departmentGuides";
+import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "./insights";
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
 export const launchIntro = "Klexford plans book launches and produces AI book trailers for independent authors and publishers reaching readers in Canada, the United States and beyond.";
@@ -123,7 +123,7 @@ export const pages: Record<string, [string,string]> = {
   ],
   "/crm-automation": [
     "GoHighLevel CRM Setup & Booking Automation | Klexford",
-    "Klexford sets up GoHighLevel CRM, lead follow-up and booking automation for small businesses in Lagos and Albuquerque. See how to test a booking workflow."
+    "Klexford sets up GoHighLevel CRM and booking automation for Canadian and US businesses. Check appointment reminders in your team’s and customer’s time zones."
   ],
   "/growth-studio": [
     "Digital Advertising & Social Media Marketing | Klexford",
@@ -272,7 +272,7 @@ export function graph(origin:string, path:string) {
       parentOrganization:{"@type":"Organization",name:"CyberworldGroups",url:"https://cyberworldgroups.com/"}},
     {"@type":"Person","@id":person,name:"Ayodele Ezekiel",jobTitle:"Founder and CEO",description:bioText,worksFor:{"@id":org},url:origin+founderPath,image:origin+"/images/ayodele-ezekiel.webp",knowsAbout:["Book marketing","AI video production","Digital advertising","CRM automation","Social media marketing","Creative strategy","Website design","Mobile app consulting","Project management"]},
     ...(service ? [{"@type":"Service","@id":origin+path+"#service",name:pages[path][0].split(" | ")[0],description:pages[path][1],url:origin+path,
-      ...(path === "/crm-automation" ? {areaServed:["Lagos, Nigeria", "Albuquerque, New Mexico"]} : {}),
+      ...(path === "/crm-automation" ? {areaServed:["Lagos, Nigeria", "Albuquerque, New Mexico", {"@type":"Country",name:"Canada"}, {"@type":"Country",name:"United States"}]} : {}),
       ...(path === trailerPath || path === regionalGuide.to ? {areaServed:launchMarkets.map(({name})=>({"@type":"Country",name}))} : {}),
       serviceType:path === "/crm-automation" ? ["GoHighLevel CRM setup", "Lead follow-up", "Booking automation", "Workflow troubleshooting"] : path === trailerPath ? "AI book trailer production" : department ? department.scope.map(([name]) => name) : ["Book marketing", "Book launch planning", "AI book trailer production"],
       provider:{"@id":org}}] : []),
@@ -319,6 +319,9 @@ export function renderPage(html:string, origin:string, path:string) {
     : path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("") : department ? [
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
     path === "/crm-automation" ? '<p>Founded by <a href="'+founderPath+'">Ayodele Ezekiel</a>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>'+
+      '<section id="appointment-times"><h2>'+escape(bookingTimeGuide.title)+'</h2><p>'+escape(bookingTimeGuide.intro)+'</p>'+
+      '<p>'+escape(bookingTimeGuide.check)+'</p><h3>Why might the reminder arrive at the wrong hour?</h3><p>'+escape(bookingTimeGuide.example)+'</p><p>'+escape(bookingTimeGuide.tip)+'</p>'+
+      bookingTimeGuide.sources.map(([label,url])=>'<p><a href="'+escape(url)+'">'+escape(label)+'</a></p>').join("")+'</section>'+
       '<h2>'+escape(bookingExample.title)+'</h2><p>'+escape(bookingExample.intro)+'</p><ol>'+
       bookingExample.checks.map(([step,detail])=>'<li><strong>'+escape(step)+'</strong><p>'+escape(detail)+'</p></li>').join("")+
       '</ol><p>'+escape(bookingExample.note)+'</p><a href="/tools/website-inquiry-checklist">Test your website inquiry form</a>' : "",

@@ -1,4 +1,5 @@
 import { regionalGuide } from "../insights";
+import { BookingTimePreview } from "../components/BookingTimePreview";
 import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
 import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyStory, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
@@ -77,13 +78,14 @@ export function ServiceDetail({ slug }: { slug: string }) {
     <PageHero eyebrow={service.title} title={guide.headline} accent={book ? "Reach your readers." : undefined} text={guide.brief} image={service.image}>
       <Link className="btn-primary" to={inquiry}>Start a Project <ArrowRight size={16}/></Link>
       {service.slug === "website-development" && <Link className="btn-ghost" to="/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website">Compare an app and a booking website</Link>}
-      {service.slug === "crm-automation" && <Link className="btn-ghost" to="/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel">Troubleshoot duplicate texts</Link>}
+      {service.slug === "crm-automation" && <a className="btn-ghost" href="#appointment-times">Check reminder times</a>}
       {book && <Link className="btn-ghost" to={trailerPath}>AI book trailers</Link>}
       {book && <Link className="btn-ghost" to="/book-author-services/book-marketing">Explore book marketing</Link>}
     </PageHero>
     {service.slug === "crm-automation" && <Section>
       <div className="mx-auto max-w-4xl space-y-6">
         <p>Founded by <Link className="underline" to={founderPath}>Ayodele Ezekiel</Link>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>
+        <BookingTimePreview/>
         <h2 className="text-3xl font-semibold">{bookingExample.title}</h2>
         <p className="leading-7">{bookingExample.intro}</p>
         <ol className="grid gap-5 md:grid-cols-2">
@@ -93,7 +95,10 @@ export function ServiceDetail({ slug }: { slug: string }) {
           </li>)}
         </ol>
         <p>{bookingExample.note}</p>
-        <Link className="inline-block font-semibold underline" to="/tools/website-inquiry-checklist">Test your website inquiry form</Link>
+        <div className="flex flex-wrap gap-x-6 gap-y-3 font-semibold underline">
+          <Link to="/tools/website-inquiry-checklist">Test your website inquiry form</Link>
+          <Link to="/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel">Troubleshoot duplicate texts</Link>
+        </div>
       </div>
     </Section>}
     <Section><Heading eyebrow="Department services" pre="Choose the work" accent="your project needs."/>

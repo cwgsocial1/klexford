@@ -36,10 +36,10 @@ export const departmentGuides: Record<string, DepartmentGuide> = {
     question: "Can my website connect to the CRM I already use?", answer: "List the platform and the destination for each form in the inquiry. We check available integrations and agree how to test a complete submission before launch."
   },
   "crm-automation": {
-    headline: "GoHighLevel CRM setup and booking automation.", brief: "Klexford sets up GoHighLevel for small businesses in Lagos, Nigeria, and Albuquerque, New Mexico. We connect website forms to your sales pipeline, automate booking reminders and investigate duplicate messages.",
+    headline: "GoHighLevel CRM setup and booking automation.", brief: "Klexford provides remote GoHighLevel setup for small businesses in Canada, the United States and Nigeria. We connect inquiry forms to your sales pipeline, set up appointment reminders and troubleshoot duplicate messages.",
     scope: [
       ["Intake and pipeline setup", "For a cleaning company, a quote form might collect the service area, property size and preferred date. We map those fields to the contact record and assign the inquiry to a team member."],
-      ["Booking and follow-up", "When the customer books, stop the invitation sequence and send one confirmation. If the customer reschedules, cancel the old reminders and use the new appointment time."],
+      ["Booking and follow-up", "When a Toronto customer books a call with an Albuquerque team, stop the invitations and send one confirmation in the customer’s local time. If the call moves, cancel the old reminders and use the new appointment time."],
       ["Integrations and handover", "Test a repeated form submission, a reply, a cancellation and an opt-out. The handover identifies the trigger, the person responsible and the expected message count for each test."]
     ], agreement: "Specify the platforms, migration volume, workflows, training and support period. Recurring subscriptions, messaging usage and ongoing administration are quoted separately.",
     examples: ["Automation"], related: ["website-development", "growth-studio"],
@@ -81,3 +81,15 @@ export const bookingExample = {
   ],
   note: "For a workflow review, share the trigger, expected outcome and what happened instead. Remove names, phone numbers and email addresses from screenshots."
 };
+
+export const bookingTimeGuide = {
+  title: "Check appointment reminders across time zones",
+  intro: "Enter the appointment as it appears on the team calendar. Compare the same booking and three reminders in your customer’s time zone. This free preview uses your browser’s time zone data. It sends no messages and makes no changes to your CRM.",
+  example: "For example, a consultation at 9 am in Albuquerque on January 12, 2027 is at 11 am in Toronto. A reminder one hour before the appointment should go out at 8 am in Albuquerque and 10 am in Toronto.",
+  tip: "If a reminder arrives at the wrong hour, check the workflow time zone and the contact record. HighLevel uses the account time zone when the workflow uses contact time and the contact has no time zone saved. Changing your calendar view alone only changes what you see.",
+  check: "These times count back from the appointment. A 24-hour reminder can fall at a different local hour when clocks change. Compare the preview with a test booking and the workflow history, including any delivery windows.",
+  sources: [
+    ["HighLevel workflow time zones", "https://help.gohighlevel.com/support/solutions/articles/48001239875-workflow-settings-overview"],
+    ["HighLevel calendar display settings", "https://help.gohighlevel.com/support/solutions/articles/155000001693-view-calendar-appointments-in-user-timezone"]
+  ]
+} as const;
