@@ -8,6 +8,7 @@ type Topic = {
   heading: string;
   check: string;
   links: Reference[];
+  readingLists?: { heading:string; note:string; pages:[url:string, label:string][] };
 };
 const trailer = "/work/p-8811cba9-b78c-4a4d-8b43-b997f1de548b";
 const lists = "/work/p-211dec2d-d640-4601-a27f-50915573408b";
@@ -30,6 +31,15 @@ const topics = new Map<string, Topic>([
     name: "Book marketing on Goodreads Listopia",
     summary: "Explore a Goodreads list campaign and learn how to check whether readers who follow a book link go on to open a sample.",
     service: "/book-author-services/book-marketing",
+    readingLists: {
+      heading: "Check the book on Goodreads",
+      note: "Look for the title on these three reader lists. Positions can change as readers vote. Each list shows a placement. It cannot tell you where the book started, why it moved or how many copies sold.",
+      pages: [
+        ["https://www.goodreads.com/list/show/16244.Interracial_Relationships_in_Fiction", "Interracial Relationships in Fiction"],
+        ["https://www.goodreads.com/list/show/16039.Civil_Rights_Reading_List?page=1", "Civil Rights Reading List"],
+        ["https://www.goodreads.com/list/show/19616.Books_with_a_Non_Caucasian_person_as_the_one_of_the_lead_characters_?page=1", "Books with a lead character of color"]
+      ]
+    },
     heading: "What happened after readers found the book?",
     check: "A list position tells you where a title appeared. To measure interest, count visits from a link you control and how many visitors opened a chapter. Compare Canada and the US over the same dates. If you cannot identify a visitor’s country, leave it unknown.",
     links: [[measurement, "Calculate the share of visitors who opened a sample"], launchLink]
@@ -97,7 +107,8 @@ export function guideExample(path: string) {
 }
 
 export function projectInfo(origin: string, path: string, fallback?: {name:string; summary:string; concept:boolean}) {
-  const topic = studyFor(path) ?? fallback;
+  const study = studyFor(path);
+  const topic = study ?? fallback;
   if (!topic) return;
   const url = origin + path;
   const genre = topic.concept ? "Illustrative brief" : "Portfolio project";
@@ -113,7 +124,8 @@ export function projectInfo(origin: string, path: string, fallback?: {name:strin
       {"@type":"WebPage", "@id":url+"#page", url, name:title, description, inLanguage:"en",
         publisher, mainEntity:{"@id":url+"#work"}, breadcrumb:{"@id":url+"#breadcrumb"}},
       {"@type":"CreativeWork", "@id":url+"#work", name:topic.name, description, genre, url,
-        publisher:{"@id":publisher["@id"]}, mainEntityOfPage:{"@id":url+"#page"}},
+        publisher:{"@id":publisher["@id"]}, mainEntityOfPage:{"@id":url+"#page"},
+        ...(study?.readingLists ? {citation:study.readingLists.pages.map(([link]) => ({"@type":"WebPage",url:link}))} : {})},
       {"@type":"BreadcrumbList", "@id":url+"#breadcrumb", itemListElement:crumbs.map(([name,item], i) =>
         ({"@type":"ListItem",position:i+1,name,item}))}
     ]
@@ -134,9 +146,13 @@ export function projectHtml(html:string, origin:string, path:string) {
   const schema = JSON.stringify(info.schema).replace(/</g,"\\u003c");
   const references = topic.links.map(([href,label,lang]) =>
     '<li><a href="' + escape(href) + '"' + (lang ? ' lang="'+lang+'" hreflang="'+lang+'"' : "") + '>' + escape(label) + '</a></li>').join("");
+  const lists = topic.readingLists;
+  const sources = lists ? '<h2>'+escape(lists.heading)+'</h2><p>'+escape(lists.note)+'</p><ul>' +
+    lists.pages.map(([url,label]) => '<li><a href="'+escape(url)+'">'+escape(label)+'</a></li>').join("") + '</ul>' : "";
   const content = [
     '<main><nav aria-label="Breadcrumb"><a href="/">Klexford</a> / <a href="/work">Our work</a></nav>',
     '<article><p>'+info.genre+'</p><h1>'+escape(topic.name)+'</h1><p>'+escape(topic.summary)+'</p>',
+    sources,
     '<h2>'+escape(topic.heading)+'</h2><p>'+escape(topic.check)+'</p><ul>'+references+'</ul>',
     '<a href="'+topic.service+'">Explore this service</a></article></main>'
   ].join("");

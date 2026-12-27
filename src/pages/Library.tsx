@@ -123,6 +123,14 @@ export function ProjectStudy() {
       {item.goal && item.audience && <><h2>Who it’s for</h2><p>{item.audience}</p></>}
       {item.scope.length > 0 && <><h2>Proposed scope</h2><ul>{item.scope.map((task, index) => <li key={index}>{task}</li>)}</ul></>}
       {item.handover && <><h2>Review and handover</h2><p className="whitespace-pre-line break-words">{item.handover}</p></>}
+      {study?.readingLists && <section aria-labelledby="reading-lists" className="mt-8">
+        <h2 id="reading-lists">{study.readingLists.heading}</h2>
+        <p>{study.readingLists.note}</p>
+        <ul className="mt-3">
+          {study.readingLists.pages.map(([url,label]) =>
+            <li key={url}><a className="underline underline-offset-4" href={url}>{label}</a></li>)}
+        </ul>
+      </section>}
       {study && <section aria-labelledby="project-check" className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-7">
         <span className="text-sm font-semibold text-slate-600">{study.name}</span>
         <h2 id="project-check">{study.heading}</h2>

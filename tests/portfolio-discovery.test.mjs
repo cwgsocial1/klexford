@@ -76,3 +76,24 @@ test("unknown projects are never assigned a known topic or a static case study",
   assert.equal(projectInfo(origin,unknown,example).schema["@graph"][1].name,example.name);
   assert.doesNotMatch(JSON.stringify(projectInfo(origin,paths[7],example)), /Editable copy|Temporary project/);
 });
+
+test("Goodreads sources match the visible list links and are confined to the list project", () => {
+  const listProject = guideExample("/resources/how-to-measure-a-book-launch-campaign").path;
+  for (const path of paths) {
+    const html = projectHtml(template, origin, path);
+    const work = projectInfo(origin, path).schema["@graph"][1];
+    if (path !== listProject) {
+      assert.equal(work.citation, undefined);
+      assert.ok(!html.includes("goodreads.com/list/"));
+      continue;
+    }
+    const pages = studyFor(path).readingLists.pages;
+    assert.equal(new Set(pages.map(([href]) => href)).size, 3);
+    assert.deepEqual(work.citation.map(source => source.url), pages.map(([href]) => href));
+    for (const [href,label] of pages) {
+      assert.equal(new URL(href).origin, "https://www.goodreads.com");
+      assert.ok(html.includes('<a href="' + href + '">' + label + '</a>'));
+    }
+    assert.doesNotMatch(html, /#1\b|#4\b|aggregateRating|reviewCount/);
+  }
+});
