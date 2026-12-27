@@ -176,6 +176,11 @@
       "check": true
     },
     {
+      "src": "^/guides\\.xml$",
+      "headers": { "Content-Type": "application/atom+xml; charset=utf-8" },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {

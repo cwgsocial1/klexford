@@ -1,4 +1,5 @@
 import { frenchGuide } from "./src/launchEditions";
+import { buildGuideFeed, feedPath, sitemapLocation } from "./src/guideFeed";
 import {pages as brandPages, companyProfiles, renderPage, founderPath} from "./src/seo";
 import { defineConfig, loadEnv, type Plugin, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
@@ -186,7 +187,8 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           guide.push("- [Klexford on " + name + "](" + href + ")");
         }
         this.emitFile({type:"asset", fileName:"llms.txt", source:guide.join("\n") + "\n"});
-        const locations = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);
+        this.emitFile({type:"asset", fileName:feedPath.slice(1), source:buildGuideFeed(site.origin)});
+        const locations = paths.map(path => sitemapLocation(site.origin,path));
         const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...locations, '</urlset>'];
         this.emitFile({ type: "asset", fileName: "sitemap.xml", source: xml.join("\n") + "\n" });
         rules.push("Sitemap: " + new URL("/sitemap.xml", site).href);

@@ -2,6 +2,7 @@ import Analytics, { configured } from "./Analytics";
 import { siteOrigin } from "../../config/public-supabase.json";
 import {alternateEditions, companyProfiles, graph, pages as brandPages, socialPageType} from "../seo";
 import {launchEdition} from "../launchEditions";
+import {feedPath, feedTitle, showsFeed} from "../guideFeed";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown, Instagram, Linkedin } from "lucide-react";
@@ -61,7 +62,7 @@ export default function Layout() {
   }, [pathname, hash]);
   useLayoutEffect(() => {
     document.documentElement.lang = language;
-    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node => node.remove());
+    document.head.querySelectorAll('link[rel="alternate"][hreflang], link[type="application/atom+xml"]').forEach(node => node.remove());
     const links = alternateEditions(path,siteOrigin).map(({lang,href}) => {
       const link = document.createElement("link");
       link.rel = "alternate";
@@ -70,6 +71,15 @@ export default function Layout() {
       document.head.append(link);
       return link;
     });
+    if (showsFeed(path)) {
+      const feed = document.createElement("link");
+      feed.rel = "alternate";
+      feed.type = "application/atom+xml";
+      feed.title = feedTitle;
+      feed.href = siteOrigin + feedPath;
+      document.head.append(feed);
+      links.push(feed);
+    }
     return () => {
       links.forEach(node => node.remove());
       document.documentElement.lang = "en";

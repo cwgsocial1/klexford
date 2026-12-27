@@ -2,6 +2,7 @@ import { launchDescription, launchTasks, launchTimeline, launchResources } from 
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
 import { agencyLaunch } from "../agencyLaunch";
+import { feedPath, guideDate } from "../guideFeed";
 import { insights, discoverySources } from "../insights";
 import { frenchGuide, launchEdition, launchChecklist, type LaunchEdition } from "../launchEditions";
 import { useEffect, useState, type ReactNode } from "react";
@@ -159,6 +160,30 @@ const readings: Record<string, { group: string; intro: string; details: string[]
   }
 };
 
+function GuideFeedLink() {
+  const url = siteOrigin + feedPath;
+  const [status, setStatus] = useState("");
+  async function copyFeed() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("Feed link copied.");
+    } catch {
+      setStatus("Select and copy the feed address above.");
+    }
+  }
+  return <section aria-label="Guide updates" className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-slate-200 pt-6">
+    <div>
+      <h2 className="text-xl font-semibold">Follow new guides</h2>
+      <p className="mt-2 text-slate-600">Add this Atom feed to your reader for new guides in English and French.</p>
+      <a className="mt-2 inline-block break-all underline underline-offset-4" href={feedPath}>{url}</a>
+    </div>
+    <div>
+      <button type="button" className="btn-ghost" onClick={copyFeed}>Copy feed link</button>
+      <p className="mt-1 text-sm text-slate-700" role="status">{status}</p>
+    </div>
+  </section>;
+}
+
 export function ResourceDirectory() {
   const [group, setGroup] = useState("All resources");
   const visible = resources.filter(item => group === "All resources" || readings[item.title].group === group);
@@ -169,6 +194,7 @@ export function ResourceDirectory() {
       {group !== "Business & Digital" && <p lang="fr-CA" className="mb-6"><Link className="font-semibold underline underline-offset-4" hrefLang="fr-CA" to={frenchGuide.path}>Guide en français · {frenchGuide.title}</Link></p>}
       <p className="sr-only" role="status">{visible.length} resources shown.</p>
       <div className="library-grid library-results" key={group}>{visible.map(r => <DirectoryCard key={r.title} title={r.title} image={r.image} text={readings[r.title].intro} type={readings[r.title].group} to={resourcePath(r.title)}/>)}</div>
+      <GuideFeedLink/>
     </section>
   </>;
 }
@@ -243,6 +269,11 @@ function FurtherReading({current}:{current:string}) {
   </nav>;
 }
 
+function GuideByline({path, label = "By Klexford"}:{path:string; label?:string}) {
+  const date = guideDate(path);
+  return date ? <p><Link to="/about" className="underline">{label}</Link> · <time dateTime={date.stamp}>{date.text}</time></p> : null;
+}
+
 function LaunchArticle({edition}:{edition:LaunchEdition}) {
   const {guide, lang, otherLang, otherPath} = edition;
   const fr = lang === "fr-CA";
@@ -251,7 +282,7 @@ function LaunchArticle({edition}:{edition:LaunchEdition}) {
       <Link className="btn-ghost" lang={otherLang} hrefLang={otherLang} to={otherPath}><Globe size={16} aria-hidden="true"/>{edition.otherLabel}</Link>
     </PageHero>
     <Detail back="/resources" label={edition.back}>
-      <p><Link to="/about" className="underline">{edition.byline}</Link></p>
+      <GuideByline path={guide.path} label={edition.byline}/>
       <RegionalLaunchChecks edition={edition} key={lang}/>
       {guide.sections.map(([heading, detail]) => <div key={heading}><h2>{heading}</h2><p>{detail}</p></div>)}
       <section>
@@ -280,7 +311,7 @@ export function Article() {
   return <>
     <PageHero eyebrow={guide.group + " · " + article.type} title={article.title} text={guide.intro} image={article.image}/>
     <Detail back="/resources" label="All resources">
-      {insights.some(a=>a.title===article.title) && <p>By <Link to="/about" className="underline">Klexford</Link></p>}
+      <GuideByline path={resourcePath(article.title)}/>
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}

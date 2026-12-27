@@ -1,3 +1,4 @@
+// Use actual first release and last editorial change, never a build timestamp.
 export const regionalGuide = {
   "title": "How to launch a book in Canada and the United States",
   "image": "bookLaunch",
@@ -28,6 +29,8 @@ export const regionalGuide = {
       "For example, 12 sample opens from 80 Canadian visits is 15%. Eighteen opens from 180 US visits is 10%. The US brought more opens, while a larger share of Canadian visitors opened the sample. Count each visit once. Check the mix of traffic sources before changing the trailer, and use retailer reports to confirm any sales. For a third country, repeat the store, language, price and release checks before adding a new button."
     ]
   ],
+  "published": "2026-12-27T10:47:47.123Z",
+  "updated": "2026-12-27T20:13:15.011Z",
   "path": "/resources/how-to-launch-a-book-in-canada-and-the-united-states",
   "group": "Books & Authors",
   "to": "/book-author-services/book-marketing",
@@ -79,6 +82,8 @@ export const insights = [
         "Use the same character reference and wardrobe description in each AI shot. Check faces, props and lighting across cuts. Add the exact cover and lettering in your editor. Confirm you have permission to use the music, voices and images before publishing."
       ]
     ],
+    "published": "2026-12-14T19:44:12.896Z",
+    "updated": "2026-12-21T15:53:46.318Z",
     "path": "/resources/how-to-script-a-30-second-book-trailer",
     "group": "Books & Authors",
     "to": "/book-author-services/ai-book-trailers",
@@ -103,6 +108,8 @@ export const insights = [
         "Check the page on a phone before buying more traffic. If the trailer promises an excerpt but the page opens on a long biography, move the sample button above the biography. Keep the source and offer consistent during the test. Compare equivalent periods and record both visits and opens. Track retailer clicks separately from confirmed sales."
       ]
     ],
+    "published": "2026-12-14T19:44:12.896Z",
+    "updated": "2026-12-27T10:47:47.123Z",
     "path": "/resources/how-to-measure-a-book-launch-campaign",
     "group": "Books & Authors",
     "to": "/book-author-services/book-marketing",
@@ -151,6 +158,8 @@ export const insights = [
         "Track the company name and founder name separately. For each query, record the page shown, impressions and clicks over comparable periods. For AI responses, save the cited URL and check whether the answer identifies the founder correctly. Keep these observations separate from search traffic."
       ]
     ],
+    "published": "2026-12-14T19:44:12.896Z",
+    "updated": "2026-12-21T11:25:37.873Z",
     "path": "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing",
     "group": "Business & Digital",
     "to": "/ayodele-ezekiel",
@@ -183,6 +192,8 @@ export const insights = [
         "Watch the final cut muted, then listen without looking. Check the thumbnail, captions and voice separately. A thumbnail can reveal a face removed from the edit. Record the exact filename each reviewer approved and reopen the affected rows when a shot changes."
       ]
     ],
+    "published": "2026-12-17T10:55:47.598Z",
+    "updated": "2026-12-21T15:53:46.318Z",
     "path": "/resources/who-approves-the-face-in-an-ai-book-trailer",
     "group": "Books & Authors",
     "to": "/book-author-services/ai-book-trailers",
@@ -219,6 +230,8 @@ export const insights = [
       "Count distinct inquiries that received more than one welcome text and divide by all eligible inquiries in the same period. If 6 of 120 inquiries received duplicate greetings, the duplicate rate is 5%. Count each affected inquiry once, even if it received three texts. Track missing greetings separately so a broken workflow cannot look like a successful fix."
     ]
   ],
+  "published": "2026-12-19T12:21:02.719Z",
+  "updated": "2026-12-19T12:21:02.719Z",
   "path": "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel",
   "group": "Business & Digital",
   "to": "/crm-automation",
@@ -255,6 +268,8 @@ export const insights = [
   "to": "/book-author-services/ai-book-trailers",
   "action": "Explore AI book trailer production",
   "type": "Guide",
+  "published": "2026-12-20T17:22:36.423Z",
+  "updated": "2026-12-21T15:53:46.318Z",
   "path": "/resources/how-to-compare-ai-book-trailer-production-quotes"
 },
 {
@@ -287,6 +302,8 @@ export const insights = [
   "to": "/website-development",
   "action": "Explore website development",
   "type": "Guide",
+  "published": "2026-12-20T17:22:36.423Z",
+  "updated": "2026-12-20T17:22:36.423Z",
   "path": "/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"
 }
 ] as const;

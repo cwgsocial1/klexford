@@ -1,4 +1,5 @@
 import { agencyLaunch } from "./agencyLaunch";
+import { feedPath, feedTitle, findArticle, guideDate, showsFeed } from "./guideFeed";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
@@ -255,10 +256,6 @@ export const pages: Record<string, [string,string]> = {
   [founderPath]: ["Ayodele Ezekiel | Book Marketing Consultant & Klexford Founder", "Meet Ayodele Ezekiel, founder and CEO of Klexford, a book marketing consultant and creative strategist specializing in AI video and digital growth."],
   "/book-author-services/book-marketing": ["Book Marketing, Launch Plans & AI Book Trailers | Klexford", launchIntro]
 };
-function findArticle(path:string) {
-  return launchEdition(path)?.guide ?? insights.find(item => item.path === path);
-}
-
 export function alternateEditions(path:string, origin:string) {
   return launchEdition(path) ? launchEditions.map(({guide,lang}) => ({lang,href:origin+guide.path})) : [];
 }
@@ -313,7 +310,7 @@ export function graph(origin:string, path:string) {
     ...(path !== "/" ? [{"@type":"BreadcrumbList","@id":breadcrumb,
       itemListElement:trail.map((route,index)=>({"@type":"ListItem",position:index+1,
         name:route === "/" ? "Klexford" : pages[route][0].split(" | ")[0],item:origin+route}))}] : []),
-    ...(article ? [{"@type":"Article",
+    ...(article ? [{"@type":"Article",datePublished:article.published,dateModified:article.updated,
       ...(edition ? {
         inLanguage:edition.lang, citation:edition.sources.map(([,href])=>href),
         [edition.lang === "en" ? "workTranslation" : "translationOfWork"]:{"@id":origin+edition.otherPath+"#article"}
@@ -334,6 +331,10 @@ export function renderPage(html:string, origin:string, path:string) {
   const example = audienceExamples[audienceKey];
   const brief = audienceBriefs[audienceKey];
   const fr = edition?.lang === "fr-CA";
+  const date = guideDate(path);
+  const bylineDate = date ? ' · <time datetime="'+date.stamp+'">'+escape(date.text)+'</time>' : "";
+  const feedLink = showsFeed(path) ? '<link type="application/atom+xml" rel="alternate" title="'+feedTitle+'" href="'+escape(origin+feedPath)+'">' : "";
+  const follow = path === "/resources" ? '<p>Follow new guides in your reader with the <a href="'+feedPath+'">Klexford Atom feed</a>.</p>' : "";
   const alternateLinks = alternateEditions(path,origin).map(({lang,href}) =>
     '<link rel="alternate" hreflang="'+lang+'" href="'+escape(href)+'">').join("");
   const regionalChecks = edition
@@ -378,7 +379,7 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
     '<a href="/start-a-project">Start a Project</a>'
-  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
+  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}${bylineDate}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? ["/book-author-services/book-marketing"] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
@@ -408,10 +409,10 @@ export function renderPage(html:string, origin:string, path:string) {
   return html.replace('<html lang="en">', fr ? '<html lang="fr-CA">' : '<html lang="en">')
     .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
-    .replace("</head>", `<link rel="canonical" href="${url}">${alternateLinks}
+    .replace("</head>", `<link rel="canonical" href="${url}">${alternateLinks}${feedLink}
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}"><meta property="og:type" content="${socialPageType(path)}">
 <meta name="twitter:card" content="summary">
 <script id="brand-schema" type="application/ld+json">${JSON.stringify(graph(origin,path))}</script></head>`)
-    .replace('<div id="root"></div>', '<div id="root">'+body+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">'+(fr ? "Ressources" : "Resources")+'</a></div>');
+    .replace('<div id="root"></div>', '<div id="root">'+body+follow+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">'+(fr ? "Ressources" : "Resources")+'</a></div>');
 }

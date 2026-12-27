@@ -1,6 +1,8 @@
 import { launchMarkets, marketChecks, marketSources, regionalGuide } from "./insights";
 
 export const frenchGuide = {
+  published: "2026-12-27T20:13:15.011Z",
+  updated: "2026-12-27T20:13:15.011Z",
   path: "/resources/lancer-un-livre-au-canada-et-aux-etats-unis",
   title: "Lancer un livre au Canada et aux États-Unis",
   intro: "Avant d’envoyer votre infolettre ou de publier une bande-annonce, vérifiez les liens, les prix et les dates de parution dans chaque pays. Téléchargez votre liste de vérification en français.",
