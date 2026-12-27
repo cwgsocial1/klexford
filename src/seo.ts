@@ -18,6 +18,18 @@ export const regionalTools = [
 
 export const companyStory = "Ayodele Ezekiel founded Klexford in 2025 and serves as its CEO. With offices in Albuquerque, New Mexico, and Lagos, Nigeria, the team of 20 provides book marketing, AI video production, website design and CRM automation.";
 export const launchIntro = "Klexford plans book launches and produces AI book trailers for independent authors and publishers reaching readers in Canada, the United States and beyond.";
+export const authorLaunch = {
+  path: "/who-we-help/authors-publishers",
+  heading: "Can I use one book link for Canada and the US?",
+  intro: "Yes. Send readers to one book page where they can choose the edition and then the store. A Canadian reader may want the English edition, and a US reader may want the French one. Keep both choices available regardless of location.",
+  example: "For example, if the English paperback is on sale in the US and the French paperback is on preorder in Canada, give each button its own label.",
+  english: "Buy the English paperback in the US",
+  french: "Précommander le livre broché en français au Canada",
+  check: "Open each link on a phone. Match the sample language, release date and format to the listing, then check that Canadian prices show CAD and US prices show USD.",
+  enGuide: "Canada and US launch checklist",
+  frGuide: "Guide en français pour le Canada et les États-Unis"
+} as const;
+
 export const regionalBrief = "For a launch in both countries, share your cover, synopsis and release date for each edition. We can plan the reader emails, script the trailer and create separate endings if one store is taking preorders while the other is already selling the book.";
 export const launchExamples = [
   ["A debut novel with a finished cover", "Open a 30-second trailer with one unresolved scene. End on the cover and a link to chapter one. Use the same opening line on the sample page so readers know they landed in the right place.", "/resources/how-to-script-a-30-second-book-trailer", "See the timed trailer script"],
@@ -150,8 +162,8 @@ export const pages: Record<string, [string,string]> = {
     "Klexford creates brand identities, campaign graphics and promotional videos for authors and businesses, from the first concept to final files."
   ],
   "/who-we-help/authors-publishers": [
-    "Book marketing and launch planning for authors | Klexford",
-    "Book marketing, preparation, publishing support and author websites."
+    "Book launch planning for Canada and the US | Klexford",
+    "Klexford helps authors and publishers plan book launches, trailers and author websites. Check Canadian and US store links with a guide in English or French."
   ],
   "/who-we-help/creators": [
     "Portfolio websites for creators and personal brands | Klexford",
@@ -342,6 +354,15 @@ export function renderPage(html:string, origin:string, path:string) {
       '<h2>'+escape(edition.heading)+'</h2>' + edition.markets.map(({name,checks}) =>
       '<h3>'+escape(name)+'</h3><ul>'+checks.map(task=>'<li>'+escape(task)+'</li>').join("")+'</ul>'
     ).join("") : "";
+  const authorExample = path === authorLaunch.path ? [
+    '<section id="reader-links"><h2>'+escape(authorLaunch.heading)+'</h2>',
+    '<p>'+escape(authorLaunch.intro)+'</p><p>'+escape(authorLaunch.example)+'</p>',
+    '<ul><li>'+escape(authorLaunch.english)+'</li><li lang="fr-CA">'+escape(authorLaunch.french)+'</li></ul>',
+    '<p>'+escape(authorLaunch.check)+'</p>',
+    '<a href="'+regionalGuide.path+'">'+escape(authorLaunch.enGuide)+'</a></section>'
+  ].join("") : "";
+  const frenchShortcut = path === authorLaunch.path || path === regionalGuide.to || path === trailerPath
+    ? '<p><a lang="fr-CA" hreflang="fr-CA" href="'+frenchGuide.path+'">'+escape(authorLaunch.frGuide)+'</a></p>' : "";
   const handoff = audienceKey === "agencies" ?
     '<section id="'+agencyLaunch.id+'"><h2>'+escape(agencyLaunch.title)+'</h2><p>'+escape(agencyLaunch.example)+'</p><ol>'+
     agencyLaunch.roles.map(([role,task]) => '<li><strong>'+escape(role)+'</strong> '+escape(task)+'</li>').join("")+
@@ -360,7 +381,7 @@ export function renderPage(html:string, origin:string, path:string) {
     "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
     "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",
     "<h2>Example project check</h2><p>"+escape(example[1])+"</p>",
-    handoff,
+    handoff, authorExample,
     "<h2>"+escape(brief.question)+"</h2><p>"+escape(brief.answer)+"</p>"
   ].join("") : path === "/book-author-services/book-marketing"
     ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Can one team plan the launch and make the trailer?</h2><p>'+escape(regionalBrief)+'</p><h2>Three example launch plans</h2>'+
@@ -380,7 +401,7 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
     '<a href="/start-a-project">Start a Project</a>'
   ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}${bylineDate}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
-  const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? ["/book-author-services/book-marketing"] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
+  const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? [regionalGuide.to, trailerPath] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
     : path === trailerPath ? [regionalGuide.path, regionalGuide.to, founderPath, "/resources/how-to-script-a-30-second-book-trailer", "/resources/how-to-compare-ai-book-trailer-production-quotes", "/resources/who-approves-the-face-in-an-ai-book-trailer", "/start-a-project"]
@@ -388,7 +409,7 @@ export function renderPage(html:string, origin:string, path:string) {
     : edition ? [regionalGuide.to, trailerPath, "/tools/book-launch-checklist"]
     : article ? [article.to]
     : path === founderPath ? ["/book-author-services/book-marketing", "/branding-creative", "/growth-studio", "/website-development", "/crm-automation"]
-    : department ? [...(path === "/website-development" ? ["/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"] : []), ...(path === "/book-author-services" ? [trailerPath, "/resources/how-to-compare-ai-book-trailer-production-quotes"] : []), ...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]
+    : department ? [...(path === "/website-development" ? ["/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"] : []), ...(path === "/book-author-services" ? [trailerPath, "/resources/how-to-compare-ai-book-trailer-production-quotes"] : []), ...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? [regionalGuide.to, authorLaunch.path] : []), ...department.related.map(key => "/" + key)]
     : [];
   const links = featured.length ? '<nav'+(fr ? ' lang="en"' : '')+' aria-label="Explore Klexford"><ul>' + featured.map(key =>
     '<li><a href="'+escape(key)+'">'+escape(pages[key][0].split(" | ")[0])+'</a></li>').join("") + '</ul></nav>' : "";
@@ -414,5 +435,5 @@ export function renderPage(html:string, origin:string, path:string) {
 <meta property="og:url" content="${url}"><meta property="og:type" content="${socialPageType(path)}">
 <meta name="twitter:card" content="summary">
 <script id="brand-schema" type="application/ld+json">${JSON.stringify(graph(origin,path))}</script></head>`)
-    .replace('<div id="root"></div>', '<div id="root">'+body+follow+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">'+(fr ? "Ressources" : "Resources")+'</a></div>');
+    .replace('<div id="root"></div>', '<div id="root">'+body+frenchShortcut+follow+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">'+(fr ? "Ressources" : "Resources")+'</a></div>');
 }

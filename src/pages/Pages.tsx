@@ -1,8 +1,9 @@
 import { regionalGuide } from "../insights";
+import { frenchGuide } from "../launchEditions";
 import { agencyLaunch, launchHandoff, listingOptions } from "../agencyLaunch";
 import { BookingTimePreview } from "../components/BookingTimePreview";
 import { bookingExample, bookGroups, departmentGuides } from "../departmentGuides";
-import {projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyProfiles, companyStory, regionalTools, parentStory, bioText, expertise, founderPath} from "../seo";
+import {authorLaunch, projectIntro, projectPlans, audienceExamples, audienceBriefs, audienceExtra, pages, launchIntro, regionalBrief, launchExamples, trailerPath, trailerIntro, trailerSteps, founderServices, companyProfiles, companyStory, regionalTools, parentStory, bioText, expertise, founderPath} from "../seo";
 import { database, useWorkspaceData } from "../lib/operations";
 import { ExpertRegistrationForm } from "../components/ExpertRegistrationForm";
 import { useSiteSettings } from "../lib/siteSettings";
@@ -69,6 +70,10 @@ function ProjectExamples({ tags }: { tags: string[] }) {
   </Section>;
 }
 
+function FrenchLaunchLink() {
+  return <Link className="underline underline-offset-4" lang="fr-CA" hrefLang="fr-CA" to={frenchGuide.path}>{authorLaunch.frGuide}</Link>;
+}
+
 export function ServiceDetail({ slug }: { slug: string }) {
   const service = services.find(s => s.slug === slug);
   const guide = departmentGuides[slug];
@@ -110,6 +115,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
     <Section className="bg-ink text-white"><div className="grid items-start gap-8 lg:grid-cols-2">
       <h2 className="text-4xl">Scope &amp; handover</h2><div><p className="text-lg">{guide.agreement}</p>
       <p className="mt-5">If the brief spans departments, agree on a coordinator and the delivery owner for each part of the work.</p>
+      {book && <Link to={authorLaunch.path} className="mt-5 inline-block underline underline-offset-4">Plan a book launch in Canada and the US</Link>}
       <div className="mt-6 flex flex-wrap gap-4">{services.filter(s => guide.related.includes(s.slug)).map(s => <Link className="underline underline-offset-4" to={s.route} key={s.slug}>{s.title}</Link>)}</div></div>
     </div></Section>
     <ProjectExamples tags={guide.examples}/>
@@ -162,6 +168,7 @@ export function BookMarketing() {
         <div className="flex flex-wrap gap-x-6 gap-y-3 underline">
           <Link to={trailerPath}>Build a trailer brief from one scene</Link>
           <Link to={regionalGuide.path}>Check your launch in Canada and the US</Link>
+          <FrenchLaunchLink/>
           <Link to="/tools/book-launch-checklist">Use the four-week launch checklist</Link>
         </div>
       </div>
@@ -241,7 +248,7 @@ export function AudienceDetail() {
   const brief = audienceBriefs[a.slug];
   const [serviceTitle, check, guide] = audienceExamples[a.slug];
   return (<>
-    <PageHero eyebrow="Who We Help" title={a.title} text={a.slug === "agencies" ? pages[a.route][1] : a.desc} image={a.image}>
+    <PageHero eyebrow="Who We Help" title={a.title} text={a.slug === "agencies" || a.route === authorLaunch.path ? pages[a.route][1] : a.desc} image={a.image}>
       <Link to={`/start-a-project?type=${encodeURIComponent(a.title)}&source=${encodeURIComponent(a.route)}`} className="btn-primary">Start a Project</Link>
       {a.slug === "authors-publishers" && <Link className="btn-ghost" to="/book-author-services/book-marketing">Plan a book launch</Link>}
     </PageHero>
@@ -256,6 +263,27 @@ export function AudienceDetail() {
     </Section>
     <Section className="bg-ink text-white"><div className="grid gap-8 lg:grid-cols-2"><h2 className="text-4xl">From brief to delivery</h2><p className="max-w-2xl text-lg">{brief.plan}</p></div></Section>
     <Section><div className="max-w-3xl space-y-4"><h2 className="text-3xl font-semibold">{serviceTitle}</h2><p className="leading-7"><strong>Example project check. </strong>{check}</p><Link className="font-semibold underline" to={guide}>{pages[guide][0].split(" | ")[0]}</Link></div></Section>
+    {a.route === authorLaunch.path && <Section className="bg-slate-50">
+      <div className="grid items-start gap-8 lg:grid-cols-2" id="reader-links">
+        <div className="space-y-5">
+          <h2 className="max-w-lg text-3xl font-semibold tracking-tight">{authorLaunch.heading}</h2>
+          <p className="max-w-xl leading-7 text-slate-700">{authorLaunch.intro}</p>
+          <div className="flex flex-col items-start gap-3 font-semibold">
+            <Link className="underline underline-offset-4" to={regionalGuide.path}>{authorLaunch.enGuide}</Link>
+            <FrenchLaunchLink/>
+            <Link className="underline underline-offset-4" to={trailerPath}>Plan the final shot of a book trailer</Link>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 leading-7 sm:p-8">
+          <p>{authorLaunch.example}</p>
+          <ul className="my-5 space-y-2 border-l-2 border-brand-500 pl-5 font-semibold">
+            <li>{authorLaunch.english}</li>
+            <li lang="fr-CA">{authorLaunch.french}</li>
+          </ul>
+          <p className="text-slate-600">{authorLaunch.check}</p>
+        </div>
+      </div>
+    </Section>}
     {a.slug === "agencies" && <AgencyLaunchHandoff/>}
     <ProjectExamples tags={brief.tags}/>
     <Section><Heading eyebrow="FAQ" pre="Questions from" accent={a.title} center /><div className="mt-10"><FAQ items={[{ q: brief.question, a: brief.answer }, { q: "What should I bring to the first conversation?", a: "Share your main goal, timeline, existing materials and a budget range. We use these details to agree on the work, the project owner and the review points." }]} /></div></Section>
@@ -475,6 +503,7 @@ export function BookTrailers() {
       </div>
       <div className="mt-10 flex flex-wrap gap-6 underline">
         <Link to={regionalGuide.path}>Check the Canadian and US versions of your trailer</Link>
+        <FrenchLaunchLink/>
         <Link to={regionalGuide.to}>Plan your book launch</Link>
         <Link to="/resources/how-to-compare-ai-book-trailer-production-quotes">Compare production quotes</Link>
         <Link to="/resources/how-to-script-a-30-second-book-trailer">See a timed script</Link>
