@@ -3,7 +3,7 @@ import { siteOrigin } from "../../config/public-supabase.json";
 import {graph, pages as brandPages} from "../seo";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Instagram, Linkedin } from "lucide-react";
 import { audiences, services } from "../data";
 import { useSiteSettings } from "../lib/siteSettings";
 import Brand from "./Brand";
@@ -142,6 +142,14 @@ export default function Layout() {
           <a className="hover:underline" href="tel:+17408604870">Call +1 740 860 4870</a>
         </div>
       </address>
+      <nav aria-label="Social media" className="flex flex-wrap gap-x-6 gap-y-1 pb-5 text-sm">
+        <a href="https://www.instagram.com/klexfordofficial/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
+          <Instagram size={17} aria-hidden="true"/> Instagram — @klexfordofficial
+        </a>
+        <a href="https://www.linkedin.com/company/klexford/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 hover:underline">
+          <Linkedin size={17} aria-hidden="true"/> LinkedIn — Klexford
+        </a>
+      </nav>
       <div className="pb-5 text-xs text-white/70">© {new Date().getFullYear()} {agency_name}{configured && <Analytics path={pathname}/>}</div>
     </div></footer>
   </>;
