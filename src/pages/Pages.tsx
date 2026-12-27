@@ -377,7 +377,7 @@ function TrailerSample() {
   if (!sample || (!sample.video_path && !sample.drive_url)) return null;
   return <aside className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
     <h2 className="break-words text-xl font-semibold">Klexford portfolio · {sample.title}</h2>
-    <p className="my-3 leading-7">Watch this 32-second memoir trailer on a phone. What do the records and the campaign poster tell you about the story before the cover appears? On the final frame, check how easily you can read the title.</p>
+    <p className="my-3 leading-7">Watch this memoir trailer on a phone. What do the records and the campaign poster tell you about the story before the cover appears? On the final frame, check how easily you can read the title.</p>
     <Link className="font-semibold underline" to={portfolioUrl(sample)}>Watch the book trailer and read the production brief</Link>
   </aside>;
 }
