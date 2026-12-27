@@ -2,7 +2,8 @@ import { launchDescription, launchTasks, launchTimeline, launchResources } from 
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
 import { agencyLaunch } from "../agencyLaunch";
-import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "../insights";
+import { insights, discoverySources } from "../insights";
+import { frenchGuide, launchEdition, launchChecklist, type LaunchEdition } from "../launchEditions";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
@@ -165,6 +166,7 @@ export function ResourceDirectory() {
     <PageHero eyebrow="Resources" title="Field guides." text="Practical notes for preparing a book, building a digital presence and improving the way inquiries reach your team."/>
     <section className="library-content container-x" aria-label="Resource library">
       <div className="library-tabs">{["All resources", "Books & Authors", "Business & Digital"].map(label => <button key={label} aria-pressed={label === group} onClick={() => setGroup(label)}>{label}</button>)}</div>
+      {group !== "Business & Digital" && <p lang="fr-CA" className="mb-6"><Link className="font-semibold underline underline-offset-4" hrefLang="fr-CA" to={frenchGuide.path}>Guide en français · {frenchGuide.title}</Link></p>}
       <p className="sr-only" role="status">{visible.length} resources shown.</p>
       <div className="library-grid library-results" key={group}>{visible.map(r => <DirectoryCard key={r.title} title={r.title} image={r.image} text={readings[r.title].intro} type={readings[r.title].group} to={resourcePath(r.title)}/>)}</div>
     </section>
@@ -211,27 +213,17 @@ function LaunchCalculator(){
   </section>;
 }
 
-function RegionalLaunchChecks() {
+function RegionalLaunchChecks({edition}:{edition:LaunchEdition}) {
   const [checked, setChecked] = useState<string[]>([]);
-  const markets = launchMarkets.map(({name, currency}) => {
-    const tasks = marketChecks(currency).map((task, index) => {
-      const id = currency + "-" + index;
-      return { id, task, done: checked.includes(id) };
-    });
-    const progress = tasks.filter(task => task.done).length + " of " + tasks.length;
-    return { name, tasks, progress };
-  });
-  const report = [regionalGuide.title, ...markets.flatMap(({name, progress, tasks}) =>
-    ["", name + " · " + progress, ...tasks.map(({done,task}) => (done ? "[x] " : "[ ] ") + task)]
-  )].join("\n");
+  const { markets, report } = launchChecklist(edition, checked);
 
   return <section className="my-8 rounded-2xl bg-slate-100 p-4 sm:p-6" aria-labelledby="market-title">
-    <h2 id="market-title">Check each market before launch</h2>
-    <p>Tick each item after you test it. Download your checklist before leaving the page to keep a copy.</p>
+    <h2 id="market-title">{edition.heading}</h2>
+    <p>{edition.instructions}</p>
     <div className="my-5 grid gap-4 sm:grid-cols-2">
       {markets.map(({name, tasks, progress}) => <fieldset key={name} className="min-w-0 rounded-xl bg-white px-4 pb-3 pt-1">
         <legend className="rounded-lg bg-white px-2 pt-2 font-semibold">{name}</legend>
-        <output className="block px-2 text-sm text-slate-600" aria-live="polite">{name} · {progress} checked</output>
+        <output className="block px-2 text-sm text-slate-600" aria-live="polite">{name} · {progress}</output>
         <div className="library-task-list text-sm leading-5">{tasks.map(({task, done, id}) =>
           <label key={id}><input type="checkbox" checked={done} aria-label={name + " — " + task} onChange={()=>
             setChecked(old => old.includes(id) ? old.filter(item=>item!==id) : [...old,id])
@@ -239,12 +231,49 @@ function RegionalLaunchChecks() {
         )}</div>
       </fieldset>)}
     </div>
-    <a className="font-semibold underline" download="book-launch-canada-us.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(report)}>Download checklist (.txt)</a>
+    <a className="font-semibold underline" download={edition.filename} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(report)}>{edition.download}</a>
   </section>;
+}
+
+function FurtherReading({current}:{current:string}) {
+  return <nav aria-label="Further reading" className="mt-10 border-t pt-5">
+    <h2>Further reading</h2>
+    <ul className="space-y-3">{insights.filter(item=>item.path!==current).map(item=>
+      <li key={item.path}><Link className="underline" to={item.path}>{item.title}</Link></li>)}</ul>
+  </nav>;
+}
+
+function LaunchArticle({edition}:{edition:LaunchEdition}) {
+  const {guide, lang, otherLang, otherPath} = edition;
+  const fr = lang === "fr-CA";
+  return <>
+    <PageHero eyebrow={edition.eyebrow} title={guide.title} text={guide.intro} image={IMG.bookLaunch}>
+      <Link className="btn-ghost" lang={otherLang} hrefLang={otherLang} to={otherPath}><Globe size={16} aria-hidden="true"/>{edition.otherLabel}</Link>
+    </PageHero>
+    <Detail back="/resources" label={edition.back}>
+      <p><Link to="/about" className="underline">{edition.byline}</Link></p>
+      <RegionalLaunchChecks edition={edition} key={lang}/>
+      {guide.sections.map(([heading, detail]) => <div key={heading}><h2>{heading}</h2><p>{detail}</p></div>)}
+      <section>
+        <h2>{edition.references}</h2>
+        <ul>{edition.sources.map(([label,href]) => <li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul>
+        <p className="mt-6"><Link className="underline" to={"/who-we-help/agencies#"+agencyLaunch.id}>{fr ? "Préparer les consignes pour les deux bandes-annonces (en anglais)" : agencyLaunch.linkLabel}</Link></p>
+        {fr ? <p className="mt-6">Deux outils en anglais pour aller plus loin</p> : null}
+        <ul className="mt-4">
+          <li><Link className="underline" to="/tools/book-launch-checklist">{fr ? "Planifier les quatre semaines avant la parution" : "Use the four-week launch checklist"}</Link></li>
+          <li><Link className="underline" to="/book-author-services/ai-book-trailers">{fr ? "Préparer le scénario d’une bande-annonce" : "Build a brief for your book trailer"}</Link></li>
+        </ul>
+      </section>
+      <Link to={guide.to} className="btn-primary">{edition.action}<ArrowRight size={16}/></Link>
+      {!fr && <FurtherReading current={guide.path}/>}
+    </Detail>
+  </>;
 }
 
 export function Article() {
   const { slug: id } = useParams();
+  const edition = launchEdition("/resources/"+id);
+  if (edition) return <LaunchArticle edition={edition}/>;
   const article = resources.find(r => slug(r.title) === id);
   if (!article) return <EmptyPath to="/resources" label="Browse resources"/>;
   const guide = readings[article.title];
@@ -253,21 +282,10 @@ export function Article() {
     <Detail back="/resources" label="All resources">
       {insights.some(a=>a.title===article.title) && <p>By <Link to="/about" className="underline">Klexford</Link></p>}
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
-      {resourcePath(article.title)===regionalGuide.path && <RegionalLaunchChecks/>}
       {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
       {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
-      {resourcePath(article.title)===regionalGuide.path && <section>
-        <h2>Amazon marketplace guidance</h2>
-        <ul>{marketSources.map(([label,href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul>
-        <p className="mt-6"><Link className="underline" to={"/who-we-help/agencies#"+agencyLaunch.id}>{agencyLaunch.linkLabel}</Link></p>
-        <p className="mt-6">Use the <Link className="underline" to="/tools/book-launch-checklist">four-week launch checklist</Link> to set your dates or <Link className="underline" to="/book-author-services/ai-book-trailers">build a brief for your book trailer</Link>.</p>
-      </section>}
       <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
-      <nav aria-label="Further reading" className="mt-10 border-t pt-5">
-        <h2>Further reading</h2>
-        <ul className="space-y-3">{insights.filter(item=>item.path!==resourcePath(article.title)).map(item=>
-          <li key={item.path}><Link className="underline" to={item.path}>{item.title}</Link></li>)}</ul>
-      </nav>
+      <FurtherReading current={resourcePath(article.title)}/>
     </Detail>
   </>;
 }

@@ -1,7 +1,8 @@
 import { agencyLaunch } from "./agencyLaunch";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
-import { insights, discoverySources, regionalGuide, launchMarkets, marketChecks, marketSources } from "./insights";
+import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
+import { frenchGuide, launchEdition, launchEditions } from "./launchEditions";
 export const companyProfiles = {
   Instagram: "https://www.instagram.com/klexfordofficial/",
   LinkedIn: "https://www.linkedin.com/company/klexford/",
@@ -118,6 +119,7 @@ export const audienceExamples: Record<string, [string, string, string]> = {
 };
 export const pages: Record<string, [string,string]> = {
   [regionalGuide.path]: [regionalGuide.title + " | Klexford", regionalGuide.intro],
+  [frenchGuide.path]: [frenchGuide.title + " | Klexford", frenchGuide.intro],
 
   "/resources/who-approves-the-face-in-an-ai-book-trailer": ["Who approves the face in an AI book trailer | Klexford","An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live."],
   "/resources/how-to-script-a-30-second-book-trailer": ["How to script a 30-second book trailer | Klexford","Give readers one reason to open the book. Here’s a timed script for a fictional mystery, with a test you can run before producing any video."],
@@ -253,8 +255,16 @@ export const pages: Record<string, [string,string]> = {
   [founderPath]: ["Ayodele Ezekiel | Book Marketing Consultant & Klexford Founder", "Meet Ayodele Ezekiel, founder and CEO of Klexford, a book marketing consultant and creative strategist specializing in AI video and digital growth."],
   "/book-author-services/book-marketing": ["Book Marketing, Launch Plans & AI Book Trailers | Klexford", launchIntro]
 };
+function findArticle(path:string) {
+  return launchEdition(path)?.guide ?? insights.find(item => item.path === path);
+}
+
+export function alternateEditions(path:string, origin:string) {
+  return launchEdition(path) ? launchEditions.map(({guide,lang}) => ({lang,href:origin+guide.path})) : [];
+}
+
 export function socialPageType(path:string) {
-  return path === founderPath ? "profile" : insights.some(item => item.path === path) ? "article" : "website";
+  return path === founderPath ? "profile" : findArticle(path) ? "article" : "website";
 }
 
 function serviceMarkets(path:string) {
@@ -265,7 +275,8 @@ function serviceMarkets(path:string) {
 }
 
 export function graph(origin:string, path:string) {
-  const article = insights.find(a=>a.path===path);
+  const article = findArticle(path);
+  const edition = launchEdition(path);
   const org = origin + "/#organization", person = origin + founderPath + "#person";
   const servicePaths = [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"];
   const service = servicePaths.includes(path);
@@ -303,8 +314,12 @@ export function graph(origin:string, path:string) {
       itemListElement:trail.map((route,index)=>({"@type":"ListItem",position:index+1,
         name:route === "/" ? "Klexford" : pages[route][0].split(" | ")[0],item:origin+route}))}] : []),
     ...(article ? [{"@type":"Article",
+      ...(edition ? {
+        inLanguage:edition.lang, citation:edition.sources.map(([,href])=>href),
+        [edition.lang === "en" ? "workTranslation" : "translationOfWork"]:{"@id":origin+edition.otherPath+"#article"}
+      } : {}),
       ...(subject ? {about:subject.itemOffered} : article.to === founderPath ? {about:{"@id":person}} : {}),"@id":origin+path+"#article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
-    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,isPartOf:{"@id":site},...(path !== "/" ? {breadcrumb:{"@id":breadcrumb}} : {}),...(service || article ? {mainEntity:{"@id":origin+path+(article?"#article":"#service")}} : {}),name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
+    {"@type":path===founderPath?"ProfilePage":path==="/about"?"AboutPage":"WebPage",url:origin+path,...(edition ? {inLanguage:edition.lang} : {}),isPartOf:{"@id":site},...(path !== "/" ? {breadcrumb:{"@id":breadcrumb}} : {}),...(service || article ? {mainEntity:{"@id":origin+path+(article?"#article":"#service")}} : {}),name:pages[path][0],publisher:{"@id":org},...(path===founderPath || path==="/" || path==="/about" ? {mainEntity:{"@id":path===founderPath?person:org}} : {})}
   ]};
 }
 
@@ -312,23 +327,28 @@ export function renderPage(html:string, origin:string, path:string) {
   const escape = (s:string) => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const [title, description] = pages[path].map(escape);
   const url = origin + path;
-  const article = insights.find(a=>a.path===path);
+  const article = findArticle(path);
+  const edition = launchEdition(path);
   const department = departmentGuides[path.slice(1)];
   const audienceKey = path.startsWith("/who-we-help/") ? path.slice("/who-we-help/".length) : "";
   const example = audienceExamples[audienceKey];
   const brief = audienceBriefs[audienceKey];
-  const regionalChecks = path === regionalGuide.path
-    ? '<h2>Check each market before launch</h2>' + launchMarkets.map(({name,currency}) =>
-      '<h3>'+escape(name)+'</h3><ul>'+marketChecks(currency).map(task=>'<li>'+escape(task)+'</li>').join("")+'</ul>'
+  const fr = edition?.lang === "fr-CA";
+  const alternateLinks = alternateEditions(path,origin).map(({lang,href}) =>
+    '<link rel="alternate" hreflang="'+lang+'" href="'+escape(href)+'">').join("");
+  const regionalChecks = edition
+    ? '<p><a lang="'+edition.otherLang+'" hreflang="'+edition.otherLang+'" href="'+edition.otherPath+'">'+escape(edition.otherLabel)+'</a></p>'+
+      '<h2>'+escape(edition.heading)+'</h2>' + edition.markets.map(({name,checks}) =>
+      '<h3>'+escape(name)+'</h3><ul>'+checks.map(task=>'<li>'+escape(task)+'</li>').join("")+'</ul>'
     ).join("") : "";
   const handoff = audienceKey === "agencies" ?
     '<section id="'+agencyLaunch.id+'"><h2>'+escape(agencyLaunch.title)+'</h2><p>'+escape(agencyLaunch.example)+'</p><ol>'+
     agencyLaunch.roles.map(([role,task]) => '<li><strong>'+escape(role)+'</strong> '+escape(task)+'</li>').join("")+
     '</ol><a href="'+escape(regionalGuide.path)+'">'+escape(agencyLaunch.guideLabel)+'</a></section>' : "";
-  const regionalReferences = path === regionalGuide.path
-    ? '<h2>Amazon marketplace guidance</h2><ul>'+marketSources.map(([label,href])=>
+  const regionalReferences = edition
+    ? '<h2>'+escape(edition.references)+'</h2><ul>'+edition.sources.map(([label,href])=>
       '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>'+
-      '<p><a href="/who-we-help/agencies#'+agencyLaunch.id+'">'+escape(agencyLaunch.linkLabel)+'</a></p>' : "";
+      '<p><a href="/who-we-help/agencies#'+agencyLaunch.id+'">'+escape(fr ? "Préparer les consignes pour les deux bandes-annonces (en anglais)" : agencyLaunch.linkLabel)+'</a></p>' : "";
   const body = path === "/tools/book-launch-checklist" ?
     '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p><ol>'+
     launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
@@ -358,20 +378,20 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
     '<a href="/start-a-project">Start a Project</a>'
-  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>By Klexford</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
+  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? ["/book-author-services/book-marketing"] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
     : path === trailerPath ? [regionalGuide.path, regionalGuide.to, founderPath, "/resources/how-to-script-a-30-second-book-trailer", "/resources/how-to-compare-ai-book-trailer-production-quotes", "/resources/who-approves-the-face-in-an-ai-book-trailer", "/start-a-project"]
     : path === "/book-author-services/book-marketing" ? ["/tools/book-launch-checklist", trailerPath, founderPath]
-    : path === regionalGuide.path ? [regionalGuide.to, trailerPath, "/tools/book-launch-checklist"]
+    : edition ? [regionalGuide.to, trailerPath, "/tools/book-launch-checklist"]
     : article ? [article.to]
     : path === founderPath ? ["/book-author-services/book-marketing", "/branding-creative", "/growth-studio", "/website-development", "/crm-automation"]
     : department ? [...(path === "/website-development" ? ["/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website"] : []), ...(path === "/book-author-services" ? [trailerPath, "/resources/how-to-compare-ai-book-trailer-production-quotes"] : []), ...(path === "/crm-automation" ? ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel"] : []), ...(path === "/book-author-services" ? ["/book-author-services/book-marketing"] : []), ...department.related.map(key => "/" + key)]
     : [];
-  const links = featured.length ? '<nav aria-label="Explore Klexford"><ul>' + featured.map(key =>
+  const links = featured.length ? '<nav'+(fr ? ' lang="en"' : '')+' aria-label="Explore Klexford"><ul>' + featured.map(key =>
     '<li><a href="'+escape(key)+'">'+escape(pages[key][0].split(" | ")[0])+'</a></li>').join("") + '</ul></nav>' : "";
-  const guides = path === "/resources"
+  const guides = fr ? [] : path === "/resources"
     ? Object.keys(pages).filter(key => key.startsWith("/resources/"))
     : path === "/" || path === founderPath || path === "/book-author-services/book-marketing" || article
       ? insights.map(item => item.path).filter(key => key !== path)
@@ -383,14 +403,15 @@ export function renderPage(html:string, origin:string, path:string) {
   const footerProfiles = path === "/about" ? companyProfiles : {
     Instagram: companyProfiles.Instagram, LinkedIn: companyProfiles.LinkedIn
   };
-  const profiles = '<nav aria-label="Company profiles"><ul>' +
+  const profiles = '<nav'+(fr ? ' lang="en"' : '')+' aria-label="Company profiles"><ul>' +
     Object.entries(footerProfiles).map(([label,href]) => '<li><a href="'+escape(href)+'">Klexford on '+escape(label)+'</a></li>').join("") + '</ul></nav>';
-  return html.replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
+  return html.replace('<html lang="en">', fr ? '<html lang="fr-CA">' : '<html lang="en">')
+    .replace(/<title>.*?<\/title>/, "<title>"+title+"</title>")
     .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="'+description+'">')
-    .replace("</head>", `<link rel="canonical" href="${url}">
+    .replace("</head>", `<link rel="canonical" href="${url}">${alternateLinks}
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}"><meta property="og:type" content="${socialPageType(path)}">
 <meta name="twitter:card" content="summary">
 <script id="brand-schema" type="application/ld+json">${JSON.stringify(graph(origin,path))}</script></head>`)
-    .replace('<div id="root"></div>', '<div id="root">'+body+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">Resources</a></div>');
+    .replace('<div id="root"></div>', '<div id="root">'+body+tools+links+reading+profiles+'<a href="/">Klexford</a> · <a href="/ayodele-ezekiel">Ayodele Ezekiel</a> · <a href="/services">Services</a> · <a href="/resources">'+(fr ? "Ressources" : "Resources")+'</a></div>');
 }

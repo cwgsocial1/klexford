@@ -12,6 +12,10 @@ export const regionalGuide = {
       "Suppose a paperback is listed at CAD 22 in Canada and USD 16 in the US. A caption saying “Only $16” can confuse Canadian readers. Put both currencies beside the relevant links, or keep prices out of the trailer and show them on a page you can update. If you use Amazon KDP, check Amazon.ca and Amazon.com separately. For a Canadian hardcover listing, KDP also requires availability on Amazon.com."
     ],
     [
+      "Do I need a second ISBN to sell the same book in the US?",
+      "The same edition in the same format keeps its ISBN across borders. A translation or a different format, such as a hardcover instead of a paperback, needs its own identifier. Before printing a QR code, compare the ISBN on the book with both store listings. Eligible Canadian publishers can request free ISBNs through ISBN Canada. Canadian publishers that publish exclusively in French apply through Bibliothèque et Archives nationales du Québec (BAnQ). The US ISBN agency is Bowker."
+    ],
+    [
       "Write two endings for one trailer",
       "Imagine a picture book about a bear that can’t sleep through its first winter. End the teaser with the bear peeking out of its den. Keep the title, author and illustrator credits legible. If the Canadian edition is on sale and the US edition is still on preorder, use “Read the first pages and buy in Canada” for one version and “Preview the story and preorder in the US” for the other. For a shared post, use “Read the first pages” and let readers choose their store."
     ],

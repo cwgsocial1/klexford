@@ -1,3 +1,4 @@
+import { frenchGuide } from "./src/launchEditions";
 import {pages as brandPages, companyProfiles, renderPage, founderPath} from "./src/seo";
 import { defineConfig, loadEnv, type Plugin, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
@@ -165,7 +166,7 @@ function sitemapPlugin(publicUrl: string | undefined, previewDeployment: boolean
           "/resources", "/tools", "/tools/visibility-check", "/book-author-services/book-marketing", "/book-author-services/ai-book-trailers",
           "/start-a-project", "/privacy", "/terms",
           ...services.map(s => s.route), ...audiences.map(a => a.route),
-          ...projectPaths, ...resources.map(r => resourcePath(r.title)),
+          ...projectPaths, ...resources.map(r => resourcePath(r.title)), frenchGuide.path,
           "/book-campaign-report.html", ...checklistIds.map(id => "/tools/" + id)
         ];
         const guide = ["# Klexford", "", "> Klexford is a publishing and digital services agency founded by Ayodele Ezekiel in 2025.", "", "## Company, services and resources", ""];

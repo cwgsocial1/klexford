@@ -1,6 +1,7 @@
 import Analytics, { configured } from "./Analytics";
 import { siteOrigin } from "../../config/public-supabase.json";
-import {companyProfiles, graph, pages as brandPages, socialPageType} from "../seo";
+import {alternateEditions, companyProfiles, graph, pages as brandPages, socialPageType} from "../seo";
+import {launchEdition} from "../launchEditions";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown, Instagram, Linkedin } from "lucide-react";
@@ -25,6 +26,8 @@ const footerGroups = [
 export default function Layout() {
   const { agency_name, contact_email } = useSiteSettings();
   const { pathname, hash } = useLocation();
+  const path = pathname.replace(/\/$/, "") || "/";
+  const language = launchEdition(path)?.lang ?? "en";
   const header = useRef<HTMLElement>(null);
   const main = useRef<HTMLElement>(null);
   const lastPath = useRef(pathname);
@@ -56,9 +59,24 @@ export default function Layout() {
       stop();
     };
   }, [pathname, hash]);
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node => node.remove());
+    const links = alternateEditions(path,siteOrigin).map(({lang,href}) => {
+      const link = document.createElement("link");
+      link.rel = "alternate";
+      link.hreflang = lang;
+      link.href = href;
+      document.head.append(link);
+      return link;
+    });
+    return () => {
+      links.forEach(node => node.remove());
+      document.documentElement.lang = "en";
+    };
+  }, [path,language]);
   useEffect(() => {
     const title = document.querySelector("main h1")?.textContent;
-    const path = pathname.replace(/\/$/, "") || "/";
     if (/^\/work\/[^/]+$/.test(path) && document.querySelector('link[data-project-canonical]')) return;
     const info = Object.prototype.hasOwnProperty.call(brandPages,path) ? brandPages[path] : undefined;
     document.title = info?.[0] || (title || "Studio") + " | " + agency_name;
@@ -82,7 +100,7 @@ export default function Layout() {
     schema.type = "application/ld+json";
     schema.textContent = JSON.stringify(graph(siteOrigin,path));
     document.head.append(schema);
-  }, [pathname, agency_name]);
+  }, [path, agency_name]);
   useEffect(() => {
     const outside = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) close(); };
     document.addEventListener("pointerdown", outside);
@@ -91,8 +109,8 @@ export default function Layout() {
   return <>
     <ReadingProgress/>
     <div className="route-curtain" aria-hidden="true" ref={curtain}/>
-    <a className="skip" href="#content">Skip to content</a>
-    <header ref={header} className={'masthead ' + (pathname === "/" ? "on-cover" : "")} onKeyDown={e => {
+    <a className="skip" href="#content">{language === "fr-CA" ? "Aller au contenu" : "Skip to content"}</a>
+    <header lang="en" ref={header} className={'masthead ' + (pathname === "/" ? "on-cover" : "")} onKeyDown={e => {
       if(e.key !== "Escape") return;
       const active = header.current?.querySelector<HTMLButtonElement>('.nav-group button[aria-expanded="true"]');
       if(active) { setGroup(""); active.focus(); } else { close(); header.current?.querySelector<HTMLButtonElement>(".menu-toggle")?.focus(); }
@@ -116,7 +134,7 @@ export default function Layout() {
       </div>
     </header>
     <main key={pathname} ref={main} id="content" tabIndex={-1} className={pathname === "/" ? undefined : "route-arrival"}><Outlet/></main>
-    <footer className="site-footer"><div className="container-x">
+    <footer lang="en" className="site-footer"><div className="container-x">
       <div className="footer-grid"><div>
         <Brand name={agency_name}/>
         <a href="https://cyberworldgroups.com" className="footer-partner">
