@@ -121,6 +121,7 @@ jobs:
                   self.in_json = False
                   self.article_depth = self.article_sections = self.article_paragraphs = 0
                   self.list_depth = self.steps = 0
+                  self.market_labels = []
                   self.feed(html)
                   self.close()
                   self.links = [urlsplit(urljoin(SITE + path, a["href"])) for a in self.tags.get("a", []) if a.get("href")]
@@ -159,6 +160,8 @@ jobs:
                       self.in_json = False
 
               def handle_data(self, text):
+                  if self.path == "/tools/visibility-check" and text.strip() in ("Canada", "United States", "Worldwide"):
+                      self.market_labels.append(text.strip())
                   if self.in_json:
                       data = json.loads(text)
                       for item in data.get("@graph", [data]):
@@ -196,6 +199,8 @@ jobs:
                         path + " feed link or language mismatch")
                   check(entry.findtext(atom+"title") == article["headline"] and entry.findtext(atom+"summary") == article["description"],
                         path + " differs from feed title or summary")
+                  check(len(entry.findall(atom+"published")) <= 1 and len(entry.findall(atom+"updated")) == 1,
+                        path + " invalid number of dates")
                   published, updated = entry.findtext(atom+"published"), entry.findtext(atom+"updated")
                   check(published or path in revision_only, path + " missing publication date")
                   check(published == article.get("datePublished") and updated == article["dateModified"] == dates[path],
@@ -267,6 +272,15 @@ jobs:
                   for source in work.get("citation", []):
                       check(any(link.geturl() == source["url"] for link in page.links), path + " cited page has no visible link")
                   return
+              compare = "/tools/visibility-check"
+              study = "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing"
+              if path == compare:
+                  check(page.steps >= 3 and {"compare-answers", "request-review"} <= page.ids and study in page.targets,
+                        "Missing visibility instructions, human review or supporting case study")
+                  for market in ("Canada", "United States", "Worldwide"):
+                      check(page.market_labels.count(market) >= 2, "Missing visibility questions for " + market)
+              if path in {"/", "/tools", "/growth-studio", MARKETING, study}:
+                  check(compare in page.targets, path + " missing visibility worksheet link")
               if path == "/tools/website-inquiry-checklist":
                   check(page.steps >= 6 and "/resources/is-your-website-ready-to-take-inquiries" in page.targets,
                         path + " missing inquiry steps or test guide")
@@ -318,6 +332,7 @@ jobs:
                   f"Checked {len(pages)} canonical pages including {guides} Atom guides and {projects} portfolio entries.",
                   f"Verified {len(pages)} pages reachable within {distance} links from the homepage.",
                   "Verified article sections in the initial HTML of every guide and all six website inquiry checklist steps.",
+                  "Verified visibility questions for three markets, the review section and five links to the worksheet.",
                   "Verified both fillable PDFs, their language metadata and links from the guides and checklist.",
                   f"Launch guide links: {counts[0]} pages point to English and {counts[1]} point to Canadian French.",
                   "PASS: English and French editions, Canada and US service areas, Googlebot, bingbot and OAI-SearchBot rules."
