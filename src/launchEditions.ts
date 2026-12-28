@@ -2,10 +2,10 @@ import { launchMarkets, marketChecks, marketSources, regionalGuide } from "./ins
 
 export const frenchGuide = {
   published: "2026-12-27T20:13:15.011Z",
-  updated: "2026-12-27T20:13:15.011Z",
+  updated: "2026-12-28T13:04:19.452Z",
   path: "/resources/lancer-un-livre-au-canada-et-aux-etats-unis",
   title: "Lancer un livre au Canada et aux États-Unis",
-  intro: "Avant d’envoyer votre infolettre ou de publier une bande-annonce, vérifiez les liens, les prix et les dates de parution dans chaque pays. Téléchargez votre liste de vérification en français.",
+  intro: "Vérifiez les liens, les prix et les dates de parution au Canada et aux États-Unis. Utilisez la liste en ligne ou imprimez la fiche gratuite d’une page.",
   to: regionalGuide.to,
   sections: [
     [
@@ -37,6 +37,12 @@ export const frenchGuide = {
 
 const english = {
   guide: regionalGuide,
+  worksheet: {
+    path: "/downloads/book-launch-link-test-canada-us.pdf",
+    title: "Book launch link test",
+    label: "Book launch link test (fillable PDF)",
+    note: "Send this blank sheet to a reader in each country. Compare the edition, price and button they see on a phone, then record what needs fixing."
+  },
   lang: "en", otherLang: "fr-CA", otherPath: frenchGuide.path, otherLabel: "Lire en français",
   eyebrow: "Books & Authors · Guide", back: "All resources", byline: "By Klexford",
   heading: "Check each market before launch",
@@ -55,6 +61,12 @@ const english = {
 
 const french = {
   guide: frenchGuide,
+  worksheet: {
+    path: "/downloads/test-liens-livre-canada-etats-unis.pdf",
+    title: "Test des liens du livre",
+    label: "Test des liens du livre (PDF à remplir)",
+    note: "Envoyez cette fiche vierge à une personne dans chaque pays. Comparez l’édition, le prix et le bouton qui s’affichent sur chaque téléphone, puis notez les corrections à faire."
+  },
   lang: "fr-CA", otherLang: "en", otherPath: regionalGuide.path, otherLabel: "Read in English",
   eyebrow: "Livres et édition · Guide", back: "Ressources en anglais", byline: "Par Klexford",
   heading: "Vérifications avant le lancement",

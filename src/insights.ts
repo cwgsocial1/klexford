@@ -2,7 +2,7 @@
 export const regionalGuide = {
   "title": "How to launch a book in Canada and the United States",
   "image": "bookLaunch",
-  "intro": "Use this free checklist to test Canadian and US book links, prices and release dates before you send a launch email or publish a trailer.",
+  "intro": "Check Canadian and US book links, prices and release dates before launch. Use the free online checklist or print a one-page worksheet to test both stores.",
   "sections": [
     [
       "Give readers a choice on the book page",
@@ -30,7 +30,7 @@ export const regionalGuide = {
     ]
   ],
   "published": "2026-12-27T10:47:47.123Z",
-  "updated": "2026-12-27T20:13:15.011Z",
+  "updated": "2026-12-28T13:04:19.452Z",
   "path": "/resources/how-to-launch-a-book-in-canada-and-the-united-states",
   "group": "Books & Authors",
   "to": "/book-author-services/book-marketing",

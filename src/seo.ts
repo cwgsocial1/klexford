@@ -3,7 +3,7 @@ import { feedPath, feedTitle, findArticle, guideDate, showsFeed } from "./guideF
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
-import { frenchGuide, launchEdition, launchEditions } from "./launchEditions";
+import { frenchGuide, launchEdition, launchEditions, type LaunchEdition } from "./launchEditions";
 export const companyProfiles = {
   Instagram: "https://www.instagram.com/klexfordofficial/",
   LinkedIn: "https://www.linkedin.com/company/klexford/",
@@ -325,6 +325,9 @@ export function graph(origin:string, path:string) {
     ...(article ? [{"@type":"Article",datePublished:article.published,dateModified:article.updated,
       ...(edition ? {
         inLanguage:edition.lang, citation:edition.sources.map(([,href])=>href),
+        hasPart:{"@type":"DigitalDocument",name:edition.worksheet.title,description:edition.worksheet.note,
+          url:origin+edition.worksheet.path,inLanguage:edition.lang,encodingFormat:"application/pdf",isAccessibleForFree:true,
+          publisher:{"@id":org}},
         [edition.lang === "en" ? "workTranslation" : "translationOfWork"]:{"@id":origin+edition.otherPath+"#article"}
       } : {}),
       ...(subject ? {about:subject.itemOffered} : article.to === founderPath ? {about:{"@id":person}} : {}),"@id":origin+path+"#article",headline:article.title,description:article.intro,author:{"@id":org},publisher:{"@id":org},mainEntityOfPage:origin+path}] : []),
@@ -349,8 +352,11 @@ export function renderPage(html:string, origin:string, path:string) {
   const follow = path === "/resources" ? '<p>Follow new guides in your reader with the <a href="'+feedPath+'">Klexford Atom feed</a>.</p>' : "";
   const alternateLinks = alternateEditions(path,origin).map(({lang,href}) =>
     '<link rel="alternate" hreflang="'+lang+'" href="'+escape(href)+'">').join("");
+  const sheetLink = ({worksheet, lang}:LaunchEdition) =>
+    '<a type="application/pdf" lang="'+lang+'" hreflang="'+lang+'" href="'+escape(worksheet.path)+'">'+escape(worksheet.label)+'</a>';
   const regionalChecks = edition
     ? '<p><a lang="'+edition.otherLang+'" hreflang="'+edition.otherLang+'" href="'+edition.otherPath+'">'+escape(edition.otherLabel)+'</a></p>'+
+      '<div id="worksheet"><p>'+sheetLink(edition)+'</p><p>'+escape(edition.worksheet.note)+'</p></div>'+
       '<h2>'+escape(edition.heading)+'</h2>' + edition.markets.map(({name,checks}) =>
       '<h3>'+escape(name)+'</h3><ul>'+checks.map(task=>'<li>'+escape(task)+'</li>').join("")+'</ul>'
     ).join("") : "";
@@ -376,7 +382,8 @@ export function renderPage(html:string, origin:string, path:string) {
     launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
     '</ol><a href="/book-author-services/book-marketing">Explore book marketing</a><h2>A four-week book launch plan</h2>'+
     launchTimeline.map(([when,step]) => '<h3>'+escape(when)+'</h3><p>'+escape(step)+'</p>').join("")+
-    '<nav aria-label="Book launch resources">'+launchResources.map(([href,label]) => '<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join("")+'</nav>'
+    '<nav aria-label="Book launch resources">'+launchEditions.map(item=>'<p>'+sheetLink(item)+'</p>').join("")+
+      launchResources.map(([href,label]) => '<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join("")+'</nav>'
     : path === "/services" ? '<h1>Klexford services</h1><p>'+description+'</p><section id="project-management"><h2>Digital project management</h2><p>'+escape(projectIntro)+'</p>'+projectPlans.map(([name,...steps])=>'<h3>'+escape(name)+'</h3><ol>'+steps.map(step=>'<li>'+escape(step)+'</li>').join("")+'</ol>').join("")+'</section><a href="/start-a-project">Discuss a project</a>' : example ? [
     "<h1>"+escape(example[0])+"</h1><p>"+description+"</p>",
     "<h2>From brief to delivery</h2><p>"+escape(brief.plan)+"</p>",

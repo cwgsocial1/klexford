@@ -4,7 +4,7 @@ import { siteOrigin } from "../../config/public-supabase.json";
 import { agencyLaunch } from "../agencyLaunch";
 import { feedPath, guideDate } from "../guideFeed";
 import { insights, discoverySources } from "../insights";
-import { frenchGuide, launchEdition, launchChecklist, type LaunchEdition } from "../launchEditions";
+import { frenchGuide, launchEdition, launchEditions, launchChecklist, type LaunchEdition } from "../launchEditions";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Globe, Search } from "lucide-react";
@@ -260,6 +260,12 @@ function LaunchCalculator(){
   </section>;
 }
 
+function WorksheetLink({edition}:{edition:LaunchEdition}) {
+  const { worksheet, lang } = edition;
+  return <a className="font-semibold underline underline-offset-4" type="application/pdf"
+    lang={lang} hrefLang={lang} href={worksheet.path}>{worksheet.label}</a>;
+}
+
 function RegionalLaunchChecks({edition}:{edition:LaunchEdition}) {
   const [checked, setChecked] = useState<string[]>([]);
   const { markets, report } = launchChecklist(edition, checked);
@@ -323,6 +329,10 @@ function LaunchArticle({edition}:{edition:LaunchEdition}) {
     </PageHero>
     <Detail back="/resources" label={edition.back}>
       <GuideByline path={guide.path} label={edition.byline}/>
+      <div id="worksheet" className="my-6 border-l-4 border-brand-500 pl-4">
+        <WorksheetLink edition={edition}/>
+        <p className="mt-2 text-slate-700">{edition.worksheet.note}</p>
+      </div>
       <RegionalLaunchChecks edition={edition} key={lang}/>
       {guide.sections.map(([heading, detail]) => <div key={heading}><h2>{heading}</h2><p>{detail}</p></div>)}
       <GuideExample path={guide.path}/>
@@ -417,6 +427,7 @@ function ChecklistBody({ id }: { id: ChecklistId }) {
         <h2 className="text-2xl font-semibold">A four-week book launch plan</h2>
         {launchTimeline.map(([when, step]) => <div key={when}><h3 className="font-semibold">{when}</h3><p>{step}</p></div>)}
         <nav aria-label="Book launch resources" className="grid gap-3">
+          {launchEditions.map(edition => <WorksheetLink key={edition.lang} edition={edition}/>)}
           {launchResources.map(([href, label]) => <Link className="font-semibold underline" key={href} to={href}>{label}</Link>)}
         </nav>
       </section>}
