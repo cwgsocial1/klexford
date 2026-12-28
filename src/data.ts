@@ -1,3 +1,4 @@
+import { visibility } from "./visibilityCheck";
 import { englishGuides } from "./guideFeed";
 import {
   BookOpen, Code2, Workflow, TrendingUp, Palette,
@@ -110,7 +111,7 @@ export const resources = englishGuides.map(article => ({
 }));
 
 export const tools = [
-  { title: "Free Visibility Check", desc: "A scoped initial review of how easily people can find you.", route: "/tools/visibility-check" },
-  { title: "Book Launch Readiness Checklist", desc: "Confirm your manuscript, assets and platform are launch-ready.", route: "/resources" },
-  { title: "Website Inquiry Audit", desc: "Check whether your site turns visitors into qualified inquiries.", route: "/resources" },
+  { title: "Free AI visibility check", desc: visibility.offer, route: visibility.path },
+  { title: "Book Launch Readiness Checklist", desc: "Confirm your manuscript, assets and platform are launch-ready.", route: "/tools/book-launch-checklist" },
+  { title: "Website Inquiry Audit", desc: "Check whether your site turns visitors into qualified inquiries.", route: "/tools/website-inquiry-checklist" },
 ];

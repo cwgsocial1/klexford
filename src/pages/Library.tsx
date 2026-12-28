@@ -1,3 +1,4 @@
+import { visibility } from "../visibilityCheck";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "../launchChecklist";
 import { ProjectVideo } from "../components/ProjectVideo";
 import { siteOrigin } from "../../config/public-supabase.json";
@@ -340,7 +341,7 @@ export function Article() {
       <GuideByline path={resourcePath(article.title)}/>
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
       {article.sections.map(([heading, text]) => <div key={heading}><h2>{heading}</h2><p>{text}</p></div>)}
-      {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
+      {resourcePath(article.title)===visibility.caseStudy && <section><Link className="inline-block font-semibold underline" to={visibility.path}>{visibility.label}</Link><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
       <GuideExample path={resourcePath(article.title)}/>
       <Link to={article.to} className="btn-primary">{article.action}<ArrowRight size={16}/></Link>
       {"links" in article ? <GuideLinks links={article.links}/> : <FurtherReading current={article.path}/>}
@@ -359,10 +360,10 @@ const checklists = {
 
 export function ToolDirectory() {
   return <>
-    <PageHero eyebrow="Tools" title="Plan your next step." text="Check your preparation for a book launch or a website inquiry, or request a focused review of a public page."/>
+    <PageHero eyebrow="Tools" title="Plan your next step." text="Test a book launch, trace a website inquiry or compare AI answers for Canada, the US and worldwide."/>
     <section className="library-content container-x"><div className="library-grid">{Object.entries(checklists).map(([id, tool]) =>
       <Link to={"/tools/" + id} key={id} className="library-tool"><tool.icon/><h2>{tool.title}</h2><p>{tool.description}</p><strong>Open checklist <ArrowRight size={16}/></strong></Link>)}
-      <Link to="/tools/visibility-check" className="library-tool"><Search/><h2>Free Visibility Check</h2><p>Share one public book, author or business URL and your main goal for a scoped visibility review.</p><strong>Request a review <ArrowRight size={16}/></strong></Link>
+      <Link to={visibility.path} className="library-tool"><Search/><h2>Free AI visibility check</h2><p>{visibility.offer}</p><strong>Check visibility <ArrowRight size={16}/></strong></Link>
     </div></section>
   </>;
 }

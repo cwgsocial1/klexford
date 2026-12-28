@@ -1,3 +1,5 @@
+import { visibility } from "../visibilityCheck";
+import { DiscoveryWorksheet } from "../components/DiscoveryWorksheet";
 import { regionalGuide } from "../insights";
 import { frenchGuide } from "../launchEditions";
 import { agencyLaunch, launchHandoff, listingOptions } from "../agencyLaunch";
@@ -107,6 +109,13 @@ export function ServiceDetail({ slug }: { slug: string }) {
         </div>
       </div>
     </Section>}
+    {service.slug === "growth-studio" && <Section className="bg-slate-50">
+      <div className="max-w-3xl space-y-4">
+        <h2 className="text-3xl font-semibold">Can customers find the right service page?</h2>
+        <p className="leading-7">{visibility.tip}</p>
+        <Link className="inline-block font-semibold underline underline-offset-4" to={visibility.path}>{visibility.label}</Link>
+      </div>
+    </Section>}
     <Section><Heading eyebrow="Department services" pre="Choose the work" accent="your project needs."/>
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{guide.scope.map(([name, text]) =>
         <article key={name} className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-semibold">{name}</h3><p className="mt-3 text-slate-600">{text}</p></article>
@@ -135,7 +144,7 @@ export function BookMarketing() {
   return (<>
     <PageHero eyebrow="Book & Author Services" title="Book Marketing that" accent="reaches real readers." text={launchIntro} image={IMG.bookLaunch}>
       <Link to="/start-a-project?service=Book%20%26%20Author%20Services&type=Authors%20%26%20Publishers&source=%2Fbook-author-services%2Fbook-marketing" className="btn-primary">Plan My Launch</Link>
-      <Link to="/tools/visibility-check" className="btn-ghost">Free Visibility Check</Link>
+      <Link to={visibility.path} className="btn-ghost">Free AI visibility check</Link>
     </PageHero>
     <Section>
       <div className="grid gap-6 lg:grid-cols-3">
@@ -327,8 +336,14 @@ export function BecomeExpert() {
 export function VisibilityCheck() {
   const [review, setReview] = useState("");
   return <>
-    <PageHero eyebrow="Free tool" title="Visibility" accent="check." text="Request a human review of one public book, author or business page. The review covers up to three observations and two practical next steps." image={IMG.growth_studio}/>
-    <Section><div className="mx-auto max-w-3xl">
+    <PageHero eyebrow="Free tool" title="AI visibility" accent="check." text={visibility.intro} image={IMG.growth_studio}>
+      <a className="btn-primary" href="#compare-answers">Compare answers <ArrowRight size={16}/></a>
+      <a className="btn-ghost" href="#request-review">Request a review</a>
+    </PageHero>
+    <DiscoveryWorksheet/>
+    <Section className="bg-slate-50"><div id="request-review" className="mx-auto max-w-3xl scroll-mt-28">
+      <h2 className="mb-4 text-3xl font-semibold">Request a free human review</h2>
+      <p className="mb-6 leading-7">{visibility.review} This form does not include your worksheet entries.</p>
       <InquiryForm kind="visibility" action="Request review" owner={review === "Book or Author Visibility" ? "Author services lead" : "Website lead"}>
         <FormField label="Full name"><input name="name" autoComplete="name" required className={field}/></FormField>
         <FormField label="Email for your review"><input type="email" name="email" autoComplete="email" required className={field}/></FormField>

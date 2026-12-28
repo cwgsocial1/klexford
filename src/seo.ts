@@ -1,3 +1,4 @@
+import { markets, question, topics, visibility } from "./visibilityCheck";
 import { agencyLaunch } from "./agencyLaunch";
 import { feedPath, feedTitle, findArticle, guideDate, showsFeed, englishGuides } from "./guideFeed";
 import { inquiryChecklist } from "./fieldGuides";
@@ -205,12 +206,9 @@ export const pages: Record<string, [string,string]> = {
   ],
   "/tools": [
     "Free Tools and Checklists | Klexford",
-    "Check your book launch readiness, website inquiry process and online visibility."
+    "Test a book launch, trace a website inquiry or compare AI answers for Canada, the US and worldwide."
   ],
-  "/tools/visibility-check": [
-    "Free Visibility Check | Klexford",
-    "Request a review of how easily potential readers and customers can find you online."
-  ],
+  [visibility.path]: [visibility.title, visibility.description],
   "/tools/book-launch-checklist": [
     "Free Book Launch Checklist and Four-Week Plan | Klexford",
     launchDescription
@@ -270,6 +268,7 @@ export function graph(origin:string, path:string) {
   const site = origin + "/#website";
   const subject = article && serviceCatalog.find(offer => offer.itemOffered.url === origin + article.to);
   const parents = path.startsWith("/resources/") ? ["/resources"]
+    : path === visibility.path ? ["/tools"]
     : path.startsWith("/who-we-help/") ? ["/who-we-help"]
     : path.startsWith("/book-author-services/") ? ["/services", "/book-author-services"]
     : service ? ["/services"] : [];
@@ -350,7 +349,19 @@ export function renderPage(html:string, origin:string, path:string) {
   const guideLinks = (items:ReadonlyArray<readonly [string,string]>) =>
     '<nav aria-label="Related tools and guides"><h2>Related tools and guides</h2><ul>' +
     items.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul></nav>';
-  const body = path === "/tools/website-inquiry-checklist" ?
+  const body = path === visibility.path ? [
+    '<h1>AI visibility check</h1><p>'+escape(visibility.intro)+'</p>',
+    '<section id="compare-answers"><h2>'+escape(visibility.heading)+'</h2><ol>',
+    visibility.steps.map(step => '<li>'+escape(step)+'</li>').join(""), '</ol>',
+    topics.slice(0,2).map(topic => '<h3>'+escape(topic)+'</h3><ul>'+
+      markets.map(market => '<li><strong>'+market+'</strong> '+escape(question(topic,market))+'</li>').join("") + '</ul>').join(""),
+    '<h3>What counts as a citation?</h3><p>'+escape(visibility.example)+'</p><p>'+escape(visibility.limit)+'</p>',
+    '<h3>What if my name is missing?</h3><p>'+escape(visibility.next)+'</p>',
+    '<a href="'+visibility.caseStudy+'">'+escape(visibility.studyLabel)+'</a></section>',
+    '<section id="request-review"><h2>Request a free human review</h2><p>'+escape(visibility.review)+'</p>',
+    '<p>Enable JavaScript to record results, download notes or send a review request.</p></section>',
+    '<a href="/tools">Browse all tools</a>'
+  ].join("") : path === "/tools/website-inquiry-checklist" ?
     '<h1>'+escape(inquiryChecklist.title)+'</h1><p>'+description+'</p><ol>'+
     inquiryChecklist.tasks.map(task => '<li>'+escape(task)+'</li>').join("")+'</ol>'+
     '<a href="'+escape(inquiryChecklist.to)+'">'+escape(inquiryChecklist.action)+'</a>'+
@@ -385,11 +396,12 @@ export function renderPage(html:string, origin:string, path:string) {
       '<h2>'+escape(bookingExample.title)+'</h2><p>'+escape(bookingExample.intro)+'</p><ol>'+
       bookingExample.checks.map(([step,detail])=>'<li><strong>'+escape(step)+'</strong><p>'+escape(detail)+'</p></li>').join("")+
       '</ol><p>'+escape(bookingExample.note)+'</p><a href="/tools/website-inquiry-checklist">Test your website inquiry form</a>' : "",
+    path === "/growth-studio" ? '<h2>Can customers find the right service page?</h2><p>'+escape(visibility.tip)+'</p>' : "",
     department.scope.map(([name, detail]) => '<h2>'+escape(name)+'</h2><p>'+escape(detail)+'</p>').join(""),
     '<h2>Scope &amp; handover</h2><p>'+escape(department.agreement)+'</p>',
     '<h2>'+escape(department.question)+'</h2><p>'+escape(department.answer)+'</p>',
     '<a href="/start-a-project">Start a Project</a>'
-  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}${bylineDate}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
+  ].join("") : article ? `<article><h1>${escape(article.title)}</h1><p>${edition?.byline ?? "By Klexford"}${bylineDate}</p><p>${description}</p>${regionalChecks}${article.path === "/resources/how-to-measure-a-book-launch-campaign" ? '<p><a href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p>' : ""}${article.sections.map(([h,p])=>`<h2>${escape(h)}</h2><p>${escape(p)}</p>`).join("")}${regionalReferences}${article.path === visibility.caseStudy ? '<h2>Check the evidence</h2><ul>'+discoverySources.map(([label,href])=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>' : ""}</article>` : path === "/about" ? `<h1>About Klexford</h1><p>${companyStory}</p><p>${parentStory}</p><p>Albuquerque, New Mexico, USA · Lagos, Nigeria · adminklexford@gmail.com</p>` : path === founderPath ? "<h1>Ayodele Ezekiel</h1><p>"+bioText+"</p><p>"+expertise+"</p>"+founderServices.map(([href,label,detail])=>'<h2><a href="'+href+'">'+escape(label)+'</a></h2><p>'+escape(detail)+'</p>').join("") : "<h1>"+title+"</h1><p>"+description+"</p>";
   const featured = example ? [...audienceExtra[audienceKey].svc.map(slug=>"/"+slug), ...(audienceKey === "authors-publishers" ? [regionalGuide.to, trailerPath] : []), example[2], "/start-a-project"] : path === "/" || path === "/services"
     ? [trailerPath, "/book-author-services", "/book-author-services/book-marketing", "/website-development", "/crm-automation", "/growth-studio", "/branding-creative"]
     : path === "/about" ? [founderPath, "/book-author-services/book-marketing", trailerPath, "/website-development", "/crm-automation"]
@@ -410,7 +422,10 @@ export function renderPage(html:string, origin:string, path:string) {
       : [];
   const reading = related || (guides.length ? '<nav aria-label="Further reading"><h2>Further reading</h2><ul>' +
     guides.map(key => '<li><a href="'+escape(key)+'">'+escape(pages[key][0].replace(/ \| Klexford$/, ""))+'</a></li>').join("") + '</ul></nav>' : "");
-  const tools = path === "/about" ? '<h2>Free planning tools</h2><ul>' +
+  const visibilityLink = '<a href="'+visibility.path+'">'+escape(visibility.label)+'</a>';
+  const tools = path === "/" ? '<section id="visibility"><h2>Free AI visibility check</h2><p>'+escape(visibility.offer)+'</p>'+visibilityLink+'</section>'
+    : path === visibility.caseStudy || path === "/growth-studio" || path === regionalGuide.to ? '<p>'+visibilityLink+'</p>'
+    : path === "/about" ? '<h2>Free planning tools</h2><ul>' +
     regionalTools.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul>' : "";
   const footerProfiles = path === "/about" ? companyProfiles : {
     Instagram: companyProfiles.Instagram, LinkedIn: companyProfiles.LinkedIn

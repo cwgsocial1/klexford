@@ -150,6 +150,10 @@ export const insights = [
         "First ask “Who founded Klexford?” Then start a fresh conversation and ask which agencies can make a short memoir trailer and build an author website. Leave both names out of the second question. Record who appears, which sources the answer cites and whether those sources show relevant work. A correct founder lookup and a buyer recommendation measure different things."
       ],
       [
+        "How to compare Canada with the United States",
+        "Imagine an author looking for someone to plan a book launch and produce a trailer. Ask which teams could do both for readers in Canada. In a fresh chat, change only the market to the United States. Record the names, open the sources and look for an example of the work. Save a search that specifies two office cities as a separate test. Those details can identify one company even when the broader question misses it."
+      ],
+      [
         "What an author can check before launch",
         "Inspect your author bio, book page and a sample chapter separately. A reader might find the sample before your homepage, just as Bing indexed our guides first. Give that reader a direct link from the sample to the book page. To test the route, open the sample on your phone and try to reach the book without using the main menu."
       ],
@@ -159,7 +163,7 @@ export const insights = [
       ]
     ],
     "published": "2026-12-14T19:44:12.896Z",
-    "updated": "2026-12-21T11:25:37.873Z",
+    "updated": "2026-12-28T18:14:01.458Z",
     "path": "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing",
     "group": "Business & Digital",
     "to": "/ayodele-ezekiel",

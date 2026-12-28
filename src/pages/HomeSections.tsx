@@ -1,3 +1,4 @@
+import { visibility } from "../visibilityCheck";
 import { ProjectVideo } from "../components/ProjectVideo";
 import TestimonialCard from "../components/TestimonialCard";
 import { useEffect, useRef, useState } from "react";
@@ -157,9 +158,9 @@ function StudioAndResources() {
       <div className="hs-resource-grid"><div className="hs-reading-list">{resources.slice(0, 3).map(r => <Link key={r.title} to={resourcePath(r.title)}>
         <Img src={r.image} alt="" loading="lazy"/><div><small>{r.type}</small><h3>{r.title}</h3></div><ArrowUpRight size={17} aria-hidden="true"/>
       </Link>)}</div>
-      <div id="visibility" className="hs-visibility"><Search size={25} strokeWidth={1.6} aria-hidden="true"/><h3>Free Visibility Check</h3>
-        <p>Share a public book page, author profile or business website for a manual review with up to three observations and two practical next steps.</p>
-        <SectionLink to="/tools/visibility-check">Request a review</SectionLink><SectionLink to="/tools">Browse all tools</SectionLink>
+      <div id="visibility" className="hs-visibility"><Search size={25} strokeWidth={1.6} aria-hidden="true"/><h3>Free AI visibility check</h3>
+        <p>{visibility.offer}</p>
+        <SectionLink to={visibility.path}>Check visibility</SectionLink><SectionLink to="/tools">Browse all tools</SectionLink>
       </div></div>
     </section>
   </>;
