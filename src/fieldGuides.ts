@@ -28,7 +28,7 @@ export const inquiryChecklist = {
   links: [
     ["/resources/is-your-website-ready-to-take-inquiries", "Find the first point where an inquiry goes missing"],
     ["/resources/setting-up-follow-up-workflows-that-feel-personal", "Test what happens after a reply or booking"]
-  ]
+  ] as const
 };
 
 const fieldGuides = [
