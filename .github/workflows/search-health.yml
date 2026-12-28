@@ -34,6 +34,10 @@ jobs:
           TRAILERS = "/book-author-services/ai-book-trailers"
           WORKSHEET = "/book-campaign-report.html"
           FEED = SITE + "/guides.xml"
+          SHEETS = {
+              EN: "/downloads/book-launch-link-test-canada-us.pdf",
+              FR: "/downloads/test-liens-livre-canada-etats-unis.pdf",
+          }
           # Fixed pages must not silently disappear. Discover published projects from the sitemap.
           CORE = set("""
           /
@@ -101,6 +105,9 @@ jobs:
                           check(not re.search(r"\b(noindex|none)\b", directives), path + " blocked by X-Robots-Tag")
                           if path == "/guides.xml":
                               check(response.headers.get_content_type() == "application/atom+xml", "Incorrect Atom content type")
+                          if path in SHEETS.values():
+                              check(response.headers.get_content_type() == "application/pdf", path + " expected PDF content type")
+                              return response.read()
                           return response.read().decode("utf-8")
                   except OSError as exc:
                       if attempt:
@@ -186,6 +193,21 @@ jobs:
                         path + " inconsistent translation data")
               return len(seen)
 
+          def verify_sheets(pages, read):
+              for guide, path in SHEETS.items():
+                  page = pages[guide]
+                  part = page.graph["Article"].get("hasPart", {})
+                  check(part.get("@type") == "DigitalDocument" and part.get("url") == SITE+path
+                        and part.get("encodingFormat") == "application/pdf" and part.get("inLanguage") == page.lang
+                        and part.get("isAccessibleForFree") is True, guide + " worksheet metadata mismatch")
+                  for source in [guide, "/tools/book-launch-checklist"]:
+                      check(any(a.get("href") == path and a.get("hreflang") == page.lang
+                                and a.get("type") == "application/pdf" for a in pages[source].tags.get("a", [])),
+                            source + " missing worksheet link for " + page.lang)
+                  data = read(path)
+                  check(data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+                        and b"/AcroForm" in data, path + " missing or incomplete fillable PDF")
+
           def verify_links(pages):
               for path, page in pages.items():
                   for link in page.links:
@@ -243,7 +265,7 @@ jobs:
                   check(path not in dates, path + " duplicated in sitemap")
                   dates[path] = row.findtext(ns+"lastmod")
               check(CORE <= dates.keys(), "Missing pages " + str(sorted(CORE - dates.keys())))
-              for path in [*dates, "/guides.xml"]:
+              for path in [*dates, "/guides.xml", *SHEETS.values()]:
                   for agent in ("Googlebot", "bingbot", "OAI-SearchBot"):
                       check(robots.can_fetch(agent, SITE+path), path + " disallowed for " + agent)
               with ThreadPoolExecutor(max_workers=4) as pool:
@@ -251,6 +273,7 @@ jobs:
               for path, page in pages.items():
                   verify_page(path, page)
               guides = verify_guides(pages, dates, read("/guides.xml"))
+              verify_sheets(pages, read)
               distance = verify_links(pages)
               projects = sum(p.startswith("/work/") for p in pages)
               check(projects, "No portfolio pages in sitemap. Check the published project list.")
@@ -262,6 +285,7 @@ jobs:
               lines = [
                   f"Checked {len(pages)} canonical pages including {guides} Atom guides and {projects} portfolio entries.",
                   f"Verified {len(pages)} pages reachable within {distance} links from the homepage.",
+                  "Verified both fillable PDFs, their language metadata and links from the guides and checklist.",
                   f"Launch guide links: {counts[0]} pages point to English and {counts[1]} point to Canadian French.",
                   "PASS: English and French editions, Canada and US service areas, Googlebot, bingbot and OAI-SearchBot rules."
               ]
