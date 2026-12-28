@@ -119,6 +119,8 @@ jobs:
                   super().__init__()
                   self.path, self.tags, self.graph = path, {}, {}
                   self.in_json = False
+                  self.article_depth = self.article_sections = self.article_paragraphs = 0
+                  self.list_depth = self.steps = 0
                   self.feed(html)
                   self.close()
                   self.links = [urlsplit(urljoin(SITE + path, a["href"])) for a in self.tags.get("a", []) if a.get("href")]
@@ -136,10 +138,23 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   a = dict(attrs)
                   self.tags.setdefault(tag, []).append(a)
+                  if tag == "article":
+                      self.article_depth += 1
+                  if self.article_depth:
+                      self.article_sections += tag == "h2"
+                      self.article_paragraphs += tag == "p"
+                  if tag == "ol":
+                      self.list_depth += 1
+                  if self.list_depth and tag == "li":
+                      self.steps += 1
                   if tag == "script":
                       self.in_json = a.get("type") == "application/ld+json"
 
               def handle_endtag(self, tag):
+                  if tag == "article":
+                      self.article_depth -= 1
+                  if tag == "ol":
+                      self.list_depth -= 1
                   if tag == "script":
                       self.in_json = False
 
@@ -154,7 +169,16 @@ jobs:
               feed = ET.fromstring(xml)
               check(feed.tag == atom+"feed" and feed.findtext(atom+"id") == FEED, "Wrong feed identity")
               articles = {p for p, page in pages.items() if "Article" in page.graph}
-              required = {p for p in CORE if p.startswith(("/resources/how-", "/resources/who-", "/resources/should-"))} | {EN, FR}
+              # The original six pages have a verified revision but no precise first-release time.
+              revision_only = {
+                  "/resources/planning-a-book-launch-the-first-90-days",
+                  "/resources/manuscript-to-upload-publishing-checklist",
+                  "/resources/is-your-website-ready-to-take-inquiries",
+                  "/resources/setting-up-follow-up-workflows-that-feel-personal",
+                  "/resources/brand-identity-essentials-for-small-businesses",
+                  "/resources/email-vs-sms-choosing-your-customer-channel",
+              }
+              required = {p for p in pages if p.startswith("/resources/")}
               check(required <= articles, "Missing Article markup " + str(sorted(required - articles)))
               seen = set()
               updates = []
@@ -165,7 +189,7 @@ jobs:
                   seen.add(path)
                   page = pages[path]
                   article = page.graph["Article"]
-                  check("article" in page.tags, path + " missing article content")
+                  check(page.article_sections >= 3 and page.article_paragraphs >= 3, path + " missing article content")
                   lang = entry.get("{http://www.w3.org/XML/1998/namespace}lang")
                   link = entry.find(atom+"link")
                   check(lang == page.lang and link is not None and link.get("hreflang") == lang and link.get("href") == address,
@@ -173,10 +197,12 @@ jobs:
                   check(entry.findtext(atom+"title") == article["headline"] and entry.findtext(atom+"summary") == article["description"],
                         path + " differs from feed title or summary")
                   published, updated = entry.findtext(atom+"published"), entry.findtext(atom+"updated")
-                  check(published == article["datePublished"] and updated == article["dateModified"] == dates[path],
+                  check(published or path in revision_only, path + " missing publication date")
+                  check(published == article.get("datePublished") and updated == article["dateModified"] == dates[path],
                         path + " feed, article or sitemap date mismatch")
                   check(updated in {tag.get("datetime") for tag in page.tags.get("time", [])}, path + " missing visible update date")
-                  check(datetime.fromisoformat(published) <= datetime.fromisoformat(updated), path + " update precedes publication")
+                  if published:
+                      check(datetime.fromisoformat(published) <= datetime.fromisoformat(updated), path + " update precedes publication")
                   updates.append(datetime.fromisoformat(updated))
               check(seen == articles and {EN, FR} <= seen, "Missing feed entries " + str(sorted(articles - seen)))
               check(updates == sorted(updates, reverse=True) and datetime.fromisoformat(feed.findtext(atom+"updated")) == updates[0],
@@ -241,6 +267,12 @@ jobs:
                   for source in work.get("citation", []):
                       check(any(link.geturl() == source["url"] for link in page.links), path + " cited page has no visible link")
                   return
+              if path == "/tools/website-inquiry-checklist":
+                  check(page.steps >= 6 and "/resources/is-your-website-ready-to-take-inquiries" in page.targets,
+                        path + " missing inquiry steps or test guide")
+              if path == "/crm-automation":
+                  check("/resources/setting-up-follow-up-workflows-that-feel-personal" in page.targets,
+                        path + " missing appointment follow-up guide")
               person = page.graph.get("Person", {})
               org = page.graph.get("Organization", {})
               check(person.get("name") == "Ayodele Ezekiel" and org.get("name") == "Klexford" and
@@ -285,6 +317,7 @@ jobs:
               lines = [
                   f"Checked {len(pages)} canonical pages including {guides} Atom guides and {projects} portfolio entries.",
                   f"Verified {len(pages)} pages reachable within {distance} links from the homepage.",
+                  "Verified article sections in the initial HTML of every guide and all six website inquiry checklist steps.",
                   "Verified both fillable PDFs, their language metadata and links from the guides and checklist.",
                   f"Launch guide links: {counts[0]} pages point to English and {counts[1]} point to Canadian French.",
                   "PASS: English and French editions, Canada and US service areas, Googlebot, bingbot and OAI-SearchBot rules."
