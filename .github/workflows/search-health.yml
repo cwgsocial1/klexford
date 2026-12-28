@@ -12,32 +12,266 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify live pages and IndexNow key without resubmitting URLs
+      - name: Check live pages, languages, feed, portfolio and crawler rules
         run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict'
-          const host = 'klexford.com', origin = 'https://' + host
-          const key = 'fed9e9eed953cc8f57ecfb1da8511ceb'
-          async function read(path) {
-            const res = await fetch(origin + path, {signal:AbortSignal.timeout(15000)})
-            assert(res.ok, path + ' returned ' + res.status)
-            return res.text()
-          }
-          assert.equal((await read('/'+key+'.txt')).trim(),key)
-          const sitemap = await read('/sitemap.xml')
-          const additions = ["/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel","/resources/how-to-compare-ai-book-trailer-production-quotes","/resources/who-approves-the-face-in-an-ai-book-trailer","/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website","/resources/how-to-script-a-30-second-book-trailer","/resources/how-to-measure-a-book-launch-campaign","/resources/how-klexford-connected-its-founder-profile-to-google-and-bing"]
-          const paths = [...additions,"/book-author-services/ai-book-trailers","/","/about","/ayodele-ezekiel","/book-author-services/book-marketing","/book-author-services","/website-development","/crm-automation","/growth-studio","/branding-creative","/who-we-help/authors-publishers","/who-we-help/creators","/who-we-help/agencies","/who-we-help/home-services","/who-we-help/appointments","/who-we-help/local-businesses","/resources/planning-a-book-launch-the-first-90-days","/resources/manuscript-to-upload-publishing-checklist","/resources/is-your-website-ready-to-take-inquiries","/resources/setting-up-follow-up-workflows-that-feel-personal","/resources/brand-identity-essentials-for-small-businesses","/resources/email-vs-sms-choosing-your-customer-channel","/services","/who-we-help","/work","/experts","/become-an-expert","/resources","/tools","/tools/visibility-check","/tools/book-launch-checklist","/tools/website-inquiry-checklist","/start-a-project","/terms","/privacy"]
-          for (const path of paths) {
-            assert(sitemap.includes('<loc>'+origin+path+'</loc>'),path+' missing in sitemap')
-            const page = await read(path)
-            assert(page.includes('rel="canonical" href="'+origin+path+'"'),path+' canonical')
-            assert(page.includes('Ayodele Ezekiel') && page.includes('application/ld+json'),path+' schema')
-            if (additions.includes(path)) assert(page.includes('<article>') && page.includes('"@type":"Article"'),path+' article')
-            console.log('Verified',path)
-          }
-          for (const [,path] of sitemap.matchAll(/<loc>https:\/\/klexford\.com(\/work\/[a-z0-9-]+)<\/loc>/g)) {
-            const html = await read(path)
-            assert(html.includes('rel="canonical" href="'+origin+path+'"'),path+' canonical')
-            console.log('Verified',path)
-          }
-          NODE
+          python3 - <<'PY'
+          """Read only public production URLs. IndexNow submissions run separately."""
+          import json, os, re, time
+          import xml.etree.ElementTree as ET
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit
+          from urllib.request import Request, HTTPRedirectHandler, build_opener
+          from urllib.robotparser import RobotFileParser
+
+          SITE = "https://klexford.com"
+          KEY = "fed9e9eed953cc8f57ecfb1da8511ceb"
+          PUBLIC = re.compile(r"https://klexford\.com/(?:book-campaign-report\.html|about|ayodele-ezekiel|services|book-author-services(?:/book-marketing|/ai-book-trailers)?|website-development|crm-automation|growth-studio|branding-creative|experts|become-an-expert|start-a-project|privacy|terms|(?:who-we-help|work|tools|resources)(?:/[a-z0-9-]+)?)?")
+          EN = "/resources/how-to-launch-a-book-in-canada-and-the-united-states"
+          FR = "/resources/lancer-un-livre-au-canada-et-aux-etats-unis"
+          MARKETING = "/book-author-services/book-marketing"
+          TRAILERS = "/book-author-services/ai-book-trailers"
+          WORKSHEET = "/book-campaign-report.html"
+          FEED = SITE + "/guides.xml"
+          # Fixed pages must not silently disappear. Discover published projects from the sitemap.
+          CORE = set("""
+          /
+          /about
+          /ayodele-ezekiel
+          /become-an-expert
+          /book-author-services
+          /book-author-services/ai-book-trailers
+          /book-author-services/book-marketing
+          /book-campaign-report.html
+          /branding-creative
+          /crm-automation
+          /experts
+          /growth-studio
+          /privacy
+          /resources
+          /resources/brand-identity-essentials-for-small-businesses
+          /resources/email-vs-sms-choosing-your-customer-channel
+          /resources/how-klexford-connected-its-founder-profile-to-google-and-bing
+          /resources/how-to-compare-ai-book-trailer-production-quotes
+          /resources/how-to-launch-a-book-in-canada-and-the-united-states
+          /resources/how-to-measure-a-book-launch-campaign
+          /resources/how-to-script-a-30-second-book-trailer
+          /resources/how-to-stop-duplicate-sms-messages-in-gohighlevel
+          /resources/is-your-website-ready-to-take-inquiries
+          /resources/lancer-un-livre-au-canada-et-aux-etats-unis
+          /resources/manuscript-to-upload-publishing-checklist
+          /resources/planning-a-book-launch-the-first-90-days
+          /resources/setting-up-follow-up-workflows-that-feel-personal
+          /resources/should-a-service-business-build-a-mobile-app-or-a-booking-website
+          /resources/who-approves-the-face-in-an-ai-book-trailer
+          /services
+          /start-a-project
+          /terms
+          /tools
+          /tools/book-launch-checklist
+          /tools/visibility-check
+          /tools/website-inquiry-checklist
+          /website-development
+          /who-we-help
+          /who-we-help/agencies
+          /who-we-help/appointments
+          /who-we-help/authors-publishers
+          /who-we-help/creators
+          /who-we-help/home-services
+          /who-we-help/local-businesses
+          /work
+          """.split())
+
+          def check(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          def fetch(path):
+              request = Request(SITE + path, headers={"User-Agent":"Klexford-Search-Health/1.0"})
+              for attempt in range(2):
+                  try:
+                      with build_opener(NoRedirect).open(request, timeout=12) as response:
+                          check(response.status == 200 and response.url == SITE + path, path + " unexpected status or redirect")
+                          directives = ",".join(response.headers.get_all("X-Robots-Tag", [])).lower()
+                          check(not re.search(r"\b(noindex|none)\b", directives), path + " blocked by X-Robots-Tag")
+                          if path == "/guides.xml":
+                              check(response.headers.get_content_type() == "application/atom+xml", "Incorrect Atom content type")
+                          return response.read().decode("utf-8")
+                  except OSError as exc:
+                      if attempt:
+                          raise RuntimeError(path + " fetch failed") from exc
+                      time.sleep(2)
+
+          class Page(HTMLParser):
+              def __init__(self, path, html):
+                  super().__init__()
+                  self.path, self.tags, self.graph = path, {}, {}
+                  self.in_json = False
+                  self.feed(html)
+                  self.close()
+                  self.links = [urlsplit(urljoin(SITE + path, a["href"])) for a in self.tags.get("a", []) if a.get("href")]
+                  self.targets = {link.path or "/" for link in self.links if link.netloc == "klexford.com"}
+                  self.ids = {a["id"] for group in self.tags.values() for a in group if a.get("id")}
+                  self.lang = self.tags.get("html", [{}])[0].get("lang")
+                  links = self.tags.get("link", [])
+                  canonical = [a.get("href") for a in links if a.get("rel") == "canonical"]
+                  check(canonical == [SITE + path], path + " needs a single self-canonical URL")
+                  check(self.lang and self.tags.get("title") and self.tags.get("h1"), path + " missing language, title or heading")
+                  for tag in self.tags.get("meta", []):
+                      if tag.get("name","").lower() in {"robots", "googlebot", "bingbot", "oai-searchbot"}:
+                          check(not re.search(r"\b(noindex|none)\b", tag.get("content","").lower()), path + " marked noindex")
+
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  self.tags.setdefault(tag, []).append(a)
+                  if tag == "script":
+                      self.in_json = a.get("type") == "application/ld+json"
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.in_json = False
+
+              def handle_data(self, text):
+                  if self.in_json:
+                      data = json.loads(text)
+                      for item in data.get("@graph", [data]):
+                          self.graph[item["@type"]] = item
+
+          def verify_guides(pages, dates, xml):
+              atom = "{http://www.w3.org/2005/Atom}"
+              feed = ET.fromstring(xml)
+              check(feed.tag == atom+"feed" and feed.findtext(atom+"id") == FEED, "Wrong feed identity")
+              articles = {p for p, page in pages.items() if "Article" in page.graph}
+              required = {p for p in CORE if p.startswith(("/resources/how-", "/resources/who-", "/resources/should-"))} | {EN, FR}
+              check(required <= articles, "Missing Article markup " + str(sorted(required - articles)))
+              seen = set()
+              updates = []
+              for entry in feed.findall(atom+"entry"):
+                  address = entry.findtext(atom+"id","")
+                  path = address.removeprefix(SITE)
+                  check(path in articles and address == SITE + path and path not in seen, "Duplicate or unknown Atom entry " + path)
+                  seen.add(path)
+                  page = pages[path]
+                  article = page.graph["Article"]
+                  check("article" in page.tags, path + " missing article content")
+                  lang = entry.get("{http://www.w3.org/XML/1998/namespace}lang")
+                  link = entry.find(atom+"link")
+                  check(lang == page.lang and link is not None and link.get("hreflang") == lang and link.get("href") == address,
+                        path + " feed link or language mismatch")
+                  check(entry.findtext(atom+"title") == article["headline"] and entry.findtext(atom+"summary") == article["description"],
+                        path + " differs from feed title or summary")
+                  published, updated = entry.findtext(atom+"published"), entry.findtext(atom+"updated")
+                  check(published == article["datePublished"] and updated == article["dateModified"] == dates[path],
+                        path + " feed, article or sitemap date mismatch")
+                  check(updated in {tag.get("datetime") for tag in page.tags.get("time", [])}, path + " missing visible update date")
+                  check(datetime.fromisoformat(published) <= datetime.fromisoformat(updated), path + " update precedes publication")
+                  updates.append(datetime.fromisoformat(updated))
+              check(seen == articles and {EN, FR} <= seen, "Missing feed entries " + str(sorted(articles - seen)))
+              check(updates == sorted(updates, reverse=True) and datetime.fromisoformat(feed.findtext(atom+"updated")) == updates[0],
+                    "Guide feed dates out of order")
+              for path in articles | {"/", "/resources"}:
+                  check(any(t.get("type") == "application/atom+xml" and t.get("href") == FEED
+                            for t in pages[path].tags.get("link", [])), path + " missing feed link")
+              for path, lang, other, relation in [(EN,"en",FR,"workTranslation"), (FR,"fr-CA",EN,"translationOfWork")]:
+                  page = pages[path]
+                  alt = {a["hreflang"]:a.get("href") for a in page.tags["link"] if a.get("rel") == "alternate" and a.get("hreflang")}
+                  check(alt.get("en") == SITE+EN and alt.get("fr-CA") == SITE+FR and other in page.targets, path + " missing language pair")
+                  article = page.graph["Article"]
+                  check(page.lang == article["inLanguage"] == lang and article[relation]["@id"] == SITE+other+"#article",
+                        path + " inconsistent translation data")
+              return len(seen)
+
+          def verify_links(pages):
+              for path, page in pages.items():
+                  for link in page.links:
+                      if link.netloc != "klexford.com":
+                          continue
+                      target = link.path or "/"
+                      if target not in pages:
+                          check(target == "/guides.xml" or not PUBLIC.fullmatch(SITE+target), path + " links to missing " + target)
+                      elif link.fragment:
+                          check(link.fragment in pages[target].ids, path + " links to missing section in " + target)
+              depth = {"/": 0}
+              queue = ["/"]
+              for source in queue:
+                  for target in pages[source].targets & pages.keys():
+                      if target not in depth:
+                          depth[target] = depth[source] + 1
+                          queue.append(target)
+              check(len(depth) == len(pages), "Unreachable from homepage " + str(sorted(pages.keys() - depth.keys())))
+              for path in [MARKETING, TRAILERS, "/who-we-help/authors-publishers"]:
+                  check({FR, EN} <= pages[path].targets, path + " missing a direct link to a launch guide")
+              return max(depth.values())
+
+          def verify_page(path, page):
+              if path == WORKSHEET:
+                  return
+              if path.startswith("/work/"):
+                  work = page.graph.get("CreativeWork", {})
+                  label = "Portfolio project" if path.startswith("/work/p-") else "Illustrative brief"
+                  check(work.get("genre") == label and work.get("url") == SITE+path, path + " inconsistent work type or URL")
+                  check("BreadcrumbList" in page.graph, path + " missing portfolio breadcrumbs")
+                  for source in work.get("citation", []):
+                      check(any(link.geturl() == source["url"] for link in page.links), path + " cited page has no visible link")
+                  return
+              person = page.graph.get("Person", {})
+              org = page.graph.get("Organization", {})
+              check(person.get("name") == "Ayodele Ezekiel" and org.get("name") == "Klexford" and
+                    org["founder"]["@id"] == person["@id"], path + " missing founder relationship")
+              if path in {MARKETING, TRAILERS, "/crm-automation"}:
+                  areas = page.graph.get("Service", {}).get("areaServed", [])
+                  countries = {x["name"] for x in areas if isinstance(x, dict) and x.get("@type") == "Country"}
+                  check({"Canada", "United States"} <= countries, path + " missing Canadian or US service coverage")
+
+          def audit(read):
+              check(read("/"+KEY+".txt").strip() == KEY, "IndexNow verification file missing")
+              robots = RobotFileParser()
+              robots.parse(read("/robots.txt").splitlines())
+              check(SITE+"/sitemap.xml" in (robots.site_maps() or []), "Missing robots.txt sitemap reference")
+              ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+              tree = ET.fromstring(read("/sitemap.xml"))
+              dates = {}
+              for row in tree.findall(ns+"url"):
+                  url = row.findtext(ns+"loc","")
+                  check(PUBLIC.fullmatch(url), "Unexpected or non-public sitemap URL")
+                  path = url.removeprefix(SITE)
+                  check(path not in dates, path + " duplicated in sitemap")
+                  dates[path] = row.findtext(ns+"lastmod")
+              check(CORE <= dates.keys(), "Missing pages " + str(sorted(CORE - dates.keys())))
+              for path in [*dates, "/guides.xml"]:
+                  for agent in ("Googlebot", "bingbot", "OAI-SearchBot"):
+                      check(robots.can_fetch(agent, SITE+path), path + " disallowed for " + agent)
+              with ThreadPoolExecutor(max_workers=4) as pool:
+                  pages = {p:Page(p, html) for p, html in zip(dates, pool.map(read, dates))}
+              for path, page in pages.items():
+                  verify_page(path, page)
+              guides = verify_guides(pages, dates, read("/guides.xml"))
+              distance = verify_links(pages)
+              projects = sum(p.startswith("/work/") for p in pages)
+              check(projects, "No portfolio pages in sitemap. Check the published project list.")
+              directory = read("/llms.txt")
+              for path, page in pages.items():
+                  if "Article" in page.graph or path in ("/ayodele-ezekiel", WORKSHEET):
+                      check("("+SITE+path+")" in directory, path + " missing from site directory")
+              counts = [sum(p in page.targets and source != p for source, page in pages.items()) for p in (EN, FR)]
+              lines = [
+                  f"Checked {len(pages)} canonical pages including {guides} Atom guides and {projects} portfolio entries.",
+                  f"Verified {len(pages)} pages reachable within {distance} links from the homepage.",
+                  f"Launch guide links: {counts[0]} pages point to English and {counts[1]} point to Canadian French.",
+                  "PASS: English and French editions, Canada and US service areas, Googlebot, bingbot and OAI-SearchBot rules."
+              ]
+              print(*lines, sep="\n")
+              if os.getenv("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                      print("## Public search checks\n", *lines,
+                            "This checks published content and crawl rules. Rankings and crawler visits are measured separately.",
+                            sep="\n\n", file=summary)
+
+          if __name__ == "__main__":
+              audit(fetch)
+          PY
