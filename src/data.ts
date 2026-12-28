@@ -1,4 +1,4 @@
-import { insights } from "./insights";
+import { englishGuides } from "./guideFeed";
 import {
   BookOpen, Code2, Workflow, TrendingUp, Palette,
   PenTool, Users, Building2, Home, CalendarCheck, Store,
@@ -103,16 +103,11 @@ export const faqs = [
   { q: "How is pricing set?", a: "Prices are confirmed after we agree scope. You receive an invoice with a secure payment link." },
 ];
 
-export const resources = [
-  ...insights.map(a => ({title:a.title, type:a.type, image:IMG[a.image], notes:a.sections.map(s=>s[0] as string)})),
-  { type: "Guide", title: "Planning a book launch: the first 90 days", image: IMG.bookLaunch, notes: ["Days 1–30: identify the reader, choose a release date and write a one-paragraph pitch.", "Days 31–60: prepare the book page, sample chapter and a short email sequence.", "Days 61–90: schedule announcements, check retail links and review reader responses."] },
-  { type: "Checklist", title: "Manuscript-to-upload publishing checklist", image: IMG.writing, notes: ["Read the final proof in print and on a small screen.", "Check chapter navigation, page breaks and the cover at thumbnail size.", "Match the title, author name and description across the file and listing."] },
-  { type: "Assessment", title: "Is your website ready to take inquiries?", image: IMG.website_development, notes: ["Open the homepage on a phone. Can you identify the offer in one sentence?", "Follow the main call to action and submit a test inquiry.", "Check who receives the message, who replies and what the visitor sees next."] },
-  { type: "Guide", title: "Setting up follow-up workflows that feel personal", image: IMG.crm_automation, notes: ["Map the steps between an inquiry and the first conversation.", "Give each follow-up an owner, a reason and a clear next action.", "Stop the sequence when the customer replies and review missed handoffs."] },
-  { type: "Checklist", title: "Brand identity essentials for small businesses", image: IMG.branding_creative, notes: ["Check the logo on light and dark backgrounds and at small sizes.", "Choose a display typeface, a text typeface and a short colour palette.", "Apply them to one real layout before making templates for every channel."] },
-  { type: "Guide", title: "Email vs SMS: choosing your customer channel", image: IMG.growth_studio, notes: ["Ask which channel the customer prefers and record their choice.", "Use email for detail and SMS for short, timely updates.", "Test each message on mobile and make it easy to change preferences."] },
-];
-
+export const resources = englishGuides.map(article => ({
+  ...article,
+  image: IMG[article.image],
+  notes: article.sections.map(section => section[0] as string)
+}));
 
 export const tools = [
   { title: "Free Visibility Check", desc: "A scoped initial review of how easily people can find you.", route: "/tools/visibility-check" },

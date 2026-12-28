@@ -1,9 +1,11 @@
 import { insights } from "./insights";
+import { revisedGuides } from "./fieldGuides";
 import { frenchGuide } from "./launchEditions";
 
 export const feedPath = "/guides.xml";
 export const feedTitle = "Klexford guides";
-const articles = [frenchGuide, ...insights];
+export const englishGuides = [...insights, ...revisedGuides];
+const articles = [frenchGuide, ...englishGuides];
 export const findArticle = (path:string) => articles.find(item => item.path === path);
 export const showsFeed = (path:string) => path === "/" || path === "/resources" || !!findArticle(path);
 
@@ -41,7 +43,7 @@ export function buildGuideFeed(origin:string) {
       '    <id>' + href + '</id>',
       '    <title>' + xml(article.title) + '</title>',
       '    <link rel="alternate" type="text/html" hreflang="' + lang + '" href="' + href + '"/>',
-      '    <published>' + article.published + '</published>',
+      ...(article.published ? ['    <published>' + article.published + '</published>'] : []),
       '    <updated>' + article.updated + '</updated>',
       '    <summary>' + xml(article.intro) + '</summary>',
       '  </entry>'

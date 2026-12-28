@@ -4,6 +4,7 @@ import { siteOrigin } from "../../config/public-supabase.json";
 import { agencyLaunch } from "../agencyLaunch";
 import { feedPath, guideDate } from "../guideFeed";
 import { insights, discoverySources } from "../insights";
+import { inquiryChecklist } from "../fieldGuides";
 import { frenchGuide, launchEdition, launchEditions, launchChecklist, type LaunchEdition } from "../launchEditions";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -147,39 +148,14 @@ export function ProjectStudy() {
   </>;
 }
 
-const readings: Record<string, { group: string; intro: string; details: string[]; to: string; action: string }> = {
-  ...Object.fromEntries(insights.map(a=>[a.title, {...a, details:a.sections.map(s=>s[1])}])),
-  "Planning a book launch: the first 90 days": {
-    group: "Books & Authors", intro: "Work back from release day with a plan for the reader, the materials and the announcement.",
-    details: ["Read the pitch aloud. A reader should be able to tell who the book follows, what is at stake, or what question it answers. Keep the release date provisional until the production files are ready.", "Build a single folder for approved copy, cover artwork, retailer links and the author biography. Give each item an owner so a late edit reaches every channel.", "Check the live book page before sending the first message. At the end of the launch, write down which messages drew engaged readers and what you would repeat."],
-    to: "/tools/book-launch-checklist", action: "Open the launch checklist"
-  },
-  "Manuscript-to-upload publishing checklist": {
-    group: "Books & Authors", intro: "A clean handover helps an editor, designer and publisher work from the same version.",
-    details: ["Name one file as the master. Include any acknowledgements, image credits and permissions in the handover folder so they are checked with the text.", "For print, inspect running heads and chapter starts. For an ebook, change the reading size and test the contents links in a reader app.", "Copy the confirmed metadata into one sheet. Compare the author name, subtitle, description and edition to the title page before approving an upload."],
-    to: "/book-author-services", action: "Explore author services"
-  },
-  "Is your website ready to take inquiries?": {
-    group: "Business & Digital", intro: "Test your contact journey from the perspective of someone who has never worked with you.",
-    details: ["Ask a colleague to read the page once. Have them describe what you do and point to the next step without giving them directions.", "Use sample data and a new browser session. Try the required fields, validation messages and confirmation on both a narrow and a wide screen.", "Trace the test inquiry into the system where staff work. Check the assigned owner and confirm that a reply can reach the same visitor."],
-    to: "/tools/website-inquiry-checklist", action: "Run the inquiry checklist"
-  },
-  "Setting up follow-up workflows that feel personal": {
-    group: "Business & Digital", intro: "Build a follow-up sequence around the decisions your customer is making.",
-    details: ["Write down what the visitor has already told you. Each new message should answer a likely question or help the person take one clear step.", "Use a named handoff for pricing changes, availability or complex questions. Keep a short note explaining the last contact and the planned next action.", "Run a returning contact through the sequence. Confirm a reply, booking or opt-out stops scheduled messages and gives the owner enough context to respond."],
-    to: "/crm-automation", action: "Explore automation services"
-  },
-  "Brand identity essentials for small businesses": {
-    group: "Business & Digital", intro: "Start with the few design choices your business repeats most often.",
-    details: ["Collect a storefront image, social profile and web page. Compare how the name reads at the smallest size and where backgrounds hide part of the mark.", "Make a one-page reference with your primary logo files, type sizes and colour values. Include examples of a headline, paragraph and action button.", "Build one useful item such as a proposal page. Use what you learn about spacing, contrast and typography to refine the rest of the system."],
-    to: "/branding-creative", action: "Explore brand identity"
-  },
-  "Email vs SMS: choosing your customer channel": {
-    group: "Business & Digital", intro: "Choose a channel around the message, the recipient’s preference and the response you need.",
-    details: ["Separate permission for service updates from promotional signups. Make preference changes easy for staff to see before they send again.", "A detailed project update can stay in email. A requested appointment reminder can be short and time-specific. Avoid sending the same notice twice by default.", "Send samples to real devices with test contact details. Review delivery failures and replies so someone can take over when automation stops."],
-    to: "/growth-studio", action: "Explore growth services"
-  }
-};
+function GuideLinks({links}:{links:ReadonlyArray<readonly [string,string]>}) {
+  return <nav aria-label="Related tools and guides" className="mt-8 space-y-3">
+    <h2>Related tools and guides</h2>
+    <ul className="space-y-2">{links.map(([href,label]) => <li key={href}>
+      <a href={href} className="font-semibold underline underline-offset-4">{label}</a>
+    </li>)}</ul>
+  </nav>;
+}
 
 function GuideFeedLink() {
   const url = siteOrigin + feedPath;
@@ -207,14 +183,14 @@ function GuideFeedLink() {
 
 export function ResourceDirectory() {
   const [group, setGroup] = useState("All resources");
-  const visible = resources.filter(item => group === "All resources" || readings[item.title].group === group);
+  const visible = resources.filter(item => group === "All resources" || item.group === group);
   return <>
     <PageHero eyebrow="Resources" title="Field guides." text="Practical notes for preparing a book, building a digital presence and improving the way inquiries reach your team."/>
     <section className="library-content container-x" aria-label="Resource library">
       <div className="library-tabs">{["All resources", "Books & Authors", "Business & Digital"].map(label => <button key={label} aria-pressed={label === group} onClick={() => setGroup(label)}>{label}</button>)}</div>
       {group !== "Business & Digital" && <p lang="fr-CA" className="mb-6"><Link className="font-semibold underline underline-offset-4" hrefLang="fr-CA" to={frenchGuide.path}>Guide en français · {frenchGuide.title}</Link></p>}
       <p className="sr-only" role="status">{visible.length} resources shown.</p>
-      <div className="library-grid library-results" key={group}>{visible.map(r => <DirectoryCard key={r.title} title={r.title} image={r.image} text={readings[r.title].intro} type={readings[r.title].group} to={resourcePath(r.title)}/>)}</div>
+      <div className="library-grid library-results" key={group}>{visible.map(r => <DirectoryCard key={r.title} title={r.title} image={r.image} text={r.intro} type={r.group} to={resourcePath(r.title)}/>)}</div>
       <GuideFeedLink/>
     </section>
   </>;
@@ -358,17 +334,16 @@ export function Article() {
   if (edition) return <LaunchArticle edition={edition}/>;
   const article = resources.find(r => slug(r.title) === id);
   if (!article) return <EmptyPath to="/resources" label="Browse resources"/>;
-  const guide = readings[article.title];
   return <>
-    <PageHero eyebrow={guide.group + " · " + article.type} title={article.title} text={guide.intro} image={article.image}/>
+    <PageHero eyebrow={article.group + " · " + article.type} title={article.title} text={article.intro} image={article.image}/>
     <Detail back="/resources" label="All resources">
       <GuideByline path={resourcePath(article.title)}/>
       {resourcePath(article.title)==="/resources/how-to-measure-a-book-launch-campaign" && <><LaunchCalculator/><p><a className="font-semibold underline" href="/book-campaign-report.html">Open the printable book marketing case study worksheet</a></p></>}
-      {article.notes.map((note, i) => <div key={note}><h2>{note}</h2><p>{guide.details[i]}</p></div>)}
+      {article.sections.map(([heading, text]) => <div key={heading}><h2>{heading}</h2><p>{text}</p></div>)}
       {resourcePath(article.title)==="/resources/how-klexford-connected-its-founder-profile-to-google-and-bing" && <section><h2>Check the evidence</h2><ul className="space-y-2">{discoverySources.map(([label, href])=><li key={href}><a className="underline" href={href}>{label}</a></li>)}</ul></section>}
       <GuideExample path={resourcePath(article.title)}/>
-      <Link to={guide.to} className="btn-primary">{guide.action}<ArrowRight size={16}/></Link>
-      <FurtherReading current={resourcePath(article.title)}/>
+      <Link to={article.to} className="btn-primary">{article.action}<ArrowRight size={16}/></Link>
+      {"links" in article ? <GuideLinks links={article.links}/> : <FurtherReading current={article.path}/>}
     </Detail>
   </>;
 }
@@ -379,11 +354,7 @@ const checklists = {
     tasks: launchTasks,
     action: "Explore book marketing", to: "/book-author-services/book-marketing", icon: BookOpen
   },
-  "website-inquiry-checklist": {
-    title: "Website Inquiry Checklist", description: "Walk through your website with a test contact and follow an inquiry from first visit to handoff.",
-    tasks: ["Read the homepage on a phone and identify the main offer.", "Find the contact action on a relevant service page.", "Check that required fields and error messages are easy to understand.", "Send an inquiry using test details and check the confirmation.", "Find the request in your inbox or CRM and confirm its owner.", "Verify that a reply or booking stops unnecessary reminders."],
-    action: "Explore website services", to: "/website-development", icon: Globe
-  }
+  "website-inquiry-checklist": { ...inquiryChecklist, icon: Globe }
 };
 
 export function ToolDirectory() {
@@ -423,6 +394,11 @@ function ChecklistBody({ id }: { id: ChecklistId }) {
       <div className="library-task-list">{tool.tasks.map(task => <label key={task}><input type="checkbox" checked={completed.includes(task)} onChange={e => update(e.target.checked ? [...completed, task] : completed.filter(c => c !== task))}/><span>{task}</span></label>)}</div>
       {complete && <p className="library-success" role="status"><Check size={18}/> All checks complete.</p>}
       <div className="library-task-actions"><Link className="btn-primary" to={tool.to}>{tool.action}<ArrowRight size={16}/></Link><button disabled={!completed.length} className="library-back" onClick={() => update([])}>Reset checklist</button></div>
+      {id === "website-inquiry-checklist" && <section className="mt-12 space-y-4">
+        <h2 className="text-2xl font-semibold">{inquiryChecklist.exampleTitle}</h2>
+        <p>{inquiryChecklist.example}</p>
+        <GuideLinks links={inquiryChecklist.links}/>
+      </section>}
       {id === "book-launch-checklist" && <section className="mt-12 space-y-6" aria-label="Book launch timeline">
         <h2 className="text-2xl font-semibold">A four-week book launch plan</h2>
         {launchTimeline.map(([when, step]) => <div key={when}><h3 className="font-semibold">{when}</h3><p>{step}</p></div>)}

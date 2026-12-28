@@ -82,7 +82,28 @@ export const bookingExample = {
   note: "For a workflow review, share the trigger, expected outcome and what happened instead. Remove names, phone numbers and email addresses from screenshots."
 };
 
+export const appointmentExamples = [
+  {
+    label: "Toronto to St. John’s, January 12",
+    team: "America/Toronto", customer: "America/St_Johns", date: "2027-01-12", time: "09:00",
+    result: "9 am in Toronto is 10:30 am in St. John’s, Newfoundland. The one-hour reminder is due at 9:30 am there."
+  },
+  {
+    label: "Phoenix to New York, January 12",
+    team: "America/Phoenix", customer: "America/New_York", date: "2027-01-12", time: "09:00",
+    result: "9 am in Phoenix is 11 am in New York. The one-hour reminder is due at 10 am in New York."
+  },
+  {
+    label: "Phoenix to New York, July 13",
+    team: "America/Phoenix", customer: "America/New_York", date: "2027-07-13", time: "09:00",
+    result: "9 am in Phoenix is noon in New York. The one-hour reminder is due at 11 am in New York."
+  }
+] as const;
+
 export const bookingTimeGuide = {
+  examples: "Try a 2027 appointment in Canada or the US",
+  guide: "/resources/setting-up-follow-up-workflows-that-feel-personal",
+  guideLabel: "Test what happens after a reply or reschedule",
   title: "Check appointment reminders across time zones",
   intro: "Enter the appointment as it appears on the team calendar. Compare the same booking and three reminders in your customer’s time zone. This free preview uses your browser’s time zone data. It sends no messages and makes no changes to your CRM.",
   example: "For example, a consultation at 9 am in Albuquerque on January 12, 2027 is at 11 am in Toronto. A reminder one hour before the appointment should go out at 8 am in Albuquerque and 10 am in Toronto.",

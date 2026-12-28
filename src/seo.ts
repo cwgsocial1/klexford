@@ -1,7 +1,8 @@
 import { agencyLaunch } from "./agencyLaunch";
-import { feedPath, feedTitle, findArticle, guideDate, showsFeed } from "./guideFeed";
+import { feedPath, feedTitle, findArticle, guideDate, showsFeed, englishGuides } from "./guideFeed";
+import { inquiryChecklist } from "./fieldGuides";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
-import { bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
+import { appointmentExamples, bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
 import { frenchGuide, launchEdition, launchEditions, type LaunchEdition } from "./launchEditions";
 export const companyProfiles = {
@@ -131,16 +132,9 @@ export const audienceExamples: Record<string, [string, string, string]> = {
   ]
 };
 export const pages: Record<string, [string,string]> = {
-  [regionalGuide.path]: [regionalGuide.title + " | Klexford", regionalGuide.intro],
-  [frenchGuide.path]: [frenchGuide.title + " | Klexford", frenchGuide.intro],
-
-  "/resources/who-approves-the-face-in-an-ai-book-trailer": ["Who approves the face in an AI book trailer | Klexford","An author, a producer and an editor can each approve a different version of the same character. Use this sign-off sheet to decide what readers see before the trailer goes live."],
-  "/resources/how-to-script-a-30-second-book-trailer": ["How to script a 30-second book trailer | Klexford","Give readers one reason to open the book. Here’s a timed script for a fictional mystery, with a test you can run before producing any video."],
-  "/resources/how-to-measure-a-book-launch-campaign": ["How to measure a book launch campaign | Klexford","Compare two channels with the free book launch calculator. Measure sample open rates and cost per open, then decide what to test next."],
-  "/resources/how-klexford-connected-its-founder-profile-to-google-and-bing": ["How Klexford connected its founder profile to Google and Bing | Klexford","How Klexford connected Ayodele Ezekiel’s founder profile to its services, checked 50 public URLs and avoided repeat submissions after an unchanged deployment."],
-  "/resources/how-to-stop-duplicate-sms-messages-in-gohighlevel": ["How to stop duplicate SMS messages in GoHighLevel | Klexford","When one inquiry triggers two texts, trace both messages before switching off a workflow. The fix depends on whether the duplication starts at the form, the contact record or the send step."],
-  "/resources/how-to-compare-ai-book-trailer-production-quotes": ["How to compare AI book trailer production quotes | Klexford","Ask each producer to quote the same scene, formats and revision plan. A 30-second runtime alone tells you little about what you can publish or what a change will cost."],
-  "/resources/should-a-service-business-build-a-mobile-app-or-a-booking-website": ["Should a service business build a mobile app or a booking website | Klexford","Start with a mobile booking website for occasional appointments. Consider an app when customers return frequently and a specific phone feature makes their recurring task easier."],
+  ...Object.fromEntries([...englishGuides, frenchGuide].map(guide =>
+    [guide.path, [guide.title + " | Klexford", guide.intro] as [string, string]]
+  )),
   "/book-author-services": [
     "Book & Author Services | Klexford",
     "Book marketing first, plus everything an author needs to prepare, design and publish."
@@ -185,30 +179,6 @@ export const pages: Record<string, [string,string]> = {
     "Local business websites and digital advertising | Klexford",
     "Business websites, visibility, branding and organised customer inquiries."
   ],
-  "/resources/planning-a-book-launch-the-first-90-days": [
-    "Planning a book launch: the first 90 days | Klexford",
-    "Days 1–30: identify the reader, choose a release date and write a one-paragraph pitch."
-  ],
-  "/resources/manuscript-to-upload-publishing-checklist": [
-    "Manuscript-to-upload publishing checklist | Klexford",
-    "Read the final proof in print and on a small screen."
-  ],
-  "/resources/is-your-website-ready-to-take-inquiries": [
-    "Is your website ready to take inquiries? | Klexford",
-    "Open the homepage on a phone. Can you identify the offer in one sentence?"
-  ],
-  "/resources/setting-up-follow-up-workflows-that-feel-personal": [
-    "Setting up follow-up workflows that feel personal | Klexford",
-    "Map the steps between an inquiry and the first conversation."
-  ],
-  "/resources/brand-identity-essentials-for-small-businesses": [
-    "Brand identity essentials for small businesses | Klexford",
-    "Check the logo on light and dark backgrounds and at small sizes."
-  ],
-  "/resources/email-vs-sms-choosing-your-customer-channel": [
-    "Email vs SMS: choosing your customer channel | Klexford",
-    "Ask which channel the customer prefers and record their choice."
-  ],
   "/services": [
     "Services & Digital Project Management | Klexford",
     "Explore publishing, website design, CRM automation, marketing and branding services for authors and businesses."
@@ -246,8 +216,8 @@ export const pages: Record<string, [string,string]> = {
     launchDescription
   ],
   "/tools/website-inquiry-checklist": [
-    "Website Inquiry Checklist | Klexford",
-    "Check the steps visitors take to contact you through your website."
+    inquiryChecklist.title + " | Klexford",
+    inquiryChecklist.description
   ],
   "/start-a-project": [
     "Start a Project | Klexford",
@@ -377,7 +347,16 @@ export function renderPage(html:string, origin:string, path:string) {
     ? '<h2>'+escape(edition.references)+'</h2><ul>'+edition.sources.map(([label,href])=>
       '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("")+'</ul>'+
       '<p><a href="/who-we-help/agencies#'+agencyLaunch.id+'">'+escape(fr ? "Préparer les consignes pour les deux bandes-annonces (en anglais)" : agencyLaunch.linkLabel)+'</a></p>' : "";
-  const body = path === "/tools/book-launch-checklist" ?
+  const guideLinks = (items:ReadonlyArray<readonly [string,string]>) =>
+    '<nav aria-label="Related tools and guides"><h2>Related tools and guides</h2><ul>' +
+    items.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul></nav>';
+  const body = path === "/tools/website-inquiry-checklist" ?
+    '<h1>'+escape(inquiryChecklist.title)+'</h1><p>'+description+'</p><ol>'+
+    inquiryChecklist.tasks.map(task => '<li>'+escape(task)+'</li>').join("")+'</ol>'+
+    '<a href="'+escape(inquiryChecklist.to)+'">'+escape(inquiryChecklist.action)+'</a>'+
+    '<h2>'+escape(inquiryChecklist.exampleTitle)+'</h2><p>'+escape(inquiryChecklist.example)+'</p>'+
+    guideLinks(inquiryChecklist.links)
+    : path === "/tools/book-launch-checklist" ?
     '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p><ol>'+
     launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
     '</ol><a href="/book-author-services/book-marketing">Explore book marketing</a><h2>A four-week book launch plan</h2>'+
@@ -398,8 +377,11 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
     path === "/crm-automation" ? '<p>Founded by <a href="'+founderPath+'">Ayodele Ezekiel</a>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>'+
       '<section id="appointment-times"><h2>'+escape(bookingTimeGuide.title)+'</h2><p>'+escape(bookingTimeGuide.intro)+'</p>'+
+      '<h3>'+escape(bookingTimeGuide.examples)+'</h3><ul>'+
+      appointmentExamples.map(item => '<li><strong>'+escape(item.label)+'</strong><p>'+escape(item.result)+'</p></li>').join("")+'</ul>'+
       '<p>'+escape(bookingTimeGuide.check)+'</p><h3>Why might the reminder arrive at the wrong hour?</h3><p>'+escape(bookingTimeGuide.example)+'</p><p>'+escape(bookingTimeGuide.tip)+'</p>'+
-      bookingTimeGuide.sources.map(([label,url])=>'<p><a href="'+escape(url)+'">'+escape(label)+'</a></p>').join("")+'</section>'+
+      bookingTimeGuide.sources.map(([label,url])=>'<p><a href="'+escape(url)+'">'+escape(label)+'</a></p>').join("")+
+      '<a href="'+escape(bookingTimeGuide.guide)+'">'+escape(bookingTimeGuide.guideLabel)+'</a></section>'+
       '<h2>'+escape(bookingExample.title)+'</h2><p>'+escape(bookingExample.intro)+'</p><ol>'+
       bookingExample.checks.map(([step,detail])=>'<li><strong>'+escape(step)+'</strong><p>'+escape(detail)+'</p></li>').join("")+
       '</ol><p>'+escape(bookingExample.note)+'</p><a href="/tools/website-inquiry-checklist">Test your website inquiry form</a>' : "",
@@ -420,13 +402,14 @@ export function renderPage(html:string, origin:string, path:string) {
     : [];
   const links = featured.length ? '<nav'+(fr ? ' lang="en"' : '')+' aria-label="Explore Klexford"><ul>' + featured.map(key =>
     '<li><a href="'+escape(key)+'">'+escape(pages[key][0].split(" | ")[0])+'</a></li>').join("") + '</ul></nav>' : "";
-  const guides = fr ? [] : path === "/resources"
+  const related = article && "links" in article ? guideLinks(article.links) : "";
+  const guides = fr || related ? [] : path === "/resources"
     ? Object.keys(pages).filter(key => key.startsWith("/resources/"))
     : path === "/" || path === founderPath || path === "/book-author-services/book-marketing" || article
       ? insights.map(item => item.path).filter(key => key !== path)
       : [];
-  const reading = guides.length ? '<nav aria-label="Further reading"><h2>Further reading</h2><ul>' +
-    guides.map(key => '<li><a href="'+escape(key)+'">'+escape(pages[key][0].replace(/ \| Klexford$/, ""))+'</a></li>').join("") + '</ul></nav>' : "";
+  const reading = related || (guides.length ? '<nav aria-label="Further reading"><h2>Further reading</h2><ul>' +
+    guides.map(key => '<li><a href="'+escape(key)+'">'+escape(pages[key][0].replace(/ \| Klexford$/, ""))+'</a></li>').join("") + '</ul></nav>' : "");
   const tools = path === "/about" ? '<h2>Free planning tools</h2><ul>' +
     regionalTools.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul>' : "";
   const footerProfiles = path === "/about" ? companyProfiles : {
