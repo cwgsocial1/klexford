@@ -21,7 +21,8 @@ jobs:
           from concurrent.futures import ThreadPoolExecutor
           from datetime import datetime
           from html.parser import HTMLParser
-          from urllib.parse import urljoin, urlsplit
+          from urllib.error import HTTPError
+          from urllib.parse import parse_qsl, urljoin, urlsplit
           from urllib.request import Request, HTTPRedirectHandler, build_opener
           from urllib.robotparser import RobotFileParser
 
@@ -94,6 +95,33 @@ jobs:
           class NoRedirect(HTTPRedirectHandler):
               def redirect_request(self, *args):
                   return None
+
+          def check_slash(path):
+              # Check the first hop only. Follow neither an off-site URL nor a redirect chain.
+              query = {FR: "?utm_source=qa&lang=fr",
+                       "/start-a-project": "?service=Books&source=%2Fresources"}.get(path, "")
+              request = Request(SITE + path + "/" + query, method="GET" if query else "HEAD",
+                                headers={"User-Agent":"Klexford-Search-Health/1.0"})
+              for attempt in range(2):
+                  try:
+                      with build_opener(NoRedirect).open(request, timeout=12) as response:
+                          raise ValueError(f"{path}/ expected 308 but received {response.status}")
+                  except HTTPError as error:
+                      with error:
+                          if error.code == 308:
+                              location = error.headers.get("Location", "")
+                              target = urlsplit(urljoin(request.full_url, location))
+                              check((target.scheme, target.netloc, target.path, target.fragment)
+                                    == ("https", "klexford.com", path, ""), path + "/ wrong redirect destination")
+                              check(sorted(parse_qsl(target.query, keep_blank_values=True)) ==
+                                    sorted(parse_qsl(query[1:], keep_blank_values=True)), path + "/ changed campaign parameters")
+                              return
+                          if error.code < 500 or attempt:
+                              raise ValueError(f"{path}/ expected 308 but received {error.code}") from error
+                  except OSError:
+                      if attempt:
+                          raise
+                  time.sleep(2)
 
           def fetch(path):
               request = Request(SITE + path, headers={"User-Agent":"Klexford-Search-Health/1.0"})
@@ -296,7 +324,7 @@ jobs:
                   countries = {x["name"] for x in areas if isinstance(x, dict) and x.get("@type") == "Country"}
                   check({"Canada", "United States"} <= countries, path + " missing Canadian or US service coverage")
 
-          def audit(read):
+          def audit(read, verify_slash):
               check(read("/"+KEY+".txt").strip() == KEY, "IndexNow verification file missing")
               robots = RobotFileParser()
               robots.parse(read("/robots.txt").splitlines())
@@ -316,6 +344,8 @@ jobs:
                       check(robots.can_fetch(agent, SITE+path), path + " disallowed for " + agent)
               with ThreadPoolExecutor(max_workers=4) as pool:
                   pages = {p:Page(p, html) for p, html in zip(dates, pool.map(read, dates))}
+                  variants = [p for p in pages if p != '/']
+                  list(pool.map(verify_slash, variants))
               for path, page in pages.items():
                   verify_page(path, page)
               guides = verify_guides(pages, dates, read("/guides.xml"))
@@ -330,6 +360,7 @@ jobs:
               counts = [sum(p in page.targets and source != p for source, page in pages.items()) for p in (EN, FR)]
               lines = [
                   f"Checked {len(pages)} canonical pages including {guides} Atom guides and {projects} portfolio entries.",
+                  f"Verified {len(variants)} trailing-slash redirects and retained campaign and service parameters.",
                   f"Verified {len(pages)} pages reachable within {distance} links from the homepage.",
                   "Verified article sections in the initial HTML of every guide and all six website inquiry checklist steps.",
                   "Verified visibility questions for three markets, the review section and five links to the worksheet.",
@@ -345,5 +376,5 @@ jobs:
                             sep="\n\n", file=summary)
 
           if __name__ == "__main__":
-              audit(fetch)
+              audit(fetch, check_slash)
           PY
