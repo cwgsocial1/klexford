@@ -21,6 +21,12 @@
       }
     },
     {
+      "src": "^/(about|ayodele-ezekiel|services|book-author-services(?:/book-marketing|/ai-book-trailers)?|website-development|crm-automation|growth-studio|branding-creative|who-we-help(?:/[a-z0-9-]+)?|experts|become-an-expert|(?:work|resources)(?:/[a-z0-9-]+)?|tools(?:/visibility-check|/book-launch-checklist|/website-inquiry-checklist)?|book-campaign-report\\.html|start-a-project|privacy|terms)/$",
+      "methods": ["GET", "HEAD"],
+      "status": 308,
+      "headers": { "Location": "/$1" }
+    },
+    {
       "src": "^/book-author-services/ai-book-trailers$",
       "dest": "/brand-book-author-services-ai-book-trailers.html",
       "check": true
