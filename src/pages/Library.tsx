@@ -1,3 +1,5 @@
+import { LaunchCalendar } from "../components/LaunchCalendar";
+import { calendarLabel, calendarLink } from "../launchCalendar";
 import { visibility } from "../visibilityCheck";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "../launchChecklist";
 import { ProjectVideo } from "../components/ProjectVideo";
@@ -385,7 +387,9 @@ function ChecklistBody({ id }: { id: ChecklistId }) {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Keep this session usable without device storage. */ }
   }
   return <>
-    <PageHero eyebrow="Interactive checklist" title={tool.title} text={tool.description}/>
+    <PageHero eyebrow="Interactive checklist" title={tool.title} text={tool.description}>
+      {id === "book-launch-checklist" && <Link to={calendarLink} className="btn-primary">{calendarLabel}<ArrowRight size={16}/></Link>}
+    </PageHero>
     <Detail back="/tools" label="All tools">
       <div className="library-progress"><ClipboardList size={20}/><strong aria-live="polite">{completed.length} of {tool.tasks.length} complete</strong></div>
       <div className="library-meter">
@@ -400,6 +404,7 @@ function ChecklistBody({ id }: { id: ChecklistId }) {
         <p>{inquiryChecklist.example}</p>
         <GuideLinks links={inquiryChecklist.links}/>
       </section>}
+      {id === "book-launch-checklist" && <LaunchCalendar/>}
       {id === "book-launch-checklist" && <section className="mt-12 space-y-6" aria-label="Book launch timeline">
         <h2 className="text-2xl font-semibold">A four-week book launch plan</h2>
         {launchTimeline.map(([when, step]) => <div key={when}><h3 className="font-semibold">{when}</h3><p>{step}</p></div>)}

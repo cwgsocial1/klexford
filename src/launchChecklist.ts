@@ -1,6 +1,6 @@
 import { regionalGuide } from "./insights";
 
-export const launchDescription = "Use this free book launch checklist to plan the four weeks before publication, test your release links and review your first week of reader activity.";
+export const launchDescription = "Plan four weeks of book launch tasks. Build a free calendar for the US, Canada or both, check your trailer and store links, and review the first week.";
 export const launchTasks = [
   "Write a reader description and one-paragraph pitch.",
   "Confirm the title, subtitle and author name across files and listings.",

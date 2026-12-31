@@ -1,3 +1,4 @@
+import { calendarLabel, calendarLink } from "../launchCalendar";
 import { visibility } from "../visibilityCheck";
 import { DiscoveryWorksheet } from "../components/DiscoveryWorksheet";
 import { regionalGuide } from "../insights";
@@ -179,6 +180,7 @@ export function BookMarketing() {
           <Link to={regionalGuide.path}>Check your launch in Canada and the US</Link>
           <FrenchLaunchLink/>
           <Link to="/tools/book-launch-checklist">Use the four-week launch checklist</Link>
+          <Link to={calendarLink}>{calendarLabel}</Link>
         </div>
       </div>
     </Section>
@@ -520,6 +522,7 @@ export function BookTrailers() {
         <Link to={regionalGuide.path}>Check the Canadian and US versions of your trailer</Link>
         <FrenchLaunchLink/>
         <Link to={regionalGuide.to}>Plan your book launch</Link>
+        <Link to={calendarLink}>{calendarLabel}</Link>
         <Link to="/resources/how-to-compare-ai-book-trailer-production-quotes">Compare production quotes</Link>
         <Link to="/resources/how-to-script-a-30-second-book-trailer">See a timed script</Link>
         <Link to="/resources/who-approves-the-face-in-an-ai-book-trailer">Review character approvals</Link>

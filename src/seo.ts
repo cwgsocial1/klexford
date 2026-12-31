@@ -2,6 +2,7 @@ import { markets, question, topics, visibility } from "./visibilityCheck";
 import { agencyLaunch } from "./agencyLaunch";
 import { feedPath, feedTitle, findArticle, guideDate, showsFeed, englishGuides } from "./guideFeed";
 import { inquiryChecklist } from "./fieldGuides";
+import { calendarId, calendarLink, calendarLabel, calendarHeading, calendarIntro, calendarExample } from "./launchCalendar";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
 import { appointmentExamples, bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
@@ -210,7 +211,7 @@ export const pages: Record<string, [string,string]> = {
   ],
   [visibility.path]: [visibility.title, visibility.description],
   "/tools/book-launch-checklist": [
-    "Free Book Launch Checklist and Four-Week Plan | Klexford",
+    "Free Book Launch Checklist and Calendar | Klexford",
     launchDescription
   ],
   "/tools/website-inquiry-checklist": [
@@ -349,6 +350,7 @@ export function renderPage(html:string, origin:string, path:string) {
   const guideLinks = (items:ReadonlyArray<readonly [string,string]>) =>
     '<nav aria-label="Related tools and guides"><h2>Related tools and guides</h2><ul>' +
     items.map(([href,label]) => '<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>').join("") + '</ul></nav>';
+  const calendarShortcut = '<p><a href="'+escape(calendarLink)+'">'+escape(calendarLabel)+'</a></p>';
   const body = path === visibility.path ? [
     '<h1>AI visibility check</h1><p>'+escape(visibility.intro)+'</p>',
     '<section id="compare-answers"><h2>'+escape(visibility.heading)+'</h2><ol>',
@@ -368,9 +370,12 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h2>'+escape(inquiryChecklist.exampleTitle)+'</h2><p>'+escape(inquiryChecklist.example)+'</p>'+
     guideLinks(inquiryChecklist.links)
     : path === "/tools/book-launch-checklist" ?
-    '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p><ol>'+
+    '<h1>Book Launch Checklist</h1><p>'+escape(launchDescription)+'</p>'+calendarShortcut+'<ol>'+
     launchTasks.map(task => '<li>'+escape(task)+'</li>').join("")+
-    '</ol><a href="/book-author-services/book-marketing">Explore book marketing</a><h2>A four-week book launch plan</h2>'+
+    '</ol><a href="/book-author-services/book-marketing">Explore book marketing</a>'+
+    '<section id="'+calendarId+'"><h2>'+escape(calendarHeading)+'</h2><p>'+escape(calendarIntro)+'</p>'+
+    '<p>'+escape(calendarExample)+'</p><p>Enable JavaScript to download a calendar (.ics) or a checklist (.txt).</p></section>'+
+    '<h2>A four-week book launch plan</h2>'+
     launchTimeline.map(([when,step]) => '<h3>'+escape(when)+'</h3><p>'+escape(step)+'</p>').join("")+
     '<nav aria-label="Book launch resources">'+launchEditions.map(item=>'<p>'+sheetLink(item)+'</p>').join("")+
       launchResources.map(([href,label]) => '<p><a href="'+escape(href)+'">'+escape(label)+'</a></p>').join("")+'</nav>'
@@ -381,10 +386,10 @@ export function renderPage(html:string, origin:string, path:string) {
     handoff, authorExample,
     "<h2>"+escape(brief.question)+"</h2><p>"+escape(brief.answer)+"</p>"
   ].join("") : path === "/book-author-services/book-marketing"
-    ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Can one team plan the launch and make the trailer?</h2><p>'+escape(regionalBrief)+'</p><h2>Three example launch plans</h2>'+
+    ? '<h1>Book marketing for authors</h1><p>'+escape(launchIntro)+'</p><h2>Can one team plan the launch and make the trailer?</h2><p>'+escape(regionalBrief)+'</p>'+calendarShortcut+'<h2>Three example launch plans</h2>'+
       launchExamples.map(([heading,detail,href,label])=>'<h3>'+escape(heading)+'</h3><p>'+escape(detail)+'</p><a href="'+href+'">'+escape(label)+'</a>').join("")+
       '<p>'+escape(companyStory)+'</p><a href="/start-a-project">Plan my launch</a>'
-    : path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("") : department ? [
+    : path === trailerPath ? '<h1>AI book trailer production</h1><p>'+escape(trailerIntro)+'</p>'+trailerSteps.map(([h,p])=>'<h2>'+escape(h)+'</h2><p>'+escape(p)+'</p>').join("")+calendarShortcut : department ? [
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
     path === "/crm-automation" ? '<p>Founded by <a href="'+founderPath+'">Ayodele Ezekiel</a>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>'+
       '<section id="appointment-times"><h2>'+escape(bookingTimeGuide.title)+'</h2><p>'+escape(bookingTimeGuide.intro)+'</p>'+
