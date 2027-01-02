@@ -4,7 +4,7 @@ import { feedPath, feedTitle, findArticle, guideDate, showsFeed, englishGuides }
 import { inquiryChecklist } from "./fieldGuides";
 import { calendarId, calendarLink, calendarLabel, calendarHeading, calendarIntro, calendarExample } from "./launchCalendar";
 import { launchDescription, launchTasks, launchTimeline, launchResources } from "./launchChecklist";
-import { appointmentExamples, bookingExample, bookingTimeGuide, departmentGuides } from "./departmentGuides";
+import { appointmentExamples, bookingExample, bookingTimeGuide, departmentGuides, rescheduleGuide } from "./departmentGuides";
 import { insights, discoverySources, regionalGuide, launchMarkets } from "./insights";
 import { frenchGuide, launchEdition, launchEditions, type LaunchEdition } from "./launchEditions";
 export const companyProfiles = {
@@ -393,10 +393,14 @@ export function renderPage(html:string, origin:string, path:string) {
     '<h1>'+escape(department.headline)+'</h1><p>'+escape(department.brief)+'</p>',
     path === "/crm-automation" ? '<p>Founded by <a href="'+founderPath+'">Ayodele Ezekiel</a>, Klexford has offices in Albuquerque, New Mexico, and Lagos, Nigeria.</p>'+
       '<section id="appointment-times"><h2>'+escape(bookingTimeGuide.title)+'</h2><p>'+escape(bookingTimeGuide.intro)+'</p>'+
+      '<p><a href="#reschedule-test">'+escape(rescheduleGuide.link)+'</a></p>'+
       '<h3>'+escape(bookingTimeGuide.examples)+'</h3><ul>'+
       appointmentExamples.map(item => '<li><strong>'+escape(item.label)+'</strong><p>'+escape(item.result)+'</p></li>').join("")+'</ul>'+
       '<p>'+escape(bookingTimeGuide.check)+'</p><h3>Why might the reminder arrive at the wrong hour?</h3><p>'+escape(bookingTimeGuide.example)+'</p><p>'+escape(bookingTimeGuide.tip)+'</p>'+
       bookingTimeGuide.sources.map(([label,url])=>'<p><a href="'+escape(url)+'">'+escape(label)+'</a></p>').join("")+
+      '<section id="reschedule-test"><h3>'+escape(rescheduleGuide.title)+'</h3><p>'+escape(rescheduleGuide.intro)+'</p>'+
+      '<p>'+escape(rescheduleGuide.example)+'</p><p>'+escape(rescheduleGuide.check)+'</p><p>'+escape(rescheduleGuide.workflow)+'</p>'+
+      rescheduleGuide.sources.map(([label,url])=>'<p><a href="'+escape(url)+'">'+escape(label)+'</a></p>').join("")+'</section>'+
       '<a href="'+escape(bookingTimeGuide.guide)+'">'+escape(bookingTimeGuide.guideLabel)+'</a></section>'+
       '<h2>'+escape(bookingExample.title)+'</h2><p>'+escape(bookingExample.intro)+'</p><ol>'+
       bookingExample.checks.map(([step,detail])=>'<li><strong>'+escape(step)+'</strong><p>'+escape(detail)+'</p></li>').join("")+

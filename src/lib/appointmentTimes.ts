@@ -68,3 +68,38 @@ export function reminderSchedule(date: string, time: string, team: string, custo
     return {error: "This browser cannot resolve one of these time zones. Try another city or an updated browser."};
   }
 }
+
+type Slot = { date: string; time: string };
+type ScheduleRow = NonNullable<ReturnType<typeof reminderSchedule>["rows"]>[number];
+type ReminderAction = "Verify first" | "Check history" | "Skip" | "Cancel" | "Keep";
+
+// Compare the actual instants. Two rows at the same time can belong to different
+// bookings, and a minute-precision change cannot establish which action ran first.
+export function compareReschedule(original: Slot, changed: Slot, replacement: Slot, team: string, customer: string) {
+  const before = reminderSchedule(original.date, original.time, team, customer);
+  if (!before.rows) return { error: "Original appointment. " + before.error };
+  const at = reminderSchedule(changed.date, changed.time, team, customer);
+  if (!at.rows) return { error: "Time of change. " + at.error };
+  const after = reminderSchedule(replacement.date, replacement.time, team, customer);
+  if (!after.rows) return { error: "New appointment. " + after.error };
+
+  const change = at.rows[0];
+  if (before.rows[0].instant === after.rows[0].instant) {
+    return { error: "Choose a new appointment that differs from the original one." };
+  }
+  if (change.instant >= Math.min(before.rows[0].instant, after.rows[0].instant)) {
+    return { error: "Enter a change time before both appointments. You can move the booking earlier or later." };
+  }
+
+  function actionFor(instant: number, isOriginal: boolean): ReminderAction {
+    if (instant === change.instant) return "Verify first";
+    if (instant < change.instant) return isOriginal ? "Check history" : "Skip";
+    return isOriginal ? "Cancel" : "Keep";
+  }
+
+  const plan = (rows: ScheduleRow[], isOriginal: boolean) => ({
+    appointment: rows[0],
+    reminders: rows.slice(1).map(row => ({ ...row, action: actionFor(row.instant, isOriginal) }))
+  });
+  return { change, original: plan(before.rows, true), replacement: plan(after.rows, false) };
+}

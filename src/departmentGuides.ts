@@ -114,3 +114,16 @@ export const bookingTimeGuide = {
     ["HighLevel calendar display settings", "https://help.gohighlevel.com/support/solutions/articles/155000001693-view-calendar-appointments-in-user-timezone"]
   ]
 } as const;
+
+export const rescheduleGuide = {
+  title: "Test a rescheduled GoHighLevel appointment",
+  link: "See which reminders change after a reschedule",
+  intro: "Compare the original booking with its new time. This preview runs in your browser. It cannot read or change your CRM, cancel a reminder or send a message.",
+  example: "At 8:30 am on January 12, 2027, an Albuquerque team moves a 9 am appointment to 11 am. The customer in Toronto will now attend at 1 pm. The original 24-hour and one-hour reminders may have gone out. Cancel the old 8:45 am reminder. Skip the new 24-hour reminder and keep the 10 am and 10:45 am reminders. In Toronto those are due at noon and 12:45 pm.",
+  check: "Check the delivery history for reminders that may have gone out. Cancel any pending reminders for the old time. For the new booking, skip missed reminders and keep just one copy of each future reminder.",
+  workflow: "In HighLevel, changing the appointment time ends the current workflow run. Check whether the new time meets the trigger conditions and what the Wait step does when a reminder is already past due.",
+  sources: [
+    ["HighLevel appointment triggers", "https://help.gohighlevel.com/support/solutions/articles/155000002619"],
+    ["HighLevel Wait settings", "https://help.gohighlevel.com/support/solutions/articles/155000002470/"]
+  ]
+} as const;
